@@ -418,7 +418,6 @@ Re-runs setup if the terminal was visited but KKP isn't active."
 (my/load-module "MRU-tabs.el")        ;; MRU-based tab bar
 
 ;; ── Navigation ──────────────────────────────────────────────────────────────
-(my/load-module "jumpring.el")       ;; Global C-o/C-i jump ring
 
 ;; ── Terminal ────────────────────────────────────────────────────────────────
 

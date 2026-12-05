@@ -60,7 +60,7 @@ line mode, go to last line)."
   "Like `avy-goto-char' but shows bolt icon in statuscolumn."
   (interactive)
   (let ((sc--jump-active t))
-    (when (fboundp 'evil-set-jump) (evil-set-jump))
+    ;; (when (fboundp 'evil-set-jump) (evil-set-jump))  ; jumplist: disabled (Evil removed)
     (sc--init)
     (unwind-protect
         (call-interactively 'avy-goto-char)
@@ -71,7 +71,7 @@ line mode, go to last line)."
   "Like `avy-goto-char-timer' but shows bolt icon in statuscolumn."
   (interactive)
   (let ((sc--jump-active t))
-    (when (fboundp 'evil-set-jump) (evil-set-jump))
+    ;; (when (fboundp 'evil-set-jump) (evil-set-jump))  ; jumplist: disabled (Evil removed)
     (sc--init)
     (unwind-protect
         (call-interactively 'avy-goto-char-timer)
@@ -118,7 +118,7 @@ Works in operator-pending mode (dF, yF, cF, etc.)."
 After selection, push the user's typed input into the search ring so
 n/N works with the same search pattern."
   (interactive)
-  (evil-set-jump)
+  ;; (evil-set-jump)  ; jumplist: disabled (Evil removed)
   (let ((search-string nil))
     (condition-case nil
         (call-interactively 'consult-line)
@@ -141,7 +141,7 @@ directory currently focused in broot.
 After selection, push the user's typed input into the search ring so
 n/N works with the same search pattern."
   (interactive)
-  (evil-set-jump)
+  ;; (evil-set-jump)  ; jumplist: disabled (Evil removed)
   (let ((search-string nil)
         ;; In a broot session the buffer's default-directory can be stale;
         ;; refresh it from broot's live process directory.  The fboundp guard

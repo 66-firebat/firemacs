@@ -163,8 +163,8 @@ is empty and the statuscolumn renders `?' only where a store reports a mark."
 
 ;; Track all avy jumps in Evil's jump list so C-o/C-i work
 (when (fboundp 'avy-action-goto)
-  (advice-add 'avy-action-goto :before
-              (lambda (&rest _) (when (fboundp 'evil-set-jump) (evil-set-jump)))))
+  ;; (advice-add 'avy-action-goto :before ...) — jumplist advice disabled (Evil removed)
+  nil)
 
 ;; ── Search tracking ────────────────────────────────────────
 
@@ -454,7 +454,7 @@ so we catch both scroll events and non-scrolling output."
                 (quit () (user-error "Quit"))))
             (when candidates
               (let ((target (cdar candidates)))
-                (when (fboundp 'evil-set-jump) (evil-set-jump))
+                ;; (when (fboundp 'evil-set-jump) (evil-set-jump))  ; jumplist: disabled
                 ;; :keep-visual prevents `evil-visual-pre-command' from
                 ;; expanding the region (which moves point to the far end
                 ;; of the selection — the cursor-jump the user sees).
@@ -484,7 +484,7 @@ Saves current position to the Evil jumplist before jumping."
     ;; Save current position to jumplist (non-visual only;
     ;; visual-mode uses the anchor/mark approach below).
     (unless in-visual
-      (when (fboundp 'evil-set-jump) (evil-set-jump))
+      ;; (when (fboundp 'evil-set-jump) (evil-set-jump))  ; jumplist: disabled
       (push-mark))
     ;; Same anchor setup as sc-avy-goto-line so that after the
     ;; `avy-goto-char-2' jump, `evil-visual-refresh' extends the

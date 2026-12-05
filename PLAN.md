@@ -270,7 +270,14 @@ Each package step should be a separate commit so it can be bisected.
 - [x] **Step 1 (done):** removed `evil-cursor.el` and `evil-config.el` and
   their `init.el` sections 3b/3d. Verified: batch init load ok, daemon starts
   clean, features absent. `surround.el` NOT yet added (separate step).
-- [ ] Step 2: remove `jumpring.el`, install `better-jumper` (paired).
+- [x] Step 2: remove `jumpring.el`. Jumplist uses native `global-mark-ring`
+  (option 1, user-approved). No `better-jumper`. `evil-set-jump` call sites
+  are commented out, not replaced. `C-i` has no native forward-jump; it
+  falls back to `indent-for-tab-command` (TAB) and is not rebound.
+  DONE: jumpring.el deleted, its init load line removed, evil-set-jump call
+  sites commented out (keybinds.el, statuscolumn.el). Batch load ok.
+  Live-daemon restart NOT yet verified: restarting from the agent shell has
+  been killed (exit 137) twice; restart must be run by the user.
 - [ ] Step 3: rewrite `keybinds.el` Evil-state bindings to native keymaps.
 - [~] Step 4: strip Evil from `statuscolumn.el` — TABLED (see below).
   Mark reads go through `sc--mark-position` (returns nil, no store).
