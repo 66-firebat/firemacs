@@ -47,6 +47,17 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-;` | `embark-act` | `global` | `completion.el:44` | free | - |
 | `C-c C-c` | `my/ghostel-compose-send` | `(anonymous keymap)` | `ghostel/ghostfire.el:576` | free | - |
 | `C-c C-k` | `my/ghostel-compose-cancel` | `(anonymous keymap)` | `ghostel/ghostfire.el:576` | free | - |
+| `C-c C-e` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | overrides | elisp-eval-region-or-buffer |
+| `C-c C-h` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `C-c C-i` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `C-c C-k` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `C-c C-n` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `C-c C-r` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `C-c C-t` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `C-c C-w` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `C-c C-W` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `C-c C-z` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | free | - |
+| `M-g` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `ghostel/ghostfire.el:658` | overrides-prefix | - |
 | `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `tabline.el:411` | free | - |
 | `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `tabline.el:411` | free | - |
 | `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `tabline.el:411` | free | - |

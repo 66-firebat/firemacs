@@ -33,6 +33,18 @@ reported as \"(anonymous keymap)\" rather than the misleading variable name."
   (cond ((symbolp m) (if (memq m '(map keymap)) "(anonymous keymap)" (symbol-name m)))
         (t (format "%s" m))))
 
+(defun keybinds--adds-exceptions-p (var body)
+  "True if BODY contains (add-to-list 'ghostel-keymap-exceptions VAR)."
+  (let (found)
+    (dolist (f body)
+      (when (and (consp f) (eq (car f) 'add-to-list)
+                 (let ((target (cadr f)))
+                   (and (consp target) (eq (car target) 'quote)
+                        (eq (cadr target) 'ghostel-keymap-exceptions)))
+                 (eq (nth 2 f) var))
+        (setq found t)))
+    found))
+
 (defun keybinds--add (key cmd map file line)
   (push (list key cmd map file line) keybinds--rows))
 
@@ -48,6 +60,19 @@ reported as \"(anonymous keymap)\" rather than the misleading variable name."
        ((and (memq head '(global-set-key local-set-key)) (>= (length form) 3))
         (keybinds--add (keybinds--literal (nth 1 form)) (keybinds--cmd (nth 2 form))
                        (if (eq head 'global-set-key) "global" "local") file line))
+       ;; (dolist (K '("KEY" ...)) ... (add-to-list 'ghostel-keymap-exceptions K))
+       ;; The keys are a quoted literal list; the add-to-list target is a variable,
+       ;; so the list is read directly when the body adds to the exceptions var.
+       ((and (eq head 'dolist) (consp (cadr form)) (consp (cdr (cadr form)))
+             (let ((src (cadr (cadr form))))
+               (and (consp src) (eq (car src) 'quote) (consp (cadr src)))))
+        (let ((var (car (cadr form)))
+              (keys (cadr (cadr (cadr form))))
+              (body (cddr form)))
+          (when (keybinds--adds-exceptions-p var body)
+            (dolist (k keys)
+              (when (stringp k)
+                (keybinds--add k "(ghostel passthrough)" "ghostel-keymap-exceptions" file line))))))
        ;; (bind-key KEY CMD)
        ((and (eq head 'bind-key) (>= (length form) 3))
         (keybinds--add (keybinds--literal (nth 1 form)) (keybinds--cmd (nth 2 form))
