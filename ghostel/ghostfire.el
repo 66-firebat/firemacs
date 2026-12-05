@@ -73,13 +73,12 @@ BUF defaults to the current buffer.  Returns nil if BUF is not in
   (ghostel-scrollback-size nil)        ;; unlimited scrollback (like eat)
   (ghostel-initial-input-mode 'semi-char)) ;; same default input mode as eat
 
-;; Evil-mode integration — synchronises terminal cursor with Emacs point
-;; so normal-mode hjkl navigation works correctly in ghostel buffers.
-(use-package evil-ghostel
-  :ensure t
-  :defer t
-  :after (ghostel evil)
-  :hook (ghostel-mode . evil-ghostel-mode))
+;; EVIL-DISABLED: evil-ghostel integration (Evil is removed; ghostel only).
+;; (use-package evil-ghostel
+;;   :ensure t
+;;   :defer t
+;;   :after (ghostel evil)
+;;   :hook (ghostel-mode . evil-ghostel-mode))
 
 ;; ════════════════════════════════════════════════════════════════════════════
 ;; ── Terminal Width Correction (statuscolumn) ────────────────────────────────
