@@ -25,4 +25,28 @@ over the files that `init.el` loads.
 | `use-package` | built-in | `init.el:31` | require |
 | `vertico` | plugin | `completion.el:17` | use-package |
 
-_Keybinding tables are not yet rebuilt for emacs-raw; this file currently lists the plugin set only._
+## Keybindings
+
+Every key the loaded modules bind, extracted with the Emacs reader
+(`scripts/keybinds-extract.el`) and checked against stock Emacs with `emacs -Q`
+(`scripts/keybinds-status.el`).
+
+`STATUS`:
+- `free` — unbound in stock Emacs; nothing is overridden
+- `overrides` — bound in stock Emacs to a different command (the stock command is shown)
+- `same` — bound in stock Emacs to the same command
+
+| key | command | map | file:line | status | stock command |
+|---|---|---|---|---|---|
+| `C-x b` | `consult-buffer` | `global` | `completion.el:33` | overrides | switch-to-buffer |
+| `M-s f` | `consult-find` | `global` | `completion.el:33` | free | - |
+| `M-s g` | `consult-grep` | `global` | `completion.el:33` | free | - |
+| `M-s l` | `consult-line` | `global` | `completion.el:33` | free | - |
+| `M-s r` | `consult-ripgrep` | `global` | `completion.el:33` | free | - |
+| `M-y` | `consult-yank-pop` | `global` | `completion.el:33` | overrides | yank-pop |
+| `C-;` | `embark-act` | `global` | `completion.el:44` | free | - |
+| `C-c C-c` | `my/ghostel-compose-send` | `(anonymous keymap)` | `ghostel/ghostfire.el:576` | free | - |
+| `C-c C-k` | `my/ghostel-compose-cancel` | `(anonymous keymap)` | `ghostel/ghostfire.el:576` | free | - |
+| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `tabline.el:411` | free | - |
+| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `tabline.el:411` | free | - |
+| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `tabline.el:411` | free | - |

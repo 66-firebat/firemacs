@@ -36,6 +36,23 @@ emacs --batch -l scripts/plugins-extract.el -f plugins-run-args $FILES 2>/dev/nu
       printf '| `%s` | %s | `%s:%s` | %s |\n' "$name" "$kind" "$file" "$line" "$source"
     done
 echo
-echo "_Keybinding tables are not yet rebuilt for emacs-raw; this file currently lists the plugin set only._"
+cat <<'KHDR'
+## Keybindings
+
+Every key the loaded modules bind, extracted with the Emacs reader
+(`scripts/keybinds-extract.el`) and checked against stock Emacs with `emacs -Q`
+(`scripts/keybinds-status.el`).
+
+`STATUS`:
+- `free` — unbound in stock Emacs; nothing is overridden
+- `overrides` — bound in stock Emacs to a different command (the stock command is shown)
+- `same` — bound in stock Emacs to the same command
+
+| key | command | map | file:line | status | stock command |
+|---|---|---|---|---|---|
+KHDR
+emacs --batch -l scripts/keybinds-extract.el -f keybinds-run-args $FILES 2>/dev/null   | emacs -Q --batch -l scripts/keybinds-status.el -f kbstatus-run 2>/dev/null   | sort -t$'\t' -k4,4 -k5,5n   | while IFS=$'\t' read -r key cmd map file line status stock; do
+      printf '| `%s` | `%s` | `%s` | `%s:%s` | %s | %s |\n' "$key" "$cmd" "$map" "$file" "$line" "$status" "$stock"
+    done
 } > "$OUT"
-echo "wrote $OUT ($(grep -c '^| `' "$OUT") plugin rows)"
+echo "wrote $OUT ($(grep -c '^| `' "$OUT") plugin+keybind rows)"
