@@ -50,7 +50,8 @@
   (with-temp-buffer
     (my/ghostel-compose-mode 1)
     (should (eq (key-binding (kbd "C-c C-c")) 'my/ghostel-compose-send))
-    (should (eq (key-binding (kbd "C-c C-k")) 'my/ghostel-compose-cancel))
+    ;; C-c C-k is reserved for buffer-delete; compose cancel is disabled.
+    (should-not (eq (key-binding (kbd "C-c C-k")) 'my/ghostel-compose-cancel))
     (my/ghostel-compose-mode -1)))
 
 (ert-deftest emacs-raw/tabline-bindings ()

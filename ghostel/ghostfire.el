@@ -578,15 +578,16 @@ ghostel terminal buffer (the dispatcher guarantees this)."
 
 Keybindings:
   C-c C-c  — Send text to ghostel and close
-  C-c C-k  — Cancel and close"
+  (C-c C-k cancel: disabled; key reserved for buffer delete)"
   :lighter " "
   :keymap (let ((map (make-sparse-keymap)))
             (define-key map (kbd "C-c C-c") 'my/ghostel-compose-send)
-            (define-key map (kbd "C-c C-k") 'my/ghostel-compose-cancel)
+            ;; DISABLED (for now): C-c C-k is reserved for buffer-delete in buffer-jumper.
+            ;; (define-key map (kbd "C-c C-k") 'my/ghostel-compose-cancel)
             map)
   (when my/ghostel-compose-mode
     (setq header-line-format
-          " Compose text — C-c C-c to send, C-c C-k to cancel")))
+          " Compose text — C-c C-c to send")))
 
 (defun my/ghostel-compose ()
   "Open a compose buffer to write text for the current ghostel terminal.
@@ -595,7 +596,7 @@ the compose buffer.  Otherwise starts empty.
 
 Type your text with full Emacs editing, then:
   C-c C-c  — Send to ghostel and close
-  C-c C-k  — Cancel and close"
+  (cancel key C-c C-k is disabled; reserved for buffer delete)"
   (interactive)
   (unless (derived-mode-p 'ghostel-mode)
     (user-error "Not in a ghostel terminal buffer"))
