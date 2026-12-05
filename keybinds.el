@@ -11,8 +11,12 @@
 ;;  tests/keybinds-location-test.el under `keybinds-location/legacy-allowlist'.
 ;; =============================================================================
 
-;; Bindings are added as the plugins they belong to are rebuilt.
-;; (Buffer-jumper: C-c C-l picker, C-c C-k delete — added in the next step.)
+;; ── buffer-jumper: tab cycling ──────────────────────────────
+;; Functions: buffer-jumper/buffer-jumper.el (my/tabline-forward/backward).
+(with-eval-after-load 'buffer-jumper
+  (define-key tabline-mode-map (kbd "<M-tab>")         #'my/tabline-forward)
+  (define-key tabline-mode-map (kbd "C-<tab>")         #'my/tabline-forward)
+  (define-key tabline-mode-map (kbd "C-S-<iso-lefttab>") #'my/tabline-backward))
 
 (provide 'keybinds)
 ;;; keybinds.el ends here

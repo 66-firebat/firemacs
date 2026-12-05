@@ -11,6 +11,7 @@
 ;;      [0] group-icon + line number
 ;;      [1] tab bar (fully self-rendered)
 ;;
+;;  Bindings live in keybinds.el (not in this file).
 ;;  FILES: LOGIC.md, PLAN.md, ISSUES.md
 ;; =============================================================================
 
@@ -407,11 +408,8 @@ With BACKWARD non-nil, cycle to the previous tab."
   (interactive)
   (my/ct--cycle t))
 
-;; ── Keybindings ─────────────────────────────────────────────
-(when (boundp 'tabline-mode-map)
-  (define-key tabline-mode-map (kbd "<M-tab>") #'my/tabline-forward)
-  (define-key tabline-mode-map (kbd "C-<tab>") #'my/tabline-forward)
-  (define-key tabline-mode-map (kbd "C-S-<iso-lefttab>") #'my/tabline-backward))
+;; ── Keybindings: NOT defined here.  See keybinds.el. ───────
+;; The tab keys (<M-tab>, C-<tab>, C-S-<iso-lefttab>) are bound in keybinds.el.
 
 ;; ╔══════════════════════════════════════════════════════════════╗
 ;; ║  SECTION 9 — Activation & hooks                             ║
@@ -461,5 +459,5 @@ With BACKWARD non-nil, cycle to the previous tab."
          (prefix (if modified (propertize "󰑧 " 'face 'my/ct-modified) "")))
     (format " %s%s " prefix bufname)))
 
-(provide 'tabline)
-;; tabline.el ends here
+(provide 'buffer-jumper)
+;; buffer-jumper.el ends here

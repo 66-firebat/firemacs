@@ -5,7 +5,7 @@
 ;;
 ;;  Kept modules (see KEEP.md):
 ;;    - statuscolumn.el       statuscolumn with letter jump labels
-;;    - tabline.el            tab bar (renamed from MRU-tabs.el)
+;;    - buffer-jumper/        buffer jumper + tab bar (was tabline.el)
 ;;    - ghostel/ghostfire.el  ghostel terminal (not evil-ghostel)
 ;;    - neoscroll.el          smooth scrolling
 ;;
@@ -82,9 +82,12 @@
 (my/load-module "statuscolumn.el")   ;; statuscolumn with letter jump labels
 (global-sc-mode 1)
 (my/load-module "neoscroll.el")      ;; smooth animated scrolling
-(my/load-module "tabline.el")        ;; tab bar
+(my/load-module "buffer-jumper/buffer-jumper.el")  ;; buffer jumper + tab bar
 (my/load-module "completion.el")    ;; vertico, marginalia, orderless, consult, embark
 (my/load-module "ghostel/ghostfire.el") ;; ghostel terminal
+
+;; All key bindings are applied here, after every module has loaded.
+(my/load-module "keybinds.el")
 
 (provide 'init)
 ;;; init.el ends here

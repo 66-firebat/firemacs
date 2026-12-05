@@ -26,8 +26,7 @@
   ;; Files that still hold bindings, with the number of bindings each holds.
   ;; Shrink this as bindings move into keybinds.el.  Never grow it.
   '(("completion.el"        . 7)
-    ("ghostel/ghostfire.el" . 12)
-    ("tabline.el"           . 3))
+    ("ghostel/ghostfire.el" . 12))
   "Non-keybinds.el files allowed to hold bindings (known debt).")
 
 (defun keybinds-location--scan ()
