@@ -17,8 +17,8 @@
 ;; C-h / C-l to switch tabs via MRU-tabs.
 ;; Window navigation uses Evil's built-in C-w h/j/k/l.
 (general-def '(normal insert visual)
-  "M-h"  'my/MRU-tabs-backward
-  "M-l"  'my/MRU-tabs-forward
+  "C-c C-h"  'my/MRU-tabs-backward
+  "C-c C-n"  'my/MRU-tabs-forward
   "C-u"  'evil-scroll-up)
 
 ;; ── Dired from anywhere (all modes) ───────────────────────
@@ -32,7 +32,7 @@
 ;; Opens consult-buffer (includes ghostel source).
 ;; Replaces evil-scroll-page-up in normal state.
 (general-def '(normal insert visual)
-  "M-i" 'consult-buffer)
+  "C-c C-i" 'consult-buffer)
 
 ;; ── Line motion (normal mode) ────────────────────────────────
 ;; Capital L/H for end/start of line (like $ and 0 in Vim).
@@ -389,12 +389,14 @@ If already in Dired: kill the Dired buffer."
 ;; M-t spawns a numbered terminal; in a broot session it instead cds the
 ;; most recently used terminal, switches to it, and closes the broot buffer.
 (general-def :keymaps 'override
-  "M-t" 'my/ghostel-new-dispatch
-  "M-r" 'consult-recent-file
-  "M-k" 'kill-current-buffer
-  "M-z" 'my/zoxide-travel-dispatch
-  "M-w" 'my/smart-other-window
-  "M-W" 'my/smart-close-window)
+  "C-c C-t" 'my/ghostel-new-dispatch
+  "C-c C-r" 'consult-recent-file
+  "C-c C-k" 'kill-current-buffer
+  "C-c C-z" 'my/zoxide-travel-dispatch
+  "C-c C-w" 'my/smart-other-window)
+;; NOTE: close-window was proposed as "C-c C-W", but C-W is not a valid
+;; control chord (kbd yields ""), so it cannot be bound. Pending sign-off on
+;; an alternative key; the command is intentionally unbound until decided.
 
 ;; Non-bound keys for ghostel semi-char mode are configured in
 ;; ghostel/ghostfire.el (with-eval-after-load 'ghostel).
@@ -481,11 +483,17 @@ falling back to the current buffer if there is none."
 
 ;; ── Broot — terminal file manager ─────────────────────────────
 (general-def :keymaps 'override
-  "M-e" 'my/broot-default-directory)
+  "C-c C-e" 'my/broot-default-directory)
 
 ;; ── LaTeX — live preview ────────────────────────────────────
+;; Moved from C-c p to C-c l (C-c p is reserved for the project group).
+;; `general-def' only adds bindings, so the old C-c p must be removed
+;; explicitly once AUCTeX has created LaTeX-mode-map.
+(with-eval-after-load 'latex
+  (define-key LaTeX-mode-map (kbd "C-c p") nil)
+  (define-key LaTeX-mode-map (kbd "C-c l") 'my/latexmk-pvc-start))
 (general-def :keymaps 'LaTeX-mode-map
-  "C-c p" '(my/latexmk-pvc-start :which-key "live preview"))
+  "C-c l" '(my/latexmk-pvc-start :which-key "live preview"))
 
 
 ;; ═════════════════════════════════════════════════════════════════

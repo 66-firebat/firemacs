@@ -658,8 +658,8 @@ Type your text with full Emacs editing, then:
 ;; eat which used vectors and direct keymap manipulation.
 
 (with-eval-after-load 'ghostel
-  (dolist (key '("M-t" "M-r" "M-k" "M-g" "M-i"
-                 "M-z" "M-w" "M-W" "M-e" "M-h" "M-l"))
+  (dolist (key '("C-c C-t" "C-c C-r" "C-c C-k" "M-g" "C-c C-i"
+                 "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h" "C-c C-n"))
     (add-to-list 'ghostel-keymap-exceptions key))
   (when (fboundp 'ghostel--rebuild-semi-char-keymap)
     (ghostel--rebuild-semi-char-keymap)))
