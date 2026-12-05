@@ -393,10 +393,8 @@ If already in Dired: kill the Dired buffer."
   "C-c C-r" 'consult-recent-file
   "C-c C-k" 'kill-current-buffer
   "C-c C-z" 'my/zoxide-travel-dispatch
-  "C-c C-w" 'my/smart-other-window)
-;; NOTE: close-window was proposed as "C-c C-W", but C-W is not a valid
-;; control chord (kbd yields ""), so it cannot be bound. Pending sign-off on
-;; an alternative key; the command is intentionally unbound until decided.
+  "C-c C-w" 'my/smart-other-window
+  "C-c C-q" 'my/smart-close-window)
 
 ;; Non-bound keys for ghostel semi-char mode are configured in
 ;; ghostel/ghostfire.el (with-eval-after-load 'ghostel).

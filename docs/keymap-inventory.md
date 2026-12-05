@@ -317,10 +317,11 @@ native Emacs commands.
 | M-z | C-c C-z | my/zoxide-travel-dispatch | OK |
 | M-w | C-c C-w | my/smart-other-window | OK |
 | M-e | C-c C-e | my/broot-default-directory | OK |
-| M-W | C-c C-W | **UNBOUND — pending decision** | `C-W` is not a valid control chord (kbd -> ""); cannot be bound |
+| M-W | C-c C-q | my/smart-close-window | OK (user chose C-c C-q) |
 
 Ghostel terminal pass-through list (ghostel/ghostfire.el) updated to the new
 keys so the terminal does not swallow them.
 
-**Open item:** close-window needs a valid key. Options to choose from:
-`C-c C-x`, `C-c C-d`, or `C-c C-q`. Pending user decision.
+**Resolved:** close-window is `C-c C-q` (user decision). `C-c C-q` is
+free in the global and override maps; the only conflict is `magit-blame-quit`
+inside `magit-blame-mode` buffers, which shadows it there only.

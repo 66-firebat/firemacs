@@ -42,14 +42,14 @@ daemon for the fully expanded keymap.
 | `keybinds.el:187` | `(define-key evil-normal-state-map [C-i] 'evil-jump-forward)` |
 | `keybinds.el:188` | `(define-key evil-visual-state-map [C-i] 'evil-jump-forward)` |
 | `keybinds.el:391` | `(general-def :keymaps 'override` |
-| `keybinds.el:406` | `(global-set-key (kbd "C-c C-p") 'find-file)` |
-| `keybinds.el:409` | `(define-key global-map (kbd "C-c C-m") 'my/ghostel-compose)` |
-| `keybinds.el:416` | `(evil-define-key 'normal evil-ghostel-mode-map` |
-| `keybinds.el:485` | `(general-def :keymaps 'override` |
-| `keybinds.el:493` | `  (define-key LaTeX-mode-map (kbd "C-c p") nil)` |
-| `keybinds.el:494` | `  (define-key LaTeX-mode-map (kbd "C-c l") 'my/latexmk-pvc-start))` |
-| `keybinds.el:495` | `(general-def :keymaps 'LaTeX-mode-map` |
-| `keybinds.el:567` | `  (define-key map [escape] #'abort-recursive-edit))` |
+| `keybinds.el:404` | `(global-set-key (kbd "C-c C-p") 'find-file)` |
+| `keybinds.el:407` | `(define-key global-map (kbd "C-c C-m") 'my/ghostel-compose)` |
+| `keybinds.el:414` | `(evil-define-key 'normal evil-ghostel-mode-map` |
+| `keybinds.el:483` | `(general-def :keymaps 'override` |
+| `keybinds.el:491` | `  (define-key LaTeX-mode-map (kbd "C-c p") nil)` |
+| `keybinds.el:492` | `  (define-key LaTeX-mode-map (kbd "C-c l") 'my/latexmk-pvc-start))` |
+| `keybinds.el:493` | `(general-def :keymaps 'LaTeX-mode-map` |
+| `keybinds.el:565` | `  (define-key map [escape] #'abort-recursive-edit))` |
 | `neoscroll.el:230` | `    (when (fboundp 'evil-define-key*)` |
 
 ## Leader block (keybinds.el, general `leader`)
