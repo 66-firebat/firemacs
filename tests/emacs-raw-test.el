@@ -23,7 +23,7 @@
 
 (ert-deftest emacs-raw/kept-modules-load ()
   "Every module init.el loads provides its feature."
-  (dolist (feat '(statuscolumn tabline neoscroll ghostfire completion))
+  (dolist (feat '(statuscolumn neoscroll ghostfire completion))
     (should (featurep feat))))
 
 (ert-deftest emacs-raw/no-evil-loaded ()
@@ -53,12 +53,6 @@
     ;; C-c C-k is reserved for buffer-delete; compose cancel is disabled.
     (should-not (eq (key-binding (kbd "C-c C-k")) 'my/ghostel-compose-cancel))
     (my/ghostel-compose-mode -1)))
-
-(ert-deftest emacs-raw/tabline-bindings ()
-  "Tabline keys are in tabline-mode-map."
-  (should (eq (lookup-key tabline-mode-map (kbd "C-<tab>")) 'my/tabline-forward))
-  (should (eq (lookup-key tabline-mode-map (kbd "<M-tab>")) 'my/tabline-forward))
-  (should (eq (lookup-key tabline-mode-map (kbd "C-S-<iso-lefttab>")) 'my/tabline-backward)))
 
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
