@@ -600,8 +600,8 @@ Type your text with full Emacs editing, then:
   (unless (derived-mode-p 'ghostel-mode)
     (user-error "Not in a ghostel terminal buffer"))
   (let* ((source-buf (current-buffer))
-         (selected (when (and (fboundp 'evil-visual-state-p)
-                              (evil-visual-state-p))
+         ;; Native: capture the active region, if any.
+         (selected (when (use-region-p)
                      (buffer-substring-no-properties
                       (region-beginning) (region-end)))))
     (switch-to-buffer (get-buffer-create "*ghostel-compose*"))
@@ -611,10 +611,9 @@ Type your text with full Emacs editing, then:
       (insert selected))
     (text-mode)
     (setq my/ghostel-compose-source source-buf)
-    (my/ghostel-compose-mode 1)
-    ;; Start in insert state: type immediately, ESC to use evil nav
-    (when (fboundp 'evil-insert-state)
-      (evil-insert-state))))
+    (my/ghostel-compose-mode 1)))
+    ;; EVIL-DISABLED: start in insert state (type immediately, ESC for evil nav).
+    ;;   (when (fboundp 'evil-insert-state) (evil-insert-state))))
 
 (defun my/ghostel-compose-send ()
   "Send the compose buffer text to the ghostel terminal and close."
@@ -630,8 +629,8 @@ Type your text with full Emacs editing, then:
       (when (and (derived-mode-p 'ghostel-mode)
                  (fboundp 'ghostel-send-string))
         (ghostel-send-string text))
-      (when (fboundp 'evil-normal-state)
-        (evil-normal-state)))
+      ;; EVIL-DISABLED: (when (fboundp 'evil-normal-state) (evil-normal-state))
+      )
     ;; Clean up compose buffer
     (when (buffer-live-p compose-buf)
       (kill-buffer compose-buf))))
@@ -645,8 +644,8 @@ Type your text with full Emacs editing, then:
       (switch-to-buffer (other-buffer)))
     (when (buffer-live-p (get-buffer "*ghostel-compose*"))
       (kill-buffer (get-buffer "*ghostel-compose*")))
-    (when (fboundp 'evil-normal-state)
-      (evil-normal-state))))
+    ;; EVIL-DISABLED: (when (fboundp 'evil-normal-state) (evil-normal-state))
+    ))
 
 ;; ════════════════════════════════════════════════════════════════════════════
 ;; ── Semi-char non-bound keys ────────────────────────────────────────────────
