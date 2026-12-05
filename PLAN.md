@@ -239,6 +239,13 @@ Each package step should be a separate commit so it can be bisected.
 
 ## Scope decisions (added)
 
+- **NO MODAL BINDINGS, EVER.** Plain vanilla Emacs keymaps only. Every
+  state-scoped binding (`general-def` with a state list, `evil-define-key`,
+  `evil-*-state-map`, `evil-define-motion`) is removed, not ported. Bare-letter
+  commands that only worked in normal state (`f F ; s S n N H L`) are dropped,
+  not moved to a prefix. Evil is removed completely.
+
+
 - **Remove `grease` and `dirvish` entirely.** Not to be ported. Their
   functionality is replaced by native Dired (and any native-compatible
   additions). `grease.el` (61 Evil refs) and `dirvish/` are deleted in
