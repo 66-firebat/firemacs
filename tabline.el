@@ -1,12 +1,12 @@
 ;; -*- lexical-binding: t; -*-
 ;;
 ;; =============================================================================
-;;  MRU-tabs.el — Scratch-built per-window tab line (v4)
+;;  tabline.el — Scratch-built per-window tab line (v4)
 ;;
-;;  NO MRU-tabs package internals.  Everything built from raw Emacs Lisp.
+;;  NO tabline package internals.  Everything built from raw Emacs Lisp.
 ;;
 ;;  Architecture:
-;;    Each window has a `my/MRU-tabs-data' parameter containing all tab
+;;    Each window has a `my/tabline-data' parameter containing all tab
 ;;    state.  The header-line-format has two :eval elements:
 ;;      [0] group-icon + line number
 ;;      [1] tab bar (fully self-rendered)
@@ -17,21 +17,21 @@
 ;; ── Our own minor mode (no external package needed) ──────
 (require 'cl-lib)
 
-(defvar MRU-tabs-mode-map (make-sparse-keymap)
-  "Keymap for MRU-tabs-mode.")
+(defvar tabline-mode-map (make-sparse-keymap)
+  "Keymap for tabline-mode.")
 
-(defcustom MRU-tabs-display-line-format 'header-line-format
-  "Variable used to display the MRU-tabs tab line."
+(defcustom tabline-display-line-format 'header-line-format
+  "Variable used to display the tabline."
   :type 'symbol
-  :group 'MRU-tabs)
+  :group 'tabline)
 
-(define-minor-mode MRU-tabs-mode
-  "Minor mode for MRU-tabs tab bar display.
+(define-minor-mode tabline-mode
+  "Minor mode for tabline display.
 
 When enabled, the header line shows a group-organized, MRU-ordered
 tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
   :global t
-  :keymap MRU-tabs-mode-map)
+  :keymap tabline-mode-map)
 
 ;; ╔══════════════════════════════════════════════════════════════╗
 ;; ║  SECTION 1 — Custom faces                                  ║
@@ -40,32 +40,32 @@ tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
 (defface my/ct-tab-selected
   '((t (:background "#8C8C8C" :foreground "#2b2b2b")))
   "Face for the selected tab."
-  :group 'MRU-tabs)
+  :group 'tabline)
 
 (defface my/ct-tab-unselected
   '((t (:background "#5C5C5C" :foreground "#2b2b2b")))
   "Face for unselected tabs."
-  :group 'MRU-tabs)
+  :group 'tabline)
 
 (defface my/ct-group-icon
   '((t (:background "#2b2b2b" :foreground "#ff4400" :weight bold)))
   "Face for the group icon segment."
-  :group 'MRU-tabs)
+  :group 'tabline)
 
 (defface my/ct-overflow
   '((t (:foreground "#ff4400" :background "#2b2b2b" :weight bold)))
   "Face for the overflow indicator."
-  :group 'MRU-tabs)
+  :group 'tabline)
 
 (defface my/ct-group-separator
   '((t (:background "#ff4400" :foreground "#2b2b2b")))
   "Face for the group separator icon."
-  :group 'MRU-tabs)
+  :group 'tabline)
 
 (defface my/ct-group-linenumber
   '((t (:background "#ff4400" :foreground "#2b2b2b" :weight bold)))
   "Face for the group line number segment."
-  :group 'MRU-tabs)
+  :group 'tabline)
 
 (defvar my/ct--overflow-icons
   [" "       ;; 0 — unused (no overflow)
@@ -88,7 +88,7 @@ tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
 (defface my/ct-modified
   '((t (:foreground "#ff4400")))
   "Face for the modified marker."
-  :group 'MRU-tabs)
+  :group 'tabline)
 
 ;; ╔══════════════════════════════════════════════════════════════╗
 ;; ║  SECTION 2 — Buffer grouping & categories                  ║
@@ -136,12 +136,12 @@ tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
 
 (defun my/ct--get-data (&optional window)
   "Return the tab-data plist for WINDOW."
-  (or (copy-tree (window-parameter (or window (selected-window)) 'my/MRU-tabs-data))
+  (or (copy-tree (window-parameter (or window (selected-window)) 'my/tabline-data))
       (list :groups nil :selected nil :mru nil :scroll nil)))
 
 (defun my/ct--put-data (plist &optional window)
   "Store PLIST as tab data for WINDOW."
-  (set-window-parameter (or window (selected-window)) 'my/MRU-tabs-data
+  (set-window-parameter (or window (selected-window)) 'my/tabline-data
                         (copy-tree plist)))
 
 (defun my/ct--groups (&optional window)
@@ -397,32 +397,32 @@ With BACKWARD non-nil, cycle to the previous tab."
         (when (buffer-live-p next)
           (switch-to-buffer next t))))))
 
-(defun my/MRU-tabs-forward ()
+(defun my/tabline-forward ()
   "Cycle to the next tab."
   (interactive)
   (my/ct--cycle))
 
-(defun my/MRU-tabs-backward ()
+(defun my/tabline-backward ()
   "Cycle to the previous tab."
   (interactive)
   (my/ct--cycle t))
 
 ;; ── Keybindings ─────────────────────────────────────────────
-(when (boundp 'MRU-tabs-mode-map)
-  (define-key MRU-tabs-mode-map (kbd "<M-tab>") #'my/MRU-tabs-forward)
-  (define-key MRU-tabs-mode-map (kbd "C-<tab>") #'my/MRU-tabs-forward)
-  (define-key MRU-tabs-mode-map (kbd "C-S-<iso-lefttab>") #'my/MRU-tabs-backward))
+(when (boundp 'tabline-mode-map)
+  (define-key tabline-mode-map (kbd "<M-tab>") #'my/tabline-forward)
+  (define-key tabline-mode-map (kbd "C-<tab>") #'my/tabline-forward)
+  (define-key tabline-mode-map (kbd "C-S-<iso-lefttab>") #'my/tabline-backward))
 
 ;; ╔══════════════════════════════════════════════════════════════╗
 ;; ║  SECTION 9 — Activation & hooks                             ║
 ;; ╚══════════════════════════════════════════════════════════════╝
 
-;; ── Enable MRU-tabs minor mode (for keybindings) ────────
-(MRU-tabs-mode t)
+;; ── Enable tabline minor mode (for keybindings) ────────
+(tabline-mode t)
 
 ;; ── Set our custom header-line-format ──────────────────────
-(let ((fmt-var (or (and (boundp 'MRU-tabs-display-line-format)           ; OPEN 2 (let, or)
-                        (symbol-value 'MRU-tabs-display-line-format))
+(let ((fmt-var (or (and (boundp 'tabline-display-line-format)           ; OPEN 2 (let, or)
+                        (symbol-value 'tabline-display-line-format))
                    'header-line-format)))
   (set-default fmt-var                                                 ; OPEN 1 (set-default)
                (list                                                   ; OPEN 1 (list)
@@ -432,12 +432,12 @@ With BACKWARD non-nil, cycle to the previous tab."
 ;; ── Window deletion cleanup ─────────────────────────────────
 (add-hook 'window-deletions-functions
           (lambda (win)
-            (set-window-parameter win 'my/MRU-tabs-data nil)))
+            (set-window-parameter win 'my/tabline-data nil)))
 
 ;; ── Post-command live update ────────────────────────────────
 (defun my/ct--force-update ()
   "Refresh tab data, force redisplay on post-command-hook."
-  (when (and MRU-tabs-mode (not (minibufferp)))
+  (when (and tabline-mode (not (minibufferp)))
     (my/ct--update-window (selected-window))
     (force-window-update (selected-window))))
 
@@ -448,12 +448,12 @@ With BACKWARD non-nil, cycle to the previous tab."
 (force-window-update)
 
 ;; ╔══════════════════════════════════════════════════════════════╗
-;; ║  SECTION 9 — Tab label (for MRU-tabs package fallback)  ║
+;; ║  SECTION 9 — Tab label (for tabline package fallback)  ║
 ;; ╚══════════════════════════════════════════════════════════════╝
 
 ;; Keep this function defined in case other code references it,
 ;; but it's NOT used by our v4 rendering (my/ct--tab-label replaces it).
-(defun my/MRU-tabs-tab-label (tab)
+(defun my/tabline-tab-label (tab)
   "Legacy tab label function — NOT used by v4 rendering."
   (let* ((buf (car tab))
          (bufname (buffer-name buf))
@@ -461,5 +461,5 @@ With BACKWARD non-nil, cycle to the previous tab."
          (prefix (if modified (propertize "󰑧 " 'face 'my/ct-modified) "")))
     (format " %s%s " prefix bufname)))
 
-(provide 'MRU-tabs)
-;; MRU-tabs.el ends here
+(provide 'tabline)
+;; tabline.el ends here
