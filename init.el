@@ -83,6 +83,7 @@
 (global-sc-mode 1)
 (my/load-module "neoscroll.el")      ;; smooth animated scrolling
 (my/load-module "tabline.el")        ;; tab bar
+(my/load-module "completion.el")    ;; vertico, marginalia, orderless, consult, embark
 (my/load-module "ghostel/ghostfire.el") ;; ghostel terminal
 
 (provide 'init)
