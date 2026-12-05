@@ -13,46 +13,22 @@
 ;; document the dependency in case the load order is ever reworked.
 (declare-function my/broot-sync-default-directory "broot/broot.el" (&optional buffer))
 
-;; ── Tab navigation (all modes) ──────────────────────────────
-;; C-h / C-l to switch tabs via MRU-tabs.
-;; Window navigation uses Evil's built-in C-w h/j/k/l.
-(general-def '(normal insert visual)
-  "C-c C-h"  'my/MRU-tabs-backward
-  "C-c C-n"  'my/MRU-tabs-forward
-  "C-u"  'evil-scroll-up)
+;; ── Tab navigation (global) ─────────────────────────────────
+(global-set-key (kbd "C-c C-h") 'my/MRU-tabs-backward)
+(global-set-key (kbd "C-c C-n") 'my/MRU-tabs-forward)
 
-;; ── Dired from anywhere (all modes) ───────────────────────
+;; ── Dired from terminal (global) ──────────────────────────
 ;; C-e opens dired in the ghostel terminal's current working directory.
-;; Overrides evil-scroll-line-down in normal mode and move-end-of-line
-;; in insert mode.
-(general-def '(normal insert visual motion emacs)
-  "C-e" 'my/dired-from-terminal)
+(global-set-key (kbd "C-e") 'my/dired-from-terminal)
 
-;; ── Quick buffer switch ──────────────────────────────────
-;; Opens consult-buffer (includes ghostel source).
-;; Replaces evil-scroll-page-up in normal state.
-(general-def '(normal insert visual)
-  "C-c C-i" 'consult-buffer)
-
-;; ── Line motion (normal mode) ────────────────────────────────
-;; Capital L/H for end/start of line (like $ and 0 in Vim).
-;; Overrides Evil's default H/L (window-top/window-bottom).
-(general-def '(normal visual visual-block visual-line)
-  "L" 'evil-last-non-blank
-  "H" 'evil-first-non-blank)
+;; ── Quick buffer switch (global) ─────────────────────────
+(global-set-key (kbd "C-c C-i") 'consult-buffer)
 
 ;; ── Select entire buffer (gg + V + G) ────────────────────────
 (defun my/select-whole-buffer ()
-  "Select the entire buffer in visual line mode.
-Equivalent to `gg V G` in Vim (go to first line, enter visual
-line mode, go to last line)."
+  "Select the entire buffer (native `mark-whole-buffer')."
   (interactive)
-  (evil-goto-first-line)
-  (evil-visual-line)
-  (evil-goto-line (line-number-at-pos (point-max))))
-
-(general-def '(normal visual visual-block visual-line)
-  "C-a" 'my/select-whole-buffer)
+  (mark-whole-buffer))
 
 ;; ── Avy — jump to any visible character ────────────────────────
 
@@ -78,38 +54,6 @@ line mode, go to last line)."
       (setq sc--jump-active nil)
       (sc--init))))
 
-(evil-define-motion my/avy-goto-char-motion (count)
-  "Jump to a visible character using avy.
-Works in operator-pending mode (df, yf, cf, etc.)."
-  :type inclusive
-  :jump t
-  (let ((c (read-char "char: " t)))
-    (setq mark-active nil)
-    (condition-case nil
-        (avy-goto-char c count)
-      (error nil))
-    (setq mark-active nil)))
-
-(evil-define-motion my/avy-goto-char-timer-motion (count)
-  "Jump using avy char timer.
-Works in operator-pending mode (dF, yF, cF, etc.)."
-  :type inclusive
-  :jump t
-  (setq mark-active nil)
-  (condition-case nil
-      (avy-goto-char-timer count)
-    (error nil))
-  (setq mark-active nil))
-
-(general-def '(normal visual visual-block visual-line)
-  "f" 'my/avy-goto-char-with-icon
-  "F" 'my/avy-goto-char-timer-with-icon
-  ";" 'sc-avy-goto-line
-  "gs" 'sc-avy-goto-line)
-
-(general-def '(operator)
-  "f" 'my/avy-goto-char-motion
-  "F" 'my/avy-goto-char-timer-motion)
 
 ;; ── s / S — consult search ──────────────────────────────────────
 
@@ -129,8 +73,7 @@ n/N works with the same search pattern."
       (when (not (string= search-string ""))
         (isearch-update-ring search-string nil)
         (isearch-update-ring search-string t)
-        (setq isearch-forward t
-              evil-regexp-search t)))))
+        (setq isearch-forward t)))))
 
 (defun my/consult-ripgrep-with-jump ()
   "Push current position to jump ring, then call `consult-ripgrep' forced
@@ -159,33 +102,13 @@ n/N works with the same search pattern."
       (when (not (string= search-string ""))
         (isearch-update-ring search-string nil)
         (isearch-update-ring search-string t)
-        (setq isearch-forward t
-              evil-regexp-search t)))))
+        (setq isearch-forward t)))))
 
-(general-def '(normal visual visual-block visual-line)
-  "s" 'my/consult-line-with-jump
-  "S" 'my/consult-ripgrep-with-jump)
 
 ;; ── n / N — search next/previous with auto-recenter ───────────
 
-(defun my/evil-search-next-and-center (&optional count)
-  "Search forward for next match, then recenter the window."
-  (interactive "P")
-  (evil-search-next count)
-  (recenter))
-
-(defun my/evil-search-previous-and-center (&optional count)
-  "Search backward for previous match, then recenter the window."
-  (interactive "P")
-  (evil-search-previous count)
-  (recenter))
-
-(define-key evil-motion-state-map "n" 'my/evil-search-next-and-center)
-(define-key evil-motion-state-map "N" 'my/evil-search-previous-and-center)
 
 ;; ── C-i / TAB jump forward ─────────────────────────────────────
-(define-key evil-normal-state-map [C-i] 'evil-jump-forward)
-(define-key evil-visual-state-map [C-i] 'evil-jump-forward)
 
 ;; ═════════════════════════════════════════════════════════════════
 ;;  SPC b r — Previous Buffer
@@ -329,14 +252,14 @@ If already in Dired: kill the Dired buffer."
   "l" '(centaur-tabs-forward :which-key "next tab")
 
   ;; Windows
-  "w v" '(evil-window-vsplit :which-key "vertical split")
-  "w s" '(evil-window-split :which-key "horizontal split")
-  "w d" '(evil-window-delete :which-key "delete window")
+  "w v" '(split-window-right :which-key "vertical split")
+  "w s" '(split-window-below :which-key "horizontal split")
+  "w d" '(delete-window :which-key "delete window")
   "w m" '(delete-other-windows :which-key "maximize window")
-  "w h" '(evil-window-left :which-key "left window")
-  "w j" '(evil-window-down :which-key "down window")
-  "w k" '(evil-window-up :which-key "up window")
-  "w l" '(evil-window-right :which-key "right window")
+  "w h" '(windmove-left :which-key "left window")
+  "w j" '(windmove-down :which-key "down window")
+  "w k" '(windmove-up :which-key "up window")
+  "w l" '(windmove-right :which-key "right window")
 
   ;; Project
   "p p" '(project-switch-project :which-key "switch project")
@@ -407,14 +330,6 @@ If already in Dired: kill the Dired buffer."
 (define-key global-map (kbd "C-c C-m") 'my/ghostel-compose)
 
 ;; ── Ghostel Escape-bind (from inside ghostel buffer) ───────────────
-;; Press ESC in normal state to send a literal Escape key to the terminal.
-;; Useful when a TUI (vim, tmux, htop) is running inside ghostel and you
-;; want ESC to reach the terminal rather than trigger Evil's normal-state
-;; behaviour.
-(evil-define-key 'normal evil-ghostel-mode-map
-    (kbd "<escape>")
-    (lambda () (interactive) (ghostel-send-key "escape")))
-
 ;; ── Zoxide travel dispatch ────────────────────────────────────
 
 (defun my/zoxide-travel-to-dired ()
@@ -497,60 +412,6 @@ falling back to the current buffer if there is none."
 ;; ═════════════════════════════════════════════════════════════════
 ;;  C-a Diagnostic Command
 ;; ═════════════════════════════════════════════════════════════════
-
-(defun my/diagnose-c-a ()
-  "Diagnose what's on the clipboard after C-a y.
-Shows the clipboard content, KKP status, and key binding info."
-  (interactive)
-  (let* ((kr-len (length kill-ring))
-         (kr-top (if (car kill-ring)
-                    (substring-no-properties (car kill-ring) 0 (min 100 (length (car kill-ring))))
-                  "(empty)"))
-         (kr-top-full (car kill-ring))
-         (wl-copy-alive (and (boundp 'wl-copy-process)
-                             (process-live-p wl-copy-process)))
-         (sys-clip (condition-case nil
-                       (let ((result (shell-command-to-string "wl-paste -n 2>/dev/null | tr -d \\\\r | head -c 100")))
-                         (if (string-empty-p result) "(empty)" result))
-                     (error "(wl-paste failed)")))
-         (kkp-active (bound-and-true-p kkp--active-terminal-list))
-         (kkp-visited (bound-and-true-p kkp--setup-visited-terminal-list))
-         (ca-normal (lookup-key evil-normal-state-map (kbd "C-a")))
-         (ca-visual (lookup-key evil-visual-state-map (kbd "C-a")))
-         (buf-size (buffer-size))
-         (buf-preview (buffer-substring-no-properties
-                       (point-min) (min (point-max) (+ (point-min) 100))))
-         (has-8-6u-kill (and (car kill-ring)
-                             (string-match-p "8;6u" (car kill-ring))))
-         (has-8-6u-buf (save-excursion
-                         (goto-char (point-min))
-                         (search-forward "8;6u" nil t)))
-         (has-8-6u-clip (string-match-p "8;6u" sys-clip)))
-    (message "
-╔══ C-a Diagnostic ═══════════════════════════════════════╗
-║ KKP active:          %s       ║
-║ KKP visited:         %s       ║
-║ C-a in normal map:   %s       ║
-║ interprogram-cut-fn: %s       ║
-║ wl-copy process live:%s       ║
-║ Kill-ring entries:   %d       ║
-║ Kill-ring top:       %s       ║
-║ 8;6u in kill-ring:   %s       ║
-║ System clipboard:    %s       ║
-║ 8;6u in clipboard:   %s       ║
-║ Buffer contains 8;6u:%s       ║
-║ Buffer size:         %d chars       ║
-║ Buffer preview:      %s       ║
-╚════════════════════════════════════════════════════════╝"
-             kkp-active kkp-visited ca-normal
-             interprogram-cut-function
-             (if wl-copy-alive "YES" "no")
-             kr-len kr-top
-             (if has-8-6u-kill "YES!" "no")
-             sys-clip
-             (if has-8-6u-clip "YES!" "no")
-             (if has-8-6u-buf "YES!" "no")
-             buf-size buf-preview)))
 
 ;; ── ESC always quits the minibuffer ────────────────────────────
 ;; Minibuffer runs in emacs-state under Evil, where ESC is unbound.

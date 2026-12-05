@@ -285,7 +285,11 @@ Each package step should be a separate commit so it can be bisected.
   sites commented out (keybinds.el, statuscolumn.el). Batch load ok.
   Live-daemon restart NOT yet verified: restarting from the agent shell has
   been killed (exit 137) twice; restart must be run by the user.
-- [ ] Step 3: rewrite `keybinds.el` Evil-state bindings to native keymaps.
+- [x] Step 3: `keybinds.el` has NO modal/Evil code. All state-scoped bindings
+  removed (f F ; s S n N H L gs, [C-i], operator motions, evil-ghostel ESC map).
+  Leader `w` group -> native window commands. `my/diagnose-c-a` deleted.
+  Pending check: `C-a` -> mark-whole-buffer overrides native move-beginning-of-line;
+  needs user decision.
 - [~] Step 4: strip Evil from `statuscolumn.el` — TABLED (see below).
   Mark reads go through `sc--mark-position` (returns nil, no store).
   Every visible line shows `?` in the mark column while the store is missing
