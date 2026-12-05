@@ -265,6 +265,19 @@ Each package step should be a separate commit so it can be bisected.
 | 5 | Mark-set key | **`C-SPC` stays native region marking** (`set-mark-command`). Named global register marks move to a separate key (TBD). The current global leader prefix on `C-SPC` (`init.el:241`) is **not** displaced by this decision, but it still conflicts with native `C-SPC` and must be relocated — see Open Items. |
 | 6 | Search counter | **Dropped** unless native. `isearch` is the sole search backend; no custom evil-style counter. |
 
+## Build log
+
+- [x] **Step 1 (done):** removed `evil-cursor.el` and `evil-config.el` and
+  their `init.el` sections 3b/3d. Verified: batch init load ok, daemon starts
+  clean, features absent. `surround.el` NOT yet added (separate step).
+- [ ] Step 2: remove `jumpring.el`, install `better-jumper` (paired).
+- [ ] Step 3: rewrite `keybinds.el` Evil-state bindings to native keymaps.
+- [ ] Step 4: strip Evil from `statuscolumn.el` (marks/jumps/search).
+- [ ] Step 5: strip Evil from neoscroll, ghostfire, broot, doom-modeline, theme.
+- [ ] Step 6: remove `evil` + `evil-collection` core and `custom.el` entries.
+- [ ] Step 7: add `surround.el`, verify surround workflows.
+- [ ] Step 8: full verification against golden-reference workflows.
+
 ## Open items created by the decisions
 
 - **Leader relocation (required).** `C-SPC` is currently `:global-prefix`

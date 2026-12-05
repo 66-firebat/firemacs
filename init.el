@@ -152,14 +152,6 @@
   (evil-collection-init))
 
 ;; ---------------------------------------------------------------------------
-;;  3b.  Evil Cursor — Per-state terminal cursor colors
-;; ---------------------------------------------------------------------------
-
-(let ((real-dir (file-name-directory
-                 (file-truename (or load-file-name buffer-file-name)))))
-  (load (expand-file-name "evil-cursor.el" real-dir)))
-
-;; ---------------------------------------------------------------------------
 ;;  3c.  Kitty Keyboard Protocol — Proper key encoding in terminal
 ;; ---------------------------------------------------------------------------
 
@@ -213,13 +205,6 @@ Re-runs setup if the terminal was visited but KKP isn't active."
                 (delete terminal kkp--setup-visited-terminal-list)))
         (kkp-enable-in-terminal terminal)
         (message "KKP restart triggered — check *Messages* for [KKP] logs")))))
-
-;; ---------------------------------------------------------------------------
-;;  3d.  Evil Add-ons — evil-surround etc. live in evil-config.el
-;; ---------------------------------------------------------------------------
-(let ((real-dir (file-name-directory
-                 (file-truename (or load-file-name buffer-file-name)))))
-  (load (expand-file-name "evil-config.el" real-dir)))
 
 ;; ---------------------------------------------------------------------------
 ;;  4.  Leader Key — SPC (Space) is our leader
