@@ -191,18 +191,31 @@ is empty and the statuscolumn renders `?' only where a store reports a mark."
   (advice-add 'evil-search :after #'sc--search-activate)
   (advice-add 'evil-ex-nohighlight :after #'sc--search-deactivate))
 
+;; ── Search counter ── (to be redesigned; keep isolated) ───────────────────────────────────────────────
+;; `sc--search-regex' is the ONLY place the search source is read.  When the
+;; Evil source is gone and no replacement exists, it returns nil and the
+;; counter shows `?' while a search is active (see `sc--search-counter-missing').
+
+(defun sc--search-regex ()
+  "Return the regex of the active search, or nil if no source is available.
+The Evil source (`evil-ex-search-pattern') is gone; only isearch remains."
+  (and (bound-and-true-p isearch-string)
+       (not (string= isearch-string ""))
+       (if isearch-regexp isearch-string
+         (regexp-quote isearch-string))))
+
+(defun sc--search-counter-missing ()
+  "The `?' cell shown in the search-counter slot when its source is missing."
+  (propertize " ? " 'face 'sc-search-face))
+
 (defun sc--search-instance-str ()
   "Return 3-char right-aligned search instance number, or nil.
-Uses `evil-ex-search-pattern' or `isearch-string' for the regex.
-Uses point as current match position."
+Uses `sc--search-regex' for the regex and point as current match position.
+While a search is active but its source is missing, returns a `?' cell."
   (when (sc--search-active-p)
-    (let ((regex
-           (or (and (bound-and-true-p evil-ex-search-pattern)
-                    (evil-ex-pattern-regex evil-ex-search-pattern))
-               (and (bound-and-true-p isearch-string)
-                    (not (string= isearch-string ""))
-                    (if isearch-regexp isearch-string
-                      (regexp-quote isearch-string))))))
+    (let ((regex (sc--search-regex)))
+      (if (null regex)
+          (sc--search-counter-missing)
       (when regex
         (condition-case nil
             (let* ((cur-pos
@@ -228,7 +241,7 @@ Uses point as current match position."
                                      (right (- pad left)))
                                 (concat (make-string left ?\s) s (make-string right ?\s)))
                             'face 'sc-search-face)))
-          (error nil))))))
+          (error nil)))))))
 
 (defun sc--current-str (&optional mark)
   "Prefix: space + (mark or space) + space + icon + space + ┣ + space.  7 chars.

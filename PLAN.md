@@ -277,6 +277,10 @@ Each package step should be a separate commit so it can be bisected.
   Every visible line shows `?` in the mark column while the store is missing
   (`sc--line-mark-glyph`, gated by `sc--mark-store-missing-p`).
   Replace both with the register-backed store when it is designed.
+- Search counter: the search source is read ONLY through `sc--search-regex`.
+  While a search is active and that source is missing, the counter shows `?`
+  (`sc--search-counter-missing`). The counter is to be redesigned later;
+  keep changes confined to `sc--search-regex` and the counter function.
 - [ ] Step 5: strip Evil from neoscroll, ghostfire, broot, doom-modeline, theme.
 - [ ] Step 6: remove `evil` + `evil-collection` core and `custom.el` entries.
 - [ ] Step 7: add `surround.el`, verify surround workflows.
