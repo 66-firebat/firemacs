@@ -272,7 +272,11 @@ Each package step should be a separate commit so it can be bisected.
   clean, features absent. `surround.el` NOT yet added (separate step).
 - [ ] Step 2: remove `jumpring.el`, install `better-jumper` (paired).
 - [ ] Step 3: rewrite `keybinds.el` Evil-state bindings to native keymaps.
-- [ ] Step 4: strip Evil from `statuscolumn.el` (marks/jumps/search).
+- [~] Step 4: strip Evil from `statuscolumn.el` — TABLED (see below).
+  Mark reads go through `sc--mark-position` (returns nil, no store).
+  Every visible line shows `?` in the mark column while the store is missing
+  (`sc--line-mark-glyph`, gated by `sc--mark-store-missing-p`).
+  Replace both with the register-backed store when it is designed.
 - [ ] Step 5: strip Evil from neoscroll, ghostfire, broot, doom-modeline, theme.
 - [ ] Step 6: remove `evil` + `evil-collection` core and `custom.el` entries.
 - [ ] Step 7: add `surround.el`, verify surround workflows.

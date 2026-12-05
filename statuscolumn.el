@@ -126,25 +126,40 @@ Built by `sc--build-mark-map' for the current buffer.")
 (when (fboundp 'evil-del-marker)
   (advice-add 'evil-del-marker :after #'sc--forget-mark))
 
+;; ── Mark store accessor ─────────────────────────────────────────────
+;; All mark reads go through `sc--mark-position'.  Evil is being removed, so
+;; the Evil store is gone.  Until the replacement store (global, register-
+;; backed; see PLAN.md, Phase 1) exists, every read returns nil and the
+;; statuscolumn shows `?' for marked lines instead of a real glyph.
+;; Replace the body of `sc--mark-position' to wire in the new store.
+
+(defun sc--mark-position (_char)
+  "Return the position of mark CHAR, or nil when no store is available."
+  nil)
+
+(defun sc--mark-store-missing-p ()
+  "Non-nil when no mark store exists.  Currently always true (Evil removed)."
+  t)
+
+(defun sc--line-mark-glyph (pos)
+  "Return the mark glyph for the line at POS, or `?' when the store is missing.
+With no store, every visible line shows `?' in the mark column, so the
+broken state is visible rather than silently blank."
+  (if (sc--mark-store-missing-p)
+      "?"
+    (gethash pos sc--mark-map)))
+
 (defun sc--build-mark-map ()
-  "Build map of line-beginning positions to Evil mark characters."
+  "Build map of line-beginning positions to mark glyphs.
+With no mark store, `sc--mark-position' returns nil everywhere, so this map
+is empty and the statuscolumn renders `?' only where a store reports a mark."
   (setq sc--mark-map (make-hash-table :test 'eql))
-  (when (fboundp 'evil-get-marker)
-    (dolist (char (append (number-sequence ?a ?z) (number-sequence ?A ?Z)))
-      (unless (cl-find char sc--recent-marks :key #'cdr)
-        (let ((pos (evil-get-marker char)))
-          (when (and (numberp pos) (> pos 0) (<= pos (point-max)))
-            (let ((bol (save-excursion
-                         (goto-char pos) (line-beginning-position))))
-              (puthash bol (string char) sc--mark-map))))))
-    (dolist (pair sc--recent-marks)
-      (let* ((char (cdr pair))
-             (pos (evil-get-marker char)))
-        (when (and (numberp pos) (> pos 0) (<= pos (point-max)))
-          (let ((bol (save-excursion
-                       (goto-char pos) (line-beginning-position))))
-            (unless (gethash bol sc--mark-map)
-              (puthash bol (string char) sc--mark-map))))))))
+  (dolist (char (append (number-sequence ?a ?z) (number-sequence ?A ?Z)))
+    (let ((pos (sc--mark-position char)))
+      (when (and (numberp pos) (> pos 0) (<= pos (point-max)))
+        (let ((bol (save-excursion
+                     (goto-char pos) (line-beginning-position))))
+          (puthash bol (string char) sc--mark-map))))))
 
 ;; Track all avy jumps in Evil's jump list so C-o/C-i work
 (when (fboundp 'avy-action-goto)
@@ -323,7 +338,7 @@ between commands, not within them — the delete+create is atomic."
           ;; Create a fresh overlay for every visible line
           (dolist (pair sc--pairs)
             (let* ((lab (car pair)) (pos (cdr pair))
-                   (mark (gethash pos sc--mark-map))
+                   (mark (sc--line-mark-glyph pos))
                    (ov (sc--make-ov pos)))
               (overlay-put ov 'sc-label lab)
               (if (= pos cur)
