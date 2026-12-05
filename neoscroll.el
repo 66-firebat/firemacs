@@ -129,15 +129,16 @@
          (info (plist-get opts :info)))
     (neoscroll--interrupt)
     (unless (zerop lines)
-      (when (and (featurep 'evil) move-cursor)
-        (setq this-command (if (> lines 0) 'next-line 'previous-line))
-        (unless (memq last-command '(next-line previous-line))
-          (setq temporary-goal-column
-                (cond ((and (boundp 'track-eol) track-eol (eolp) (not (bolp)))
-                       most-positive-fixnum)
-                      (t (current-column)))))
-        (setq neoscroll--saved-goal-column
-              (or goal-column temporary-goal-column (current-column))))
+      ;; EVIL-DISABLED: goal-column tracking for Evil line motions.
+      ;; (when (and (featurep 'evil) move-cursor)
+      ;;   (setq this-command (if (> lines 0) 'next-line 'previous-line))
+      ;;   (unless (memq last-command '(next-line previous-line))
+      ;;     (setq temporary-goal-column
+      ;;           (cond ((and (boundp 'track-eol) track-eol (eolp) (not (bolp)))
+      ;;                  most-positive-fixnum)
+      ;;                 (t (current-column)))))
+      ;;   (setq neoscroll--saved-goal-column
+      ;;         (or goal-column temporary-goal-column (current-column))))
       (setq neoscroll--current-opts opts neoscroll--total-lines lines
             neoscroll--target-line lines neoscroll--relative-line 0)
       (when neoscroll-pre-hook (funcall neoscroll-pre-hook info))
@@ -154,8 +155,8 @@
       (when (or (bound-and-true-p hl-line-mode)
                 (bound-and-true-p global-hl-line-mode))
         (run-hooks 'post-command-hook))
-      (when (and (featurep 'evil) neoscroll--saved-goal-column move-cursor)
-        (setq temporary-goal-column neoscroll--saved-goal-column))
+      ;; EVIL-DISABLED: (when (and (featurep 'evil) neoscroll--saved-goal-column move-cursor)
+      ;;                  (setq temporary-goal-column neoscroll--saved-goal-column))
       (when neoscroll-post-hook (funcall neoscroll-post-hook info))
       (setq neoscroll--timer nil neoscroll--active nil
             neoscroll--saved-goal-column nil))
@@ -165,11 +166,13 @@
         (unwind-protect
             (if (> remaining 0)
                 (progn (scroll-up 1) (forward-line 1)
-                       (when (and (featurep 'evil) neoscroll--saved-goal-column)
-                         (move-to-column neoscroll--saved-goal-column)))
+                       ;; EVIL-DISABLED: (when (and (featurep 'evil) neoscroll--saved-goal-column)
+                       ;;                  (move-to-column neoscroll--saved-goal-column))
+                       )
               (progn (scroll-down 1) (forward-line -1)
-                     (when (and (featurep 'evil) neoscroll--saved-goal-column)
-                       (move-to-column neoscroll--saved-goal-column))))
+                     ;; EVIL-DISABLED: (when (and (featurep 'evil) neoscroll--saved-goal-column)
+                     ;;                  (move-to-column neoscroll--saved-goal-column))
+                     ))
           (setq neoscroll--active active-backup)))
       (setq neoscroll--relative-line
             (+ neoscroll--relative-line (if (> remaining 0) 1 -1)))
@@ -221,40 +224,40 @@
              (fboundp 'pixel-scroll-precision-mode))
     (pixel-scroll-precision-mode 1)))
 
-(defun neoscroll--setup-evil-integration ()
-  (when (featurep 'evil)
-    (advice-add 'evil-next-line :before #'neoscroll--interrupt)
-    (advice-add 'evil-previous-line :before #'neoscroll--interrupt)
-    (advice-add 'evil-forward-char :before #'neoscroll--interrupt)
-    (advice-add 'evil-backward-char :before #'neoscroll--interrupt)
-    (when (fboundp 'evil-define-key*)
-      (advice-add 'evil-scroll-down :override #'neoscroll-ctrl-d)
-      (advice-add 'evil-scroll-up :override #'neoscroll-ctrl-u)
-      (advice-add 'evil-scroll-page-down :override #'neoscroll-ctrl-f)
-      (advice-add 'evil-scroll-page-up :override #'neoscroll-ctrl-b)
-      (advice-add 'evil-scroll-line-up :override #'neoscroll-ctrl-y)
-      (advice-add 'evil-scroll-line-down :override #'neoscroll-ctrl-e))))
+  ;; EVIL-DISABLED: (defun neoscroll--setup-evil-integration ()
+  ;; EVIL-DISABLED:   (when (featurep 'evil)
+  ;; EVIL-DISABLED:     (advice-add 'evil-next-line :before #'neoscroll--interrupt)
+  ;; EVIL-DISABLED:     (advice-add 'evil-previous-line :before #'neoscroll--interrupt)
+  ;; EVIL-DISABLED:     (advice-add 'evil-forward-char :before #'neoscroll--interrupt)
+  ;; EVIL-DISABLED:     (advice-add 'evil-backward-char :before #'neoscroll--interrupt)
+  ;; EVIL-DISABLED:     (when (fboundp 'evil-define-key*)
+  ;; EVIL-DISABLED:       (advice-add 'evil-scroll-down :override #'neoscroll-ctrl-d)
+  ;; EVIL-DISABLED:       (advice-add 'evil-scroll-up :override #'neoscroll-ctrl-u)
+  ;; EVIL-DISABLED:       (advice-add 'evil-scroll-page-down :override #'neoscroll-ctrl-f)
+  ;; EVIL-DISABLED:       (advice-add 'evil-scroll-page-up :override #'neoscroll-ctrl-b)
+  ;; EVIL-DISABLED:       (advice-add 'evil-scroll-line-up :override #'neoscroll-ctrl-y)
+  ;; EVIL-DISABLED:       (advice-add 'evil-scroll-line-down :override #'neoscroll-ctrl-e))))
 
-(defun neoscroll--remove-evil-integration ()
-  (when (featurep 'evil)
-    (advice-remove 'evil-next-line #'neoscroll--interrupt)
-    (advice-remove 'evil-previous-line #'neoscroll--interrupt)
-    (advice-remove 'evil-forward-char #'neoscroll--interrupt)
-    (advice-remove 'evil-backward-char #'neoscroll--interrupt)
-    (advice-remove 'evil-scroll-down #'neoscroll-ctrl-d)
-    (advice-remove 'evil-scroll-up #'neoscroll-ctrl-u)
-    (advice-remove 'evil-scroll-page-down #'neoscroll-ctrl-f)
-    (advice-remove 'evil-scroll-page-up #'neoscroll-ctrl-b)
-    (advice-remove 'evil-scroll-line-up #'neoscroll-ctrl-y)
-    (advice-remove 'evil-scroll-line-down #'neoscroll-ctrl-e)))
+  ;; EVIL-DISABLED: (defun neoscroll--remove-evil-integration ()
+  ;; EVIL-DISABLED:   (when (featurep 'evil)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-next-line #'neoscroll--interrupt)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-previous-line #'neoscroll--interrupt)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-forward-char #'neoscroll--interrupt)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-backward-char #'neoscroll--interrupt)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-scroll-down #'neoscroll-ctrl-d)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-scroll-up #'neoscroll-ctrl-u)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-scroll-page-down #'neoscroll-ctrl-f)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-scroll-page-up #'neoscroll-ctrl-b)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-scroll-line-up #'neoscroll-ctrl-y)
+  ;; EVIL-DISABLED:     (advice-remove 'evil-scroll-line-down #'neoscroll-ctrl-e)))
 
 ;;;###autoload
 (define-minor-mode neoscroll-mode
   "Smooth scrolling minor mode."
   :global t :group 'neoscroll :lighter " Neo"
   (if neoscroll-mode
-      (progn (neoscroll-setup) (neoscroll--setup-evil-integration))
-    (progn (neoscroll--interrupt) (neoscroll--remove-evil-integration))))
+      (progn (neoscroll-setup))
+    (progn (neoscroll--interrupt))))
 
 ;; ═════════════════════════════════════════════════════════════════════════════
 ;;  Configuration — applied when the mode is enabled
