@@ -266,7 +266,7 @@ Background: #2b2b2b  Accent: #ff4400")
  `(rainbow-delimiters-unmatched-face ((t (:foreground ,firebat-accent :weight bold :underline t))))
 
  ;; ═══════════════════════════════════════════════════════════════
- ;;  Dired / Dirvish
+ ;;  Dired
  ;; ═══════════════════════════════════════════════════════════════
 
  `(dired-directory ((t (:foreground ,firebat-accent :weight bold))))
@@ -277,7 +277,6 @@ Background: #2b2b2b  Accent: #ff4400")
  `(dired-symlink ((t (:foreground ,firebat-string))))
  `(dired-broken-symlink ((t (:foreground ,firebat-accent))))
  `(dired-ignored ((t (:foreground ,firebat-comment))))
- ;; Dirvish faces removed — dirvish has been uninstalled.
 
 )
 

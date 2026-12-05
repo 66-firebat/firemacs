@@ -47,7 +47,7 @@
 ;;  Because the session runs broot directly (no shell wrapper), broot inherits
 ;;  Emacs' environment, so emacsclient resolves against the live server.
 ;;  Directories keep their default broot behavior (navigate).  Future work can
-;;  add verbs that hand paths back to Emacs for Dired/Grease etc.
+;;  add verbs that hand paths back to Emacs for Dired etc.
 ;;
 ;;  Input / ESC routing
 ;;  -------------------

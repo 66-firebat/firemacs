@@ -345,12 +345,6 @@ If already in Dired: kill the Dired buffer."
   "p b" '(project-switch-to-buffer :which-key "project buffer")
 
   ;; Pi — AI coding agent
-  "p i" '(nil :which-key "pi")
-  "p i i" '(pi-coding-agent :which-key "start/focus pi")
-  "p i f" '(my/pi-frame :which-key "pi in new frame")
-  "p i t" '(pi-coding-agent-toggle :which-key "toggle pi windows")
-  "p i s" '(pi-coding-agent-open-session-file :which-key "open session file")
-  "p i m" '(pi-coding-agent-select-model :which-key "select model")
 
   ;; Search
   "s s" '(consult-line :which-key "search line")
@@ -371,7 +365,6 @@ If already in Dired: kill the Dired buffer."
   ;; Toggle
   "t l" '(display-line-numbers-mode :which-key "toggle line numbers")
   "t w" '(whitespace-mode :which-key "toggle whitespace")
-  "t p" '(pi-coding-agent-toggle :which-key "toggle pi")
 
   ;; Ghostel compose
   "t e" '(my/ghostel-compose :which-key "ghostel compose")
@@ -391,24 +384,6 @@ If already in Dired: kill the Dired buffer."
   "n c" '(org-capture :which-key "capture")
   "n a" '(org-agenda :which-key "agenda")
   )
-
-;; ── Pi input buffer mode-map customizations ──────────────────────────────
-(with-eval-after-load 'pi-coding-agent-input
-  (general-def 'emacs pi-coding-agent-input-mode-map
-    "M-RET" 'pi-coding-agent-send
-    "S-RET" 'pi-coding-agent-send)
-
-  (general-def '(normal insert emacs) pi-coding-agent-input-mode-map
-    "C-c C-c" 'pi-coding-agent-send
-    "C-c C-s" 'pi-coding-agent-queue-steering
-    "C-c C-k" 'pi-coding-agent-abort
-    "C-c C-p" 'pi-coding-agent-menu
-    "C-c C-r" 'pi-coding-agent-resume-session))
-
-;; ── Pi chat buffer mode-map customizations ──────────────────────────────
-(with-eval-after-load 'pi-coding-agent-render
-  (general-def 'normal pi-coding-agent-chat-mode-map
-    "q" 'pi-coding-agent-quit))
 
 ;; ── Global Master Keybinds ────────────────────────────────────────
 ;; M-t spawns a numbered terminal; in a broot session it instead cds the

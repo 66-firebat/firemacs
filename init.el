@@ -447,9 +447,6 @@ Re-runs setup if the terminal was visited but KKP isn't active."
 (my/load-module "diff-hl.el")        ;; Highlight uncommitted changes
 
 ;; ── File Manager ────────────────────────────────────────────────
-;; (my/load-module "options/grease-options.el") ;; Grease option switches (pre-load)
-;; (my/load-module "grease/grease.el")       ;; Oil.nvim-style writable file manager
-(my/load-module "dirvish/dirvish.el")     ;; Dirvish — polished Dired (C-c f)
 (my/load-module "broot/broot.el")         ;; Broot terminal file manager (M-e)
 
 ;; ── Orderless Completion Addons ─────────────────────────────────────────────
@@ -462,7 +459,6 @@ Re-runs setup if the terminal was visited but KKP isn't active."
 (my/load-module "latex/auctex.el")    ;; AUCTeX — LaTeX editing environment
 
 ;; ── Misc ────────────────────────────────────────────────────────────────────
-(my/load-module "pi.el")             ;; AI coding agent frontend
 (my/load-module "wl-clipboard.el")   ;; Wayland clipboard integration
 (my/load-module "theme.el")          ;; Firebat theme
 (enable-theme 'firebat)

@@ -6,7 +6,7 @@
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
    '(avy diff-hl doom-modeline ghostel embark-consult evil-collection general
-	 kkp magit marginalia orderless pi-coding-agent vertico)))
+	 kkp magit marginalia orderless vertico)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
