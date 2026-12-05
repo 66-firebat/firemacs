@@ -32,18 +32,13 @@
 
 (use-package consult
   :demand t
-  :bind (("M-y" . consult-yank-pop)
-         ("C-x b" . consult-buffer)
-         ("M-s g" . consult-grep)
-         ("M-s l" . consult-line)
-         ("M-s r" . consult-ripgrep)
-         ("M-s f" . consult-find))
+  ;; Bindings: keybinds.el
   :config
   (setq consult-narrow-key "<"))
 
 (use-package embark
   :demand t
-  :bind ("C-;" . embark-act)
+  ;; Bindings: keybinds.el
   :config
   (setq embark-prompter 'embark-verbose-prompter))
 

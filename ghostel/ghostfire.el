@@ -580,11 +580,8 @@ Keybindings:
   C-c C-c  — Send text to ghostel and close
   (C-c C-k cancel: disabled; key reserved for buffer delete)"
   :lighter " "
-  :keymap (let ((map (make-sparse-keymap)))
-            (define-key map (kbd "C-c C-c") 'my/ghostel-compose-send)
-            ;; DISABLED (for now): C-c C-k is reserved for buffer-delete in buffer-jumper.
-            ;; (define-key map (kbd "C-c C-k") 'my/ghostel-compose-cancel)
-            map)
+  ;; Bindings (C-c C-c send; C-c C-k reserved): keybinds.el
+  :keymap (make-sparse-keymap)
   (when my/ghostel-compose-mode
     (setq header-line-format
           " Compose text — C-c C-c to send")))
@@ -657,9 +654,7 @@ Type your text with full Emacs editing, then:
 ;; eat which used vectors and direct keymap manipulation.
 
 (with-eval-after-load 'ghostel
-  (dolist (key '("C-c C-t" "C-c C-r" "C-c C-k" "M-g" "C-c C-i"
-                 "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h" "C-c C-n"))
-    (add-to-list 'ghostel-keymap-exceptions key))
+  ;; Passthrough keys: keybinds.el (ghostel-keymap-exceptions)
   (when (fboundp 'ghostel--rebuild-semi-char-keymap)
     (ghostel--rebuild-semi-char-keymap)))
 ;; ════════════════════════════════════════════════════════════════════════════

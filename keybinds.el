@@ -3,19 +3,38 @@
 ;; =============================================================================
 ;;  keybinds.el — every key binding in the config lives in this file.
 ;;
-;;  Rule: plugin files define functions; they do NOT bind keys.  Bindings are
-;;  made here.  tests/keybinds-location-test.el fails if a binding appears in
-;;  any other file that is not on its allowlist.
+;;  Rule: plugin and module files define functions; they do NOT bind keys.
+;;  tests/keybinds-location-test.el fails on any binding made elsewhere.
 ;;
-;;  Existing scattered bindings (to be moved here) are listed in
-;;  tests/keybinds-location-test.el under `keybinds-location/legacy-allowlist'.
+;;  Loaded LAST by init.el, after every module, so every map and function
+;;  it refers to already exists.
 ;; =============================================================================
 
-;; ── buffer-jumper: tab cycling ──────────────────────────────
-;; Functions: buffer-jumper/buffer-jumper.el (my/tabline-forward/backward).
+;; ── Completion: consult and embark (completion.el) ───────────────────────────
+(global-set-key (kbd "M-y")   #'consult-yank-pop)
+(global-set-key (kbd "C-x b") #'consult-buffer)
+(global-set-key (kbd "M-s g") #'consult-grep)
+(global-set-key (kbd "M-s l") #'consult-line)
+(global-set-key (kbd "M-s r") #'consult-ripgrep)
+(global-set-key (kbd "M-s f") #'consult-find)
+(global-set-key (kbd "C-;")   #'embark-act)
+
+;; ── Ghostel compose buffer (ghostel/ghostfire.el) ────────────────────────────
+;; C-c C-k (cancel) is reserved for buffer-delete, so it is not bound here.
+(with-eval-after-load 'ghostfire
+  (define-key my/ghostel-compose-mode-map (kbd "C-c C-c") #'my/ghostel-compose-send))
+
+;; ── Ghostel passthrough keys (ghostel/ghostfire.el) ──────────────────────────
+;; Keys ghostel must pass to Emacs instead of the terminal.
+(with-eval-after-load 'ghostel
+  (dolist (key '("C-c C-t" "C-c C-r" "C-c C-k" "M-g" "C-c C-i"
+                 "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h" "C-c C-n"))
+    (add-to-list 'ghostel-keymap-exceptions key)))
+
+;; ── Tab cycling (buffer-jumper/buffer-jumper.el) ─────────────────────────────
 (with-eval-after-load 'buffer-jumper
-  (define-key tabline-mode-map (kbd "<M-tab>")         #'my/tabline-forward)
-  (define-key tabline-mode-map (kbd "C-<tab>")         #'my/tabline-forward)
+  (define-key tabline-mode-map (kbd "<M-tab>")           #'my/tabline-forward)
+  (define-key tabline-mode-map (kbd "C-<tab>")           #'my/tabline-forward)
   (define-key tabline-mode-map (kbd "C-S-<iso-lefttab>") #'my/tabline-backward))
 
 (provide 'keybinds)
