@@ -207,6 +207,13 @@ silently reverting to CSI-u."
     (ghostel-mode)
     (should (eq (key-binding (vector (+ ?i (ash 1 26)))) 'my/ghostel-send-tab))))
 
+(ert-deftest broot/ctrl-i-csi-u-decodes-to-control-i ()
+  "Ghostty sends C-i as the CSI-u sequence \\e[105;5u.  Emacs must decode it into the
+control+i event, or the sequence leaks into the buffer as the text \"5;5u\" and no
+binding fires.  input-decode-map is the decoder."
+  (should (equal (lookup-key input-decode-map "\e[105;5u")
+                 (vector (+ ?i (ash 1 26))))))
+
 (ert-deftest broot/chord-still-opens-broot-after-ctrl-i-fix ()
   "The C-c C-i chord still resolves to the broot toggle in a terminal."
   (require 'ghostel nil t)

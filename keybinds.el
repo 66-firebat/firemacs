@@ -63,6 +63,11 @@
 ;; rebuild.  Re-apply the binding after every rebuild instead.  This depends on the
 ;; function name `ghostel--rebuild-semi-char-keymap'; the test in broot/tests fails
 ;; loudly if that changes.
+;; Ghostty sends C-i as the kitty CSI-u sequence \e[105;5u.  Emacs has no decoder for
+;; it, so the bytes leak into the buffer as the text "5;5u" and no binding fires.
+;; Decode it into the control+i event, which my/ghostel-send-tab then handles.
+(define-key input-decode-map "\e[105;5u" (vector (+ ?i (ash 1 26))))
+
 (defun my/ghostel--bind-ctrl-i-tab (&rest _)
   "Bind control+i to `my/ghostel-send-tab' in the ghostel semi-char map."
   (when (boundp 'ghostel-semi-char-mode-map)

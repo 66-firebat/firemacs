@@ -67,12 +67,13 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `c` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:51` | overrides | self-insert-command |
 | `o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:51` | overrides | self-insert-command |
 | `C-c C-o` | `my/smartwindow-map` | `global` | `keybinds.el:57` | free | - |
-| `?` | `my/ghostel-send-tab` | `ghostel-semi-char-mode-map` | `keybinds.el:66` | overrides | self-insert-command |
-| `C-c C-i` | `my/broot-default-directory` | `global` | `keybinds.el:78` | free | - |
-| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:82` | free | - |
-| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:91` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:91` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:91` | free | - |
-| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:103` | free | - |
-| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:103` | free | - |
-| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:103` | free | - |
+| `[105;5u` | `?` | `input-decode-map` | `keybinds.el:69` | free | - |
+| `?` | `my/ghostel-send-tab` | `ghostel-semi-char-mode-map` | `keybinds.el:71` | overrides | self-insert-command |
+| `C-c C-i` | `my/broot-default-directory` | `global` | `keybinds.el:83` | free | - |
+| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:87` | free | - |
+| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:96` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:96` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:96` | free | - |
+| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:108` | free | - |
+| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:108` | free | - |
+| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:108` | free | - |
