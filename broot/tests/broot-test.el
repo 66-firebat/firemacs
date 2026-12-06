@@ -26,6 +26,19 @@
 ;; happened to load it.  It needs ghostel's exception list, so it loads after ghostel.
 (load (expand-file-name "../keybinds.el" broot-test--root) nil 'nomessage)
 
+;; The clipboard reader (my/clipboard-text) and my/yank-clipboard live in ghostfire.el.  Load
+;; just those definitions; loading the whole file reorders the terminal keymap (see avy tests).
+(defun broot-test--load-defun (name file)
+  "Evaluate only the defun NAME from FILE (relative to the repo root)."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name file broot-test--root))
+    (goto-char (point-min))
+    (when (re-search-forward (format "^(defun %s " (regexp-quote name)) nil t)
+      (goto-char (match-beginning 0))
+      (eval (read (current-buffer)) t))))
+(broot-test--load-defun "my/clipboard-text" "../ghostel/ghostfire.el")
+(broot-test--load-defun "my/yank-clipboard" "../ghostel/ghostfire.el")
+
 ;; ── Major mode ─────────────────────────────────────────────────
 
 (ert-deftest broot/mode-derives-from-ghostel ()
@@ -229,6 +242,17 @@ both forms must resolve to the same toggle."
   "C-c C-n must run recentf-open in a plain buffer (no terminal passthrough for it)."
   (with-temp-buffer
     (should (eq (key-binding (kbd "C-c C-n")) 'recentf-open))))
+
+(ert-deftest keys/clipboard-read-uses-wl-paste ()
+  "The clipboard read must come from wl-paste, not gui-selection-value.  In a terminal
+(-nw) Emacs under Wayland, gui-selection-value returns nil even though wl-paste returns the
+clipboard, so M-y reported an empty clipboard."
+  (skip-unless (executable-find "wl-paste"))
+  (let ((expected (with-temp-buffer
+                    (when (zerop (call-process "wl-paste" nil t nil "--no-newline"))
+                      (buffer-string)))))
+    (skip-unless (and expected (not (string-empty-p expected))))
+    (should (equal (my/clipboard-text) expected))))
 
 (ert-deftest keys/m-y-yanks-global-clipboard ()
   "M-y must insert the system clipboard, not open the kill-ring picker.  The clipboard

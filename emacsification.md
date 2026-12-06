@@ -21,11 +21,11 @@ over the files that `init.el` loads.
 | `embark-consult` | plugin | `completion.el:45` | use-package |
 | `ghostel` | plugin | `broot/broot.el:10` | require |
 | `ghostel` | plugin | `broot/broot.el:28` | require |
-| `ghostel` | plugin | `ghostel/ghostfire.el:86` | use-package |
+| `ghostel` | plugin | `ghostel/ghostfire.el:97` | use-package |
 | `marginalia` | plugin | `completion.el:23` | use-package |
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
-| `rx` | built-in | `ghostel/ghostfire.el:733` | require |
+| `rx` | built-in | `ghostel/ghostfire.el:744` | require |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:51` | require |
 | `vai` | plugin | `init.el:86` | use-package |

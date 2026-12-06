@@ -50,12 +50,23 @@
   (advice-add 'ghostel--minibuffer-exit :around #'my/ghostel--skip-anchor-in-emacs-mode)
   (advice-add 'ghostel--minibuffer-exit-maybe-leave :around #'my/ghostel--skip-anchor-in-emacs-mode))
 
+(defun my/clipboard-text ()
+  "Return the system clipboard text, or nil if it is empty.
+Reads wl-paste directly.  In a terminal (-nw) Emacs under Wayland `gui-selection-value'
+returns nil even when wl-paste has text, so it is only a fallback."
+  (or (and (executable-find "wl-paste")
+           (with-temp-buffer
+             (when (zerop (call-process "wl-paste" nil t nil "--no-newline"))
+               (let ((s (buffer-string)))
+                 (and (not (string-empty-p s)) s)))))
+      (let ((s (gui-selection-value)))
+        (and s (not (string-empty-p s)) s))))
+
 (defun my/yank-clipboard ()
-  "Insert the system (wl-clipboard) clipboard at point.
-Reads `gui-selection-value', which uses wl-paste on Wayland, rather than the kill ring."
+  "Insert the system clipboard at point (wl-clipboard), not the kill ring."
   (interactive)
-  (let ((text (gui-selection-value)))
-    (if (and text (not (string-empty-p text)))
+  (let ((text (my/clipboard-text)))
+    (if text
         (insert-for-yank text)
       (user-error "Clipboard is empty"))))
 
