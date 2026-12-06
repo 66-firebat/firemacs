@@ -99,6 +99,20 @@
 ;; C-c C-n: open a recently used file (recentf).  Not a passthrough key, so it works in
 ;; terminals too only once ghostel no longer claims it (its default was next-hyperlink).
 (global-set-key (kbd "C-c C-n") #'recentf-open)
+;; ghostel binds C-c C-n to ghostel-next-hyperlink in its own maps, which shadow the global
+;; binding in a terminal.  Clear it there so recentf opens from terminals too.  ghostel
+;; rebuilds `ghostel-semi-char-mode-map' from scratch, so re-clear after every rebuild
+;; (see the control+i note above for the same pattern).
+(defun my/ghostel--clear-c-c-n ()
+  "Remove ghostel's C-c C-n binding so the global recentf binding shows through."
+  (when (boundp 'ghostel-semi-char-mode-map)
+    (define-key ghostel-semi-char-mode-map (kbd "C-c C-n") nil))
+  (when (boundp 'ghostel-mode-map)
+    (define-key ghostel-mode-map (kbd "C-c C-n") nil)))
+(with-eval-after-load 'ghostel
+  (my/ghostel--clear-c-c-n)
+  (advice-add 'ghostel--rebuild-semi-char-keymap :after
+              (lambda (&rest _) (my/ghostel--clear-c-c-n))))
 (global-set-key (kbd "C-c C-j") #'avy-goto-char-timer)
 ;; ghostel binds C-c C-j to ghostel-semi-char-mode in its own mode map (its parent keymap).
 ;; That conflicts with avy, so clear it there and keep only the avy binding.

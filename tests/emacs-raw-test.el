@@ -170,6 +170,16 @@ shadowed the global my/ghostel-new binding."
   (should (eq (key-binding (kbd "C-c C-o c")) 'smart-close-window))
   (should (keymapp (lookup-key global-map (kbd "C-c C-o")))))
 
+(ert-deftest emacs-raw/chord-c-c-control-n-opens-recentf-in-ghostel ()
+  "In a live ghostel buffer, C-c C-n resolves to recentf-open, not ghostel's hyperlink key.
+Ghostel binds C-c C-n in its own semi-char map, which shadows the global binding, so the
+explicit ghostel binding must be cleared (the exception list does not remove it)."
+  (require 'ghostel nil t)
+  (with-temp-buffer
+    (ghostel-mode)
+    (setq ghostel--input-mode 'semi-char)
+    (should (eq (key-binding (kbd "C-c C-n")) 'recentf-open))))
+
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
 ghostel is `:defer t', so load it first; the variable only exists after that."
