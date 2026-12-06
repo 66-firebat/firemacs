@@ -133,5 +133,9 @@
           (should (string-match-p (regexp-quote fireline-no-git-icon) bar))
           (should-not (string-match-p "main :" bar)))))))
 
+(ert-deftest fireline/is-the-active-mode-line ()
+  "fireline-mode-line must be in the global mode-line-format, so every buffer shows the bar."
+  (should (member '(:eval (fireline-mode-line)) (default-value 'mode-line-format))))
+
 (provide 'fireline-test)
 ;;; fireline-test.el ends here

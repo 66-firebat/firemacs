@@ -82,5 +82,13 @@ The result is cached per directory, so the mode line never runs git on redisplay
   "The `mode-line-format' entry for the bar.  Evaluated on each redisplay."
   (fireline-bar-string))
 
+;;;###autoload
+(defun fireline-enable ()
+  "Make the fireline bar the mode line in every buffer.
+Replaces the stock `mode-line-format' with the single fireline entry."
+  (setq-default mode-line-format '((:eval (fireline-mode-line)))))
+
+(fireline-enable)
+
 (provide 'fireline)
 ;;; fireline.el ends here

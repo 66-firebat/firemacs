@@ -188,7 +188,7 @@ stock `mode-line-format`, not doom-modeline (see the decision recorded below).
 - [ ] **4.2 Tabline layout.** Match the expected look: `█󰲤  aa  bash:firebat     ss  bash:firebat`.
   The leading `█` marks the active group; each tab shows its two-letter label (vai),
   the program name, and the path/title. Test the rendered string, not only the faces.
-- [x] **4.3 Bottom bar layout (built).** `fireline/fireline.el`: thumb, `line:col`, branch:commit. Tests in `fireline/tests/` (8/8). Loaded in `init.el`; NOT yet the active mode line.
+- [x] **4.3 Bottom bar layout (built).** `fireline/fireline.el`: thumb, `line:col`, branch:commit. Tests in `fireline/tests/` (8/8). Loaded in `init.el` and active: `fireline-enable` sets the global `mode-line-format`.
   Original spec follows. Left to right: scroll-thumb icon, `line:column`, then
   `branch : commit` (or a fallback icon when not in a git repo). Build with
   `mode-line-format`; the thumb reuses `sc--slice-icon` from `statuscolumn.el` (the Emacs name; the nvim one is `SC.slice_icon`).
