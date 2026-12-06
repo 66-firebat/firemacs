@@ -18,8 +18,35 @@
 ;; ── Our own minor mode (no external package needed) ──────
 (require 'cl-lib)
 
+(defgroup buffer-jumper nil
+  "Buffer picker and per-window tab bar."
+  :group 'convenience
+  :prefix "buffer-jumper-")
+
+(defcustom buffer-jumper-tabline-enable t
+  "When non-nil, show the per-window tab bar in the header line.
+Set this to nil in init.el to turn the tab bar off."
+  :type 'boolean
+  :group 'buffer-jumper)
+
+(defcustom buffer-jumper-picker-initial-rank 2
+  "Rank the buffer picker starts on.  Rank 1 is the current buffer,
+so 2 (the default) selects the previous buffer."
+  :type 'integer
+  :group 'buffer-jumper)
+
+(defcustom buffer-jumper-exclude-buffers '("*scratch*" "*Messages*")
+  "Buffer names never shown in the tab bar or the picker.
+Buffers whose names start with a space are always excluded."
+  :type '(repeat string)
+  :group 'buffer-jumper)
+
 (defvar tabline-mode-map (make-sparse-keymap)
   "Keymap for tabline-mode.")
+
+(defun buffer-jumper-apply-tabline-setting ()
+  "Turn the tab bar on or off to match `buffer-jumper-tabline-enable'."
+  (tabline-mode (if buffer-jumper-tabline-enable 1 -1)))
 
 (defcustom tabline-display-line-format 'header-line-format
   "Variable used to display the tabline."
@@ -117,7 +144,7 @@ tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
     (let ((mode major-mode)
           (bname (buffer-name)))
       (when (and (not (string-prefix-p " " bname))        ; OPEN 1 (when)
-                 (not (member bname '("*scratch*" "*Messages*"))))
+                 (not (member bname buffer-jumper-exclude-buffers)))
         (catch 'found                                      ; OPEN 1 (catch)
           (dolist (cat my/tab-group-categories)            ; OPEN 1 (dolist)
             (when (and (cddr cat)                          ; OPEN 1 (when)
@@ -213,7 +240,7 @@ tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
                              (not (string-prefix-p " "                   ; OPEN 1 (not)
                                                    (buffer-name b)))
                              (not (member (buffer-name b)                ; OPEN 1 (not)
-                                          '("*scratch*" "*Messages*"))))
+                                          buffer-jumper-exclude-buffers)))
                     b))                                                  ; CLOSE 2 (when, mapcar body)
                 (buffer-list))))                                         ; CLOSE 1 (mapcar) CLOSE 1 (delq)
 
@@ -416,7 +443,7 @@ With BACKWARD non-nil, cycle to the previous tab."
 ;; ╚══════════════════════════════════════════════════════════════╝
 
 ;; ── Enable tabline minor mode (for keybindings) ────────
-(tabline-mode t)
+(buffer-jumper-apply-tabline-setting)
 
 ;; ── Set our custom header-line-format ──────────────────────
 (let ((fmt-var (or (and (boundp 'tabline-display-line-format)           ; OPEN 2 (let, or)

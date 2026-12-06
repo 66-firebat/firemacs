@@ -82,7 +82,15 @@
 (my/load-module "statuscolumn.el")   ;; statuscolumn with letter jump labels
 (global-sc-mode 1)
 (my/load-module "neoscroll.el")      ;; smooth animated scrolling
-(my/load-module "buffer-jumper/buffer-jumper.el")  ;; buffer jumper + tab bar
+;; buffer-jumper: buffer picker + tab bar.  Options are set explicitly here.
+(use-package buffer-jumper
+  :ensure nil
+  :load-path (lambda () (expand-file-name "buffer-jumper" my/init-dir))
+  :demand t
+  :custom
+  (buffer-jumper-tabline-enable t)              ; show the tab bar
+  (buffer-jumper-picker-initial-rank 2)         ; picker starts on the previous buffer
+  (buffer-jumper-exclude-buffers '("*scratch*" "*Messages*")))
 (my/load-module "completion.el")    ;; vertico, marginalia, orderless, consult, embark
 (my/load-module "ghostel/ghostfire.el") ;; ghostel terminal
 

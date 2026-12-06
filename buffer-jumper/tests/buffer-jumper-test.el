@@ -35,5 +35,43 @@
   (should (eq (lookup-key tabline-mode-map (kbd "<M-tab>")) 'my/tabline-forward))
   (should (eq (lookup-key tabline-mode-map (kbd "C-S-<iso-lefttab>")) 'my/tabline-backward)))
 
+;; ── Configuration (defcustoms) ─────────────────────────────────────────────
+
+(ert-deftest buffer-jumper/defaults ()
+  "Each defcustom has the documented default."
+  (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir) nil 'nomessage)
+  (should (eq buffer-jumper-tabline-enable t))
+  (should (= buffer-jumper-picker-initial-rank 2))
+  (should (equal buffer-jumper-exclude-buffers '("*scratch*" "*Messages*"))))
+
+(ert-deftest buffer-jumper/group-exists ()
+  "The customization group `buffer-jumper' is defined."
+  (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir) nil 'nomessage)
+  (should (get 'buffer-jumper 'custom-group)))
+
+(ert-deftest buffer-jumper/tabline-disabled-by-option ()
+  "With buffer-jumper-tabline-enable nil, the tabline is not enabled."
+  (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir) nil 'nomessage)
+  (let ((buffer-jumper-tabline-enable nil))
+    (buffer-jumper-apply-tabline-setting)
+    (should-not tabline-mode)))
+
+(ert-deftest buffer-jumper/tabline-enabled-by-option ()
+  "With buffer-jumper-tabline-enable t, the tabline is enabled."
+  (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir) nil 'nomessage)
+  (let ((buffer-jumper-tabline-enable t))
+    (buffer-jumper-apply-tabline-setting)
+    (should tabline-mode)))
+
+(ert-deftest buffer-jumper/exclude-option-drives-visible-buffers ()
+  "buffer-jumper-exclude-buffers really removes buffers from the tab list."
+  (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir) nil 'nomessage)
+  (let ((buffer-jumper-exclude-buffers '("*scratch*")))
+    (should-not (member "*scratch*"
+                        (mapcar #'buffer-name (my/ct--visible-buffers)))))
+  (let ((buffer-jumper-exclude-buffers nil))
+    (should (member "*scratch*"
+                    (mapcar #'buffer-name (my/ct--visible-buffers))))))
+
 (provide 'buffer-jumper-test)
 ;;; buffer-jumper-test.el ends here
