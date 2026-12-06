@@ -68,6 +68,15 @@ the global key in *Compile-Log* and produced \"process is not running\"."
     (should (eq (key-binding (kbd "C-c C-k")) 'buffer-jumper-kill))
     (kill-buffer (current-buffer))))
 
+(ert-deftest emacs-raw/new-terminal-wins-in-ghostel-buffer ()
+  "C-c C-t opens a new terminal even inside a ghostel buffer.
+Regression: ghostel's own C-c prefix bound C-t to ghostel-copy-mode, which
+shadowed the global my/ghostel-new binding."
+  (require 'ghostel nil t)
+  (with-temp-buffer
+    (ghostel-mode)
+    (should (eq (key-binding (kbd "C-c C-t")) 'my/ghostel-new))))
+
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
 ghostel is `:defer t', so load it first; the variable only exists after that."
