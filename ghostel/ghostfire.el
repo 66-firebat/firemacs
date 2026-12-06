@@ -127,15 +127,18 @@ BUF defaults to the current buffer.  Returns nil if BUF is not in
 ;; at rest, the foreground job's leader while one runs.  The lowest free
 ;; index is reused first.  Bound to M-t in keybinds.el.
 
+(defvar-local my/ghostel--index nil
+  "The index of this managed ghostel terminal (1, 2, 3, ...), or nil.
+Kept here rather than in the buffer name, so the name can be just the label.")
+
 (defun my/ghostel-next-available ()
   "Return the lowest unused ghostel index (1, 2, 3, ...).
-Scans all buffer names for \"<N><sep>\" prefixes."
-  (let ((i 1))
-    (while (let ((target (format "%d  " i)))
-             (catch 'exists
-               (dolist (b (buffer-list) nil)
-                 (when (string-prefix-p target (buffer-name b))
-                   (throw 'exists t)))))
+Reads each buffer's `my/ghostel--index', not its name."
+  (let ((used (delq nil (mapcar (lambda (b)
+                                  (buffer-local-value 'my/ghostel--index b))
+                                (buffer-list))))
+        (i 1))
+    (while (memq i used)
       (setq i (1+ i)))
     i))
 
@@ -173,6 +176,7 @@ If DIR is nil or does not exist, `default-directory' is used silently."
     ;; Name the buffer "<index><sep>syncing..." right away - the PID is
     ;; never shown.  The retrying relabel swaps the placeholder for the
     ;; actual process name as soon as it becomes readable.
+    (setq-local my/ghostel--index index)
     (rename-buffer (my/ghostel--name index my/ghostel-name-syncing-label) t)
     ;; Then relabel "<index><sep>syncing..." to "<index><sep><process>";
     ;; retried so the very first spawn (fresh daemon, native module cold
@@ -305,6 +309,7 @@ terminal spawns."
   "Create a new ghostel buffer with the given INDEX and return it.
 Used by consult-buffer.el to spawn terminals from numeric input."
   (ghostel t)
+  (setq-local my/ghostel--index index)
   (rename-buffer (my/ghostel--name index my/ghostel-name-syncing-label) t)
   ;; Relabel the fresh terminal (see `my/ghostel--schedule-relabel').
   (my/ghostel--schedule-relabel (current-buffer))
@@ -709,17 +714,20 @@ U+E0B9 + space), so prefix scans and live terminals stay consistent.")
 
 (require 'rx)
 
-(defun my/ghostel--name (index label)
-  "Return the managed ghostel buffer name for INDEX and LABEL."
-  (format "%d%s%s" index my/ghostel-name-sep label))
+(defun my/ghostel--name (_index label)
+  "Return the buffer name for a managed ghostel terminal showing LABEL.
+The name is just the label.  The index is kept in `my/ghostel--index', not here."
+  label)
 
-(defun my/ghostel--managed-name-p (name)
-  "Return non-nil when NAME belongs to a managed ghostel buffer (index prefix)."
-  (string-match-p (rx bos (+ digit) (literal my/ghostel-name-sep)) name))
+(defun my/ghostel--managed-buffer-p (buffer)
+  "Return non-nil when BUFFER is a managed ghostel terminal (has an index)."
+  (and (buffer-live-p buffer)
+       (buffer-local-value 'my/ghostel--index buffer)
+       t))
 
 (defun my/ghostel--buffer-index (buffer)
-  "Return the numeric index parsed from the managed name of BUFFER."
-  (string-to-number (buffer-name buffer)))
+  "Return the index stored on managed ghostel BUFFER."
+  (buffer-local-value 'my/ghostel--index buffer))
 
 (defun my/ghostel--anchor-pid (buffer)
   "Return the anchor process PID for ghostel BUFFER (its terminal child)."
@@ -770,7 +778,7 @@ A leading '-' (login-shell comm) is stripped."
 (defun my/ghostel--apply-name (buffer name)
   "Rename managed BUFFER to \"INDEX<sep>NAME\" when the label differs."
   (when (and buffer (buffer-live-p buffer)
-             (my/ghostel--managed-name-p (buffer-name buffer)))
+             (my/ghostel--managed-buffer-p buffer))
     (let ((want (my/ghostel--name (my/ghostel--buffer-index buffer) name)))
       (unless (equal want (buffer-name buffer))
         (rename-buffer want t)))))
@@ -780,7 +788,7 @@ A leading '-' (login-shell comm) is stripped."
 Return the label read (even when it did not change), or nil when no
 process name could be read yet."
   (when (and buffer (buffer-live-p buffer)
-             (my/ghostel--managed-name-p (buffer-name buffer)))
+             (my/ghostel--managed-buffer-p buffer))
     (when-let ((name (my/ghostel--fg-name buffer)))
       (my/ghostel--apply-name buffer name)
       name)))
@@ -877,7 +885,7 @@ re-reads until stable rather than trusting a single sample."
   "Refresh visible managed ghostel buffers; body of the fallback poll timer."
   (when my/ghostel-name-fallback-poll-interval
     (dolist (buf (my/ghostel-buffer-list))
-      (when (and (my/ghostel--managed-name-p (buffer-name buf))
+      (when (and (my/ghostel--managed-buffer-p buf)
                  (get-buffer-window buf 'visible))
         (my/ghostel--refresh-name buf)))))
 
