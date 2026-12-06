@@ -49,30 +49,72 @@ while the text is still present. This stops dead code from quietly coming back.
 
 Branch `emacs-raw` is the minimal base: statuscolumn, tabline (now `buffer-jumper`),
 ghostel (`ghostel/ghostfire.el`), neoscroll, vai, and the keybinds in `keybinds.el`.
-Evil is removed from our code. Remaining work is listed below.
+Evil is removed from our code. The work below is grouped into major tasks, each with
+minor tasks. Work the majors in order unless noted.
 
-### Done
+Reference designs (the target look and structure):
+- statuscolumn: `../nvim/lua/config/statuscolumn.lua`
+- statusline: `../nvim/lua/plugins/lualine.lua`
 
-- Evil stripped from `neoscroll.el`, `ghostel/ghostfire.el`, `statuscolumn.el`.
-- `buffer-jumper`: consult-based picker (`C-c C-l`), tab bar with vai labels,
-  global kill (`C-c C-k`), picker delete (`C-c C-d`).
-- `vai`: two-letter home-row label generator.
-- `emacsification.md` regenerated; generator covers `use-package` modules; pre-commit
-  hook regenerates it.
+---
 
-### Open
+## Major 1 — Statuscolumn matches the nvim column
 
-- Verify in a live session (cannot be tested headlessly): picker keys, tab labels,
-  smooth scrolling (`C-v` / `M-v`), avy jumps in statuscolumn, terminal process
-  names updating.
-- Remaining vendored packages still tracked under `elpa/`: `evil`,
-  `evil-collection`, `pi-coding-agent`. Nothing loads them, but they remain in git.
-- Mark and search stores in statuscolumn are stubs showing `?`. The real
-  register-backed mark store is not designed yet.
-- Leader and binding policy for `C-c`: not yet written up.
+Goal: the Emacs gutter looks and behaves like `statuscolumn.lua`: static
+top-to-bottom labels, a mark glyph, a search counter, a scrollbar slice icon, and a
+mode glyph on the current line.
+
+- [ ] **1.1 Audit against nvim.** Write down, per element, what Emacs does now versus
+  nvim (labels, marks, search counter, slice icon, mode glyph, gitsign, wrap icon,
+  bolt icon, current-line bump). Record gaps in this file.
+- [ ] **1.2 Static labels.** Confirm labels are assigned top-to-bottom and stay put
+  as the cursor moves (matches `build_label_map`). Test first.
+- [ ] **1.3 Mark store (replaces the `?` stub).** Design and implement the
+  register-backed mark store that `sc--mark-position` reads. Decision already made:
+  marks are global, like registers. Test first.
+- [ ] **1.4 Mark glyph layout.** Mark glyph at the fixed column left of the label,
+  recency as tiebreaker, `:delmarks` equivalent clears it immediately. Test first.
+- [ ] **1.5 Search counter.** Re-derive the count from isearch (the sole search
+  backend). Shown only while a search is active. Test first.
+- [ ] **1.6 Slice icon and mode glyph.** Scrollbar-thumb slice icon on the current
+  line, and a mode glyph for the current state. Test first.
+- [ ] **1.7 Colours.** Apply the nvim palette (accent `#ff4400`, background
+  `#2b2b2b`, muted `#8c8c8c`, `#903f16`). Verify live only (rendering is not testable
+  headlessly).
+- [ ] **1.8 Live verification (user).** Confirm the gutter in a real session.
+
+## Major 2 — Statusline (modeline) in the lualine style
+
+Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`, `b`,
+`c` (and `x`), a small colour theme table, and a few components. Deliberately simple.
+
+- [ ] **2.1 Decide: reuse doom-modeline or build our own.** Options:
+  - (a) Reuse `doom-modeline`, configured to match the lualine section layout.
+  - (b) Build a small `modeline.el` plugin with the lualine structure.
+  Recommendation to decide before coding: a small own plugin, because doom-modeline's
+  structure does not match the lualine section model and the goal is simplicity.
+  Ask the user before choosing.
+- [ ] **2.2 Section layout.** `a` = mode/scrollbar, `b` = location and git branch,
+  `c` = search count and diff, `x` = extra. Match `lualine.lua`'s `sections`. Test
+  first (the components render the expected strings).
+- [ ] **2.3 Theme table.** Port `my_custom_theme` (normal, insert, visual, replace,
+  inactive) to Emacs faces. Test first.
+- [ ] **2.4 Caps and separators.** Port the segment-B start and end caps. Test first.
+- [ ] **2.5 Remove doom-modeline** if option (b) is chosen; ensure no stray
+  `doom-modeline` load remains.
+- [ ] **2.6 Live verification (user).**
+
+## Major 3 — Keep the plan honest
+
+- [ ] **3.1** Remove the vendored `evil`, `evil-collection`, and `pi-coding-agent`
+  packages from the tracked `elpa/` directory (still in git, unused).
+- [ ] **3.2** Write up the `C-c` leader and binding policy.
+- [ ] **3.3** Live verification list (user): picker keys, tab labels, smooth scrolling
+  (`C-v` / `M-v`), avy jumps in the statuscolumn, terminal process names updating.
 
 ---
 
 ## Next
 
-Ask the user for the next order of business.
+Ask the user which major to start with, and (for Major 2) whether to reuse
+doom-modeline or build the small plugin.
