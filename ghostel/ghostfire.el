@@ -9,10 +9,9 @@
 ;;    - Zoxide directory travel via consult + embark (formerly "eaterz")
 ;;    - Compose buffer (full Emacs editing → send to terminal)
 ;;    - Semi-char non-bound keys
-;;    - Evil integration via evil-ghostel
 ;;
 ;;  Dependencies:
-;;    ghostel (MELPA), evil-ghostel (MELPA), consult, embark, vertico, zoxide
+;;    ghostel (MELPA), consult, embark, vertico, zoxide
 ;; =============================================================================
 
 (require 'cl-lib)
@@ -72,13 +71,6 @@ BUF defaults to the current buffer.  Returns nil if BUF is not in
   (ghostel-shell-integration t)        ;; auto-inject shell integration (OSC 7, OSC 133)
   (ghostel-scrollback-size nil)        ;; unlimited scrollback (like eat)
   (ghostel-initial-input-mode 'semi-char)) ;; same default input mode as eat
-
-;; EVIL-DISABLED: evil-ghostel integration (Evil is removed; ghostel only).
-;; (use-package evil-ghostel
-;;   :ensure t
-;;   :defer t
-;;   :after (ghostel evil)
-;;   :hook (ghostel-mode . evil-ghostel-mode))
 
 ;; ════════════════════════════════════════════════════════════════════════════
 ;; ── Terminal Width Correction (statuscolumn) ────────────────────────────────
@@ -615,8 +607,6 @@ Type your text with full Emacs editing, then:
     (text-mode)
     (setq my/ghostel-compose-source source-buf)
     (my/ghostel-compose-mode 1)))
-    ;; EVIL-DISABLED: start in insert state (type immediately, ESC for evil nav).
-    ;;   (when (fboundp 'evil-insert-state) (evil-insert-state))))
 
 (defun my/ghostel-compose-send ()
   "Send the compose buffer text to the ghostel terminal and close."
@@ -631,9 +621,7 @@ Type your text with full Emacs editing, then:
       (switch-to-buffer source)
       (when (and (derived-mode-p 'ghostel-mode)
                  (fboundp 'ghostel-send-string))
-        (ghostel-send-string text))
-      ;; EVIL-DISABLED: (when (fboundp 'evil-normal-state) (evil-normal-state))
-      )
+        (ghostel-send-string text)))
     ;; Clean up compose buffer
     (when (buffer-live-p compose-buf)
       (kill-buffer compose-buf))))
@@ -647,7 +635,6 @@ Type your text with full Emacs editing, then:
       (switch-to-buffer (other-buffer)))
     (when (buffer-live-p (get-buffer "*ghostel-compose*"))
       (kill-buffer (get-buffer "*ghostel-compose*")))
-    ;; EVIL-DISABLED: (when (fboundp 'evil-normal-state) (evil-normal-state))
     ))
 
 ;; ════════════════════════════════════════════════════════════════════════════
