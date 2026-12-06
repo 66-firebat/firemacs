@@ -186,7 +186,7 @@ stock `mode-line-format`, not doom-modeline (see the decision recorded below).
   current group, not the hidden-tab overflow. Today `my/ct--overflow-str` counts hidden
   tabs (`buffer-jumper/buffer-jumper.el` ~253–269, 497–507); change the glyph source to
   the group size. Tests first in `buffer-jumper/tests/`.
-- [x] **4.2 Tabline layout (built).** `LABEL  PROCESS:USER`, 5-space separators, `█` marker. Exact-string test `tabline/full-bar-matches-spec`. Original spec follows.
+- [x] **4.2 Tabline layout (built).** `LABEL  PROCESS:USER  ICON` (filetype icon via nerd-icons, after the name, as tabs.lua does), 5-space separators, `█` marker. Whole-tab fit to window width (tabs.lua trim), never mid-label. Exact-string test `tabline/full-bar-matches-spec`. Original spec follows.
    Match the expected look: `█󰲤  aa  bash:firebat     ss  bash:firebat`.
   The leading `█` marks the active group; each tab shows its two-letter label (vai),
   the program name, and the path/title. Test the rendered string, not only the faces.

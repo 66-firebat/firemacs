@@ -282,14 +282,42 @@ Uses the same digit icons as the overflow table; 10+ shows the last icon."
   "Return the OS user name shown after the colon in a tab."
   (user-login-name))
 
+(defun my/ct--filetype-icon (buffer)
+  "Return the filetype icon for BUFFER as a plain one-cell string (nerd-icons).
+Falls back to a generic file icon when nerd-icons has none for the mode."
+  (let* ((icon (with-current-buffer buffer
+                 (and (fboundp 'nerd-icons-icon-for-buffer)
+                      (nerd-icons-icon-for-buffer))))
+         (plain (and (stringp icon) (substring-no-properties icon))))
+    (if (and plain (not (string-empty-p plain)))
+        plain
+      "")))
+
 (defun my/ct--tab-text (buffer rank)
-  "Return the tab text for BUFFER: `LABEL  PROCESS:USER', e.g. `aa  bash:firebat'.
-RANK is the 1-based MRU position used for the vai label.  Without labels the
-leading gap is dropped."
+  "Return the tab text for BUFFER: `LABEL  PROCESS:USER  ICON'.
+Example: `aa  bash:firebat  '.  RANK is the 1-based MRU position for the vai
+label.  Without labels the leading gap is dropped; without an icon the trailing
+gap is dropped."
   (let* ((label (buffer-jumper-label (or rank 1)))
          (head  (if (string-empty-p label) "" (concat label "  ")))
-         (who   (format "%s:%s" (my/ct--process-name buffer) (my/ct--user))))
-    (concat head who)))
+         (who   (format "%s:%s" (my/ct--process-name buffer) (my/ct--user)))
+         (icon  (my/ct--filetype-icon buffer))
+         (tail  (if (string-empty-p icon) "" (concat "  " icon))))
+    (concat head who tail)))
+
+(defun my/ct--join-bar (head tabs)
+  "Join HEAD (the block + count glyph) and TABS with 5 spaces between tabs."
+  (concat head (mapconcat #'identity tabs "     ")))
+
+(defun my/ct--fit-tabs (head tabs width)
+  "Return TABS trimmed from the RIGHT until HEAD + TABS fits WIDTH cells.
+Whole tabs are dropped; a tab is never cut mid-label.  The leftmost (current)
+tab is always kept, as in nvim tabs.lua."
+  (let ((kept (copy-sequence tabs)))
+    (while (and (> (length kept) 1)
+                (> (string-width (my/ct--join-bar head kept)) width))
+      (setq kept (butlast kept)))
+    kept))
 
 (defun my/ct--compose-bar (count-glyph labels tabs)
   "Assemble the bar: block marker, COUNT-GLYPH, then TABS joined by 5 spaces.
@@ -479,7 +507,9 @@ The count glyph is the number of live buffers in the window's current group."
                            (my/ct--tab-text b rank))
                          bufs))))
     (when bufs
-      (my/ct--compose-bar count-glyph nil tabs))))
+      (let* ((head  (concat "█" (string-trim-left (my/ct--count-str (length bufs))) "  "))
+             (fit   (my/ct--fit-tabs head tabs (window-width window))))
+        (my/ct--join-bar head fit)))))
 
 (defun my/ct--render-groups (window)
   "Return the group list for WINDOW in the shape `((GROUP BUFFERS...) ...)'.

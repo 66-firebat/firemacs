@@ -43,7 +43,8 @@
   "A tab reads `aa  bash:firebat': vai label, two spaces, process, colon, user."
   (cl-letf (((symbol-function 'buffer-jumper-label) (lambda (_r) "aa"))
             ((symbol-function 'my/ct--process-name) (lambda (_b) "bash"))
-            ((symbol-function 'my/ct--user) (lambda () "firebat")))
+            ((symbol-function 'my/ct--user) (lambda () "firebat"))
+            ((symbol-function 'my/ct--filetype-icon) (lambda (_b) "")))
     (with-temp-buffer
       (let ((text (substring-no-properties (my/ct--tab-text (current-buffer) 1))))
         (should (equal text "aa  bash:firebat"))))))
@@ -52,7 +53,8 @@
   "With labels off the tab text still reads `bash:firebat', no leading double space."
   (cl-letf (((symbol-function 'buffer-jumper-label) (lambda (_r) ""))
             ((symbol-function 'my/ct--process-name) (lambda (_b) "bash"))
-            ((symbol-function 'my/ct--user) (lambda () "firebat")))
+            ((symbol-function 'my/ct--user) (lambda () "firebat"))
+            ((symbol-function 'my/ct--filetype-icon) (lambda (_b) "")))
     (with-temp-buffer
       (should (equal (substring-no-properties (my/ct--tab-text (current-buffer) 1))
                      "bash:firebat")))))
@@ -66,7 +68,8 @@
   (cl-letf (((symbol-function 'buffer-jumper-label)
              (lambda (r) (nth (1- r) '("aa" "ss" "dd"))))
             ((symbol-function 'my/ct--process-name) (lambda (_b) "bash"))
-            ((symbol-function 'my/ct--user) (lambda () "firebat")))
+            ((symbol-function 'my/ct--user) (lambda () "firebat"))
+            ((symbol-function 'my/ct--filetype-icon) (lambda (_b) "")))
     (let* ((tabs (with-temp-buffer
                    (list (my/ct--tab-text (current-buffer) 1)
                          (my/ct--tab-text (current-buffer) 2)
@@ -86,6 +89,7 @@
              (lambda (r) (nth (1- r) '("aa" "ss" "dd"))))
             ((symbol-function 'my/ct--process-name) (lambda (_b) "bash"))
             ((symbol-function 'my/ct--user) (lambda () "firebat"))
+            ((symbol-function 'my/ct--filetype-icon) (lambda (_b) ""))
             ((symbol-function 'my/ct--render-groups)
              (lambda (_w) (list (cons "Buffers" (list (get-buffer-create "a")
                                                       (get-buffer-create "b")
@@ -110,6 +114,54 @@
     (should (cl-some (lambda (e) (and (consp e) (eq (car e) :eval)
                                       (equal (cadr e) '(my/ct--eval-tabbar))))
                      elems))))
+
+;; ---------------------------------------------------------------------------
+;;  Filetype icon after each tab (nvim: R.filetype_icon, placed after the name).
+;; ---------------------------------------------------------------------------
+
+(ert-deftest tabline/tab-text-ends-with-filetype-icon ()
+  "Each tab ends with the buffer's filetype icon, separated by two spaces (tabs.lua)."
+  (cl-letf (((symbol-function 'buffer-jumper-label) (lambda (_r) "aa"))
+            ((symbol-function 'my/ct--process-name) (lambda (_b) "bash"))
+            ((symbol-function 'my/ct--user) (lambda () "firebat"))
+            ((symbol-function 'my/ct--filetype-icon) (lambda (_b) "X")))
+    (with-temp-buffer
+      (should (equal (substring-no-properties (my/ct--tab-text (current-buffer) 1))
+                     "aa  bash:firebat  X")))))
+
+(ert-deftest tabline/filetype-icon-is-plain-and-one-cell ()
+  "The filetype icon is a plain string with no face, so width accounting is exact."
+  (with-temp-buffer
+    (emacs-lisp-mode)
+    (let ((icon (my/ct--filetype-icon (current-buffer))))
+      (should (stringp icon))
+      (should-not (get-text-property 0 'face icon))
+      (should (= (string-width icon) 1)))))
+
+;; ---------------------------------------------------------------------------
+;;  Fit to window width: drop whole rightmost tabs, never cut one mid-label
+;;  (nvim: tabs.lua `while dispwidth(build_out(segments)) > win_width`).
+;; ---------------------------------------------------------------------------
+
+(ert-deftest tabline/fit-drops-whole-rightmost-tabs ()
+  "When the bar is wider than the window, whole tabs go from the right; the first stays."
+  (let* ((tabs '("aa  one:firebat  X" "ss  two:firebat  X" "dd  three:firebat  X"))
+         (fitted (my/ct--fit-tabs "█󰲤  " tabs 30)))
+    ;; Every kept tab is intact (no partial labels), and the bar is within 30 cells.
+    (dolist (tab fitted) (should (member tab tabs)))
+    (should (<= (string-width (my/ct--join-bar "█󰲤  " fitted)) 30))
+    (should (equal (car fitted) "aa  one:firebat  X"))))
+
+(ert-deftest tabline/fit-keeps-everything-when-it-fits ()
+  "No tab is dropped when the whole bar already fits the window."
+  (let ((tabs '("aa  one:firebat  X" "ss  two:firebat  X")))
+    (should (equal (my/ct--fit-tabs "█󰲤  " tabs 200) tabs))))
+
+(ert-deftest tabline/fit-never-drops-the-current-tab ()
+  "The leftmost (current) tab stays even when it alone exceeds the width."
+  (let ((tabs '("aa  a-very-long-process-name:firebat  X" "ss  two:firebat  X")))
+    (should (equal (car (my/ct--fit-tabs "█󰲤  " tabs 10)) (car tabs)))
+    (should (= (length (my/ct--fit-tabs "█󰲤  " tabs 10)) 1))))
 
 (provide 'tabline-render-test)
 ;;; tabline-render-test.el ends here
