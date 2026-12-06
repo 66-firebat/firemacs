@@ -132,9 +132,15 @@ Tasks:
 - [x] **2.3 Recreate `broot/broot.el`** (plugin, no key bindings): broot-mode, spawn,
   live-directory read, toggle, cd-on-close. No Evil. No ESC routing. Zoxide travel
   left out (depends on removed consult/zoxide code, optional).
-- [ ] **2.4 Fix the dangling references** in `ghostel/ghostfire.el` (the `broot-mode`
-  handler and `my/broot-sync-default-directory`) and the picker category, so they
-  point at the restored plugin.
+- [x] **2.4 Verify the dangling references** in `ghostel/ghostfire.el` work with the
+  restored plugin. Verified headlessly: `my/ghostel-cd-from-broot` spawns a terminal at
+  broot's directory when none exists and kills the broot buffer (no error);
+  `my/broot-sync-default-directory` reads a live directory. Two tests added to
+  `broot/tests/`; a deliberate break of the handler was caught. The picker category
+  (`broot-mode`) resolves because broot.el now defines the mode.
+  OPEN QUESTION (not changed): the M-t handler (`my/ghostel-cd-from-broot`) cds the
+  most recently used plain terminal, while the toggle's close (`my/broot--cd-source-on-close`)
+  cds the terminal broot was opened from. Two targets for one plugin. Which should win?
 - [x] **2.5 Bind `C-c C-i`** in `keybinds.el` to the toggle, with a test that asserts it
   in both contexts.
 - [x] **2.6 Load in init.el** before `keybinds.el`, and regenerate

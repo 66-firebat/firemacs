@@ -129,5 +129,41 @@ this the check passes only because the list is empty, which proves nothing."
           (when (buffer-live-p src) (kill-buffer src))
           (when (buffer-live-p broot) (kill-buffer broot)))))))
 
+;; ── ghostfire handlers that depend on broot (Major 2, step 2.4) ──────────────
+;; The M-t dispatcher in ghostel/ghostfire.el calls these from a broot session.
+;; ghostfire.el is loaded here so the handlers under test are the real ones.
+
+(defvar broot-test--ghostfire
+  (expand-file-name "../ghostel/ghostfire.el" broot-test--root))
+
+(ert-deftest broot/cd-from-broot-spawns-terminal-when-none ()
+  "M-t from a broot session with no plain terminal spawns one at broot's directory
+and kills the broot session (no error)."
+  (load broot-test--ghostfire nil 'nomessage)
+  (let ((spawned nil) (broot (generate-new-buffer "broot-t")))
+    (unwind-protect
+        (cl-letf (((symbol-function 'my/ghostel--mru-terminal-buffer) (lambda () nil))
+                  ((symbol-function 'my/ghostel-new) (lambda (d) (setq spawned d)))
+                  ((symbol-function 'my/broot-sync-default-directory)
+                   (lambda (&rest _) "/var/tmp/"))
+                  ((symbol-function 'switch-to-buffer) (lambda (&rest _) nil)))
+          (with-current-buffer broot
+            (broot-mode)
+            (my/ghostel-cd-from-broot))
+          (should (equal spawned "/var/tmp/"))
+          (should-not (buffer-live-p broot)))
+      (when (buffer-live-p broot) (kill-buffer broot)))))
+
+(ert-deftest broot/sync-reads-live-directory ()
+  "The M-t handler's directory source, my/broot-sync-default-directory, reads the
+live /proc directory of a broot session and sets default-directory from it."
+  (with-temp-buffer
+    (broot-mode)
+    (setq-local ghostel--pid (emacs-pid))
+    (let ((dir (my/broot-sync-default-directory)))
+      (should (stringp dir))
+      (should (file-directory-p dir))
+      (should (equal default-directory dir)))))
+
 (provide 'broot-test)
 ;;; broot-test.el ends here
