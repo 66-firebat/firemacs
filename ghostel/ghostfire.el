@@ -37,6 +37,28 @@
 ;; the TAB byte or as control+i; ghostel's C0 workaround only catches the TAB form, so
 ;; control+i fell through to the CSI-u encoder and the shell received "\e[105;5u".
 ;; This sends the byte the shell expects.  Bound in keybinds.el.
+;; Ghostel re-anchors the terminal window to the live cursor after every minibuffer exit.
+;; avy reads its characters through the minibuffer, so in emacs (read-only) mode that
+;; snapped point to the prompt before avy could take input.  Skip the re-anchor in emacs
+;; mode: the user is moving the cursor there and must keep their position.
+(defun my/ghostel--skip-anchor-in-emacs-mode (orig-fn &rest args)
+  "Call ORIG-FN unless the current ghostel buffer is in emacs mode."
+  (unless (and (derived-mode-p 'ghostel-mode) (eq ghostel--input-mode 'emacs))
+    (apply orig-fn args)))
+
+(with-eval-after-load 'ghostel
+  (advice-add 'ghostel--minibuffer-exit :around #'my/ghostel--skip-anchor-in-emacs-mode)
+  (advice-add 'ghostel--minibuffer-exit-maybe-leave :around #'my/ghostel--skip-anchor-in-emacs-mode))
+
+(defun my/yank-clipboard ()
+  "Insert the system (wl-clipboard) clipboard at point.
+Reads `gui-selection-value', which uses wl-paste on Wayland, rather than the kill ring."
+  (interactive)
+  (let ((text (gui-selection-value)))
+    (if (and text (not (string-empty-p text)))
+        (insert-for-yank text)
+      (user-error "Clipboard is empty"))))
+
 (defun my/ghostel-send-tab ()
   "Send a plain TAB to the terminal (not the CSI-u form of control+i)."
   (interactive)

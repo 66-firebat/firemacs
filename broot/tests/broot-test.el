@@ -230,6 +230,14 @@ both forms must resolve to the same toggle."
   (with-temp-buffer
     (should (eq (key-binding (kbd "C-c C-n")) 'recentf-open))))
 
+(ert-deftest keys/m-y-yanks-global-clipboard ()
+  "M-y must insert the system clipboard, not open the kill-ring picker.  The clipboard
+source is wl-clipboard (gui-selection-value -> wl-paste on Wayland)."
+  (should (eq (key-binding (kbd "M-y")) 'my/yank-clipboard))
+  (with-temp-buffer
+    (ghostel-mode)
+    (should (eq (key-binding (kbd "M-y")) 'my/yank-clipboard))))
+
 (ert-deftest broot/chord-still-opens-broot-after-ctrl-i-fix ()
   "The C-c C-i chord still resolves to the broot toggle in a terminal."
   (require 'ghostel nil t)

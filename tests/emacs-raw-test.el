@@ -60,7 +60,8 @@ Dead EVIL-DISABLED blocks are removed, not kept as commented code."
 
 (ert-deftest emacs-raw/completion-bindings ()
   "consult and embark bindings from completion.el are live."
-  (should (eq (key-binding (kbd "M-y"))  'consult-yank-pop))
+  ;; M-y pastes the system clipboard (my/yank-clipboard); consult-yank-pop is no longer on M-y.
+  (should (eq (key-binding (kbd "M-y"))  'my/yank-clipboard))
   (should (eq (key-binding (kbd "C-x b")) 'consult-buffer))
   (should (eq (key-binding (kbd "M-s g")) 'consult-grep))
   (should (eq (key-binding (kbd "M-s l")) 'consult-line))

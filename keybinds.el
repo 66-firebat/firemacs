@@ -11,7 +11,7 @@
 ;; =============================================================================
 
 ;; ── Completion: consult and embark (completion.el) ───────────────────────────
-(global-set-key (kbd "M-y")   #'consult-yank-pop)
+(global-set-key (kbd "M-y")   #'my/yank-clipboard)
 (global-set-key (kbd "C-x b") #'consult-buffer)
 (global-set-key (kbd "M-s g") #'consult-grep)
 (global-set-key (kbd "M-s l") #'consult-line)
@@ -68,6 +68,13 @@
 ;; Decode it into the control+i event, which my/ghostel-send-tab then handles.
 (define-key input-decode-map "\e[105;5u" (vector (+ ?i (ash 1 26))))
 
+;; M-y pastes the system clipboard in terminals too.  ghostel's own semi-char binding for M-y
+;; is ghostel-yank-pop; rebind it, and re-apply after every map rebuild (same as C-i).
+(defun my/ghostel--bind-m-y-clipboard (&rest _)
+  "Bind M-y to `my/yank-clipboard' in the ghostel semi-char map."
+  (when (boundp 'ghostel-semi-char-mode-map)
+    (define-key ghostel-semi-char-mode-map (kbd "M-y") #'my/yank-clipboard)))
+
 (defun my/ghostel--bind-ctrl-i-tab (&rest _)
   "Bind control+i to `my/ghostel-send-tab' in the ghostel semi-char map."
   (when (boundp 'ghostel-semi-char-mode-map)
@@ -76,6 +83,8 @@
 
 (with-eval-after-load 'ghostel
   (my/ghostel--bind-ctrl-i-tab)
+  (my/ghostel--bind-m-y-clipboard)
+  (advice-add 'ghostel--rebuild-semi-char-keymap :after #'my/ghostel--bind-m-y-clipboard)
   (advice-add 'ghostel--rebuild-semi-char-keymap :after #'my/ghostel--bind-ctrl-i-tab))
 
 ;; C-c C-i: broot file manager toggle (broot/broot.el).  Not a passthrough key, so
