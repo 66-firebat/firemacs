@@ -85,14 +85,20 @@
 ;; line above).  Without this, C-c C-i resolves to nothing once the decoder is active.
 (global-set-key (vector 3 (+ ?i (ash 1 26))) #'my/broot-default-directory)
 
-;; avy text movement: C-c M-j jumps point to any visible text by typing a few characters.
-;; Works inside terminals too.  Ghostty sends M-j as CSI-u \e[106;3u, which Emacs does not
-;; decode, so the decoder below maps it to the M-j event first (same fix as C-i).
-(global-set-key (kbd "C-c M-j") #'avy-goto-char-timer)
-(define-key input-decode-map "\e[106;3u" (vector (+ ?j (ash 1 27))))
+;; avy text movement: C-c C-j jumps point to any visible text by typing a few characters.
+;; Works inside terminals too.
+(global-set-key (kbd "C-c C-j") #'avy-goto-char-timer)
 (with-eval-after-load 'ghostel
-  (define-key ghostel-semi-char-mode-map (kbd "C-c M-j") #'avy-goto-char-timer)
-  (define-key ghostel-semi-char-mode-map (vector 3 (+ ?j (ash 1 27))) #'avy-goto-char-timer))
+  (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
+
+;; Statuscolumn jump: C-c M-j arms sc-avy-goto-line; type a label to move point to its line.
+;; Ghostty sends M-j as CSI-u \e[106;3u, which Emacs does not decode, so the decoder maps it
+;; to the M-j event first (same fix as C-i).
+(define-key input-decode-map "\e[106;3u" (vector (+ ?j (ash 1 27))))
+(global-set-key (kbd "C-c M-j") #'sc-avy-goto-line)
+(with-eval-after-load 'ghostel
+  (define-key ghostel-semi-char-mode-map (kbd "C-c M-j") #'sc-avy-goto-line)
+  (define-key ghostel-semi-char-mode-map (vector 3 (+ ?j (ash 1 27))) #'sc-avy-goto-line))
 
 ;; Inside the buffer picker (C-c C-l): C-c C-d deletes the HIGHLIGHTED row, not the
 ;; current buffer.  Bound on the picker's own map, which is live only in the picker.

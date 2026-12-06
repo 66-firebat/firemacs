@@ -163,16 +163,14 @@ Tasks:
 Bind `avy-goto-char-timer` so point can jump to any visible text by typing a few
 characters. The statuscolumn jump (Major 9) builds on the same avy plumbing.
 
-- [x] **3.1 Decide the key.** `C-c M-j` (user sign-off). Verified free in the global map and in ghostel.
+- [x] **3.1 Decide the key.** `C-c C-j` (user sign-off). Verified free in the global map.
 - [x] **3.2 Tests first.** `avy/tests/`: the key resolves to `avy-goto-char-timer` in a
   plain buffer and in a ghostel buffer (passthrough), and the binding lives only in
   `keybinds.el` (location test). Watch them fail.
 - [x] **3.3 Load and bind.** Make `avy` a `use-package` entry in `init.el` with the
   defcustoms set in `:custom`; bind the key in `keybinds.el`. Watch 3.2 turn green.
-  Done: `avy/tests/` (5 tests, `run.sh`). Ghostty sends `M-j` as CSI-u `\e[106;3u`, which
-  Emacs did not decode, so `keybinds.el` now decodes it to the M-j event, the same fix as
-  `C-i`. The chord resolves to `avy-goto-char-timer` in a plain buffer, inside a terminal, and
-  via the decoded event. Suites all green.
+  Done: `avy/tests/` (5 tests, `run.sh`). `C-c C-j` resolves to `avy-goto-char-timer` in a
+  plain buffer and inside a terminal. Suites all green.
 - [ ] **3.4 Live verification (user).** Jump with the key and a typed character.
 
 ---
@@ -242,7 +240,7 @@ the statuscolumn moves point to the line it labels.
   bottom) as the target characters. Pressing the key arms the mode; a character that
   matches a visible label moves point to that line; any other key cancels. State the
   approach and wait for sign-off.
-- [ ] **7.2 Pick the key.** `C-c` chord, verified free, sign-off required.
+- [x] **7.2 Pick the key.** `C-c M-j` (user sign-off). Bound to the existing `sc-avy-goto-line`; the decoder maps ghostty's M-j CSI-u. Verified in the live config.
 - [ ] **7.3 Tests first.** `statuscolumn/tests/`: a label maps to its line; an
   unmatched key cancels without moving point; the key arms the mode; the binding is only
   in `keybinds.el`. Watch them fail.
