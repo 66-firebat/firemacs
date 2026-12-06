@@ -100,7 +100,10 @@
 ;; terminals too only once ghostel no longer claims it (its default was next-hyperlink).
 (global-set-key (kbd "C-c C-n") #'recentf-open)
 (global-set-key (kbd "C-c C-j") #'avy-goto-char-timer)
+;; ghostel binds C-c C-j to ghostel-semi-char-mode in its own mode map (its parent keymap).
+;; That conflicts with avy, so clear it there and keep only the avy binding.
 (with-eval-after-load 'ghostel
+  (define-key ghostel-mode-map (kbd "C-c C-j") nil)
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
 
 ;; Statuscolumn jump: C-c M-j arms sc-avy-goto-line; type a label to move point to its line.

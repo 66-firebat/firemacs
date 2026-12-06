@@ -87,6 +87,13 @@ the sequence leaks into the buffer as text and the C-c C-j chord never matches i
     (ghostel-mode)
     (should (eq (key-binding (vector 3 ?\C-j)) 'avy-goto-char-timer))))
 
+(ert-deftest avy/chord-not-shadowed-by-ghostel-mode-map ()
+  "ghostel-mode-map (the parent of the terminal maps) must not bind C-c C-j to
+ghostel-semi-char-mode.  That binding conflicts with avy and can fire instead of it."
+  (with-temp-buffer
+    (ghostel-mode)
+    (should-not (eq (lookup-key ghostel-mode-map (kbd "C-c C-j")) 'ghostel-semi-char-mode))))
+
 (ert-deftest avy/meta-j-csi-u-decodes-to-meta-j ()
   "Ghostty sends M-j as CSI-u \\e[106;3u.  Emacs must decode it to the M-j event, or the
 sequence leaks into the buffer as text and the chord never matches."
