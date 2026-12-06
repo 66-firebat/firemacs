@@ -31,6 +31,14 @@
   (dolist (feat '(evil evil-ghostel evil-collection evil-surround))
     (should-not (featurep feat))))
 
+(ert-deftest emacs-raw/neoscroll-has-no-evil-source ()
+  "neoscroll.el contains no Evil references, live or commented out.
+Dead EVIL-DISABLED blocks are removed, not kept as commented code."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "neoscroll.el" emacs-raw-test--root))
+    (goto-char (point-min))
+    (should-not (re-search-forward "evil" nil t))))
+
 ;; ---------------------------------------------------------------------------
 ;;  Keybindings documented in emacsification.md
 ;; ---------------------------------------------------------------------------
