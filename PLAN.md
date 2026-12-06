@@ -181,11 +181,13 @@ Goal: the top tabline reads as a group count plus named tabs, and a new bottom b
 (modeline) shows the scroll thumb, `line:column`, and the git branch with commit. Built on
 stock `mode-line-format`, not doom-modeline (see the decision recorded below).
 
-- [ ] **4.1 Tabline group count.** The `󰲤`-style glyph shows the number of buffers in the
+- [x] **4.1 Tabline group count (built).** Group glyph is the buffer count of the current group; the spec bar is the header line (old `line:` group block and overflow tail removed). Tests: `buffer-jumper/tests/tabline-render-test.el` (+ header-line test). Live probe confirms `█󰲬  aa  …     ss  …`. Original spec follows.
+   The `󰲤`-style glyph shows the number of buffers in the
   current group, not the hidden-tab overflow. Today `my/ct--overflow-str` counts hidden
   tabs (`buffer-jumper/buffer-jumper.el` ~253–269, 497–507); change the glyph source to
   the group size. Tests first in `buffer-jumper/tests/`.
-- [ ] **4.2 Tabline layout.** Match the expected look: `█󰲤  aa  bash:firebat     ss  bash:firebat`.
+- [x] **4.2 Tabline layout (built).** `LABEL  PROCESS:USER`, 5-space separators, `█` marker. Exact-string test `tabline/full-bar-matches-spec`. Original spec follows.
+   Match the expected look: `█󰲤  aa  bash:firebat     ss  bash:firebat`.
   The leading `█` marks the active group; each tab shows its two-letter label (vai),
   the program name, and the path/title. Test the rendered string, not only the faces.
 - [x] **4.3 Bottom bar layout (built).** `fireline/fireline.el`: thumb, `line:col`, branch:commit. Tests in `fireline/tests/` (8/8). Loaded in `init.el` and active: `fireline-enable` sets the global `mode-line-format`.

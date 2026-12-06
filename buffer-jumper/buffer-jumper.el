@@ -268,6 +268,36 @@ tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
   "Return \" ICON\" for COUNT hidden tabs."
   (format " %s" (aref my/ct--overflow-icons (min count 10))))
 
+(defun my/ct--count-str (count)
+  "Return \" ICON\" for COUNT buffers in the group (the group count glyph).
+Uses the same digit icons as the overflow table; 10+ shows the last icon."
+  (format " %s" (aref my/ct--overflow-icons (min (max count 0) 10))))
+
+(defun my/ct--process-name (buffer)
+  "Return the process name for BUFFER: the live process, else the buffer name."
+  (let ((proc (get-buffer-process buffer)))
+    (if proc (process-name proc) (buffer-name buffer))))
+
+(defun my/ct--user ()
+  "Return the OS user name shown after the colon in a tab."
+  (user-login-name))
+
+(defun my/ct--tab-text (buffer rank)
+  "Return the tab text for BUFFER: `LABEL  PROCESS:USER', e.g. `aa  bash:firebat'.
+RANK is the 1-based MRU position used for the vai label.  Without labels the
+leading gap is dropped."
+  (let* ((label (buffer-jumper-label (or rank 1)))
+         (head  (if (string-empty-p label) "" (concat label "  ")))
+         (who   (format "%s:%s" (my/ct--process-name buffer) (my/ct--user))))
+    (concat head who)))
+
+(defun my/ct--compose-bar (count-glyph labels tabs)
+  "Assemble the bar: block marker, COUNT-GLYPH, then TABS joined by 5 spaces.
+LABELS is accepted for the spec's shape; the tab strings already carry them."
+  (ignore labels)
+  (concat "█" count-glyph "  "
+          (mapconcat #'identity tabs "     ")))
+
 (defface my/ct-modified
   '((t (:foreground "#ff4400")))
   "Face for the modified marker."
@@ -432,80 +462,38 @@ RANK is the buffer's 1-based MRU position; it selects the jump label."
   "Return the face for a tab.  SELECTED-P non-nil for the selected tab."
   (if selected-p 'my/ct-tab-selected 'my/ct-tab-unselected))
 
-(defun my/ct--render-tabbar (window)
-  "Build the tab bar header for WINDOW.  Returns a list of strings.
-Initializes window data on first call (e.g., after split).
-The MRU is only updated by post-command-hook in the focused window."
-  (let* ((raw      (my/ct--get-data window))
-         (data     (if (plist-get raw :mru)
-                       raw
-                     ;; First call for this window — initialize
-                     (progn (my/ct--update-window window)
-                            (my/ct--get-data window))))
-         (groups   (plist-get data :groups))
-         (selected (plist-get data :selected))
-         (mru      (plist-get data :mru))
-         (cur-buf  (window-buffer window))
+(defun my/ct--render-spec-string (window)
+  "Return the spec bar for WINDOW as one string:
+`█<count glyph>  LABEL  PROC:USER     LABEL  PROC:USER ...'.
+The count glyph is the number of live buffers in the window's current group."
+  (let* ((window (or window (selected-window)))
+         (cur-buf (window-buffer window))
          (cur-group (car (my/tab-group-for-buffer cur-buf)))
-         (cell     (assoc cur-group (or mru groups)))
-         (bufs     (cl-remove-if-not #'buffer-live-p (cdr cell)))
-         (sel-buf  (cdr (assoc cur-group selected)))
-         (tabs     bufs))
-    (when tabs
-      (let* ((overflow-face 'my/ct-overflow)
-             (group-str   (my/ct--group-icon window))
-             (icon-width  (if group-str (string-width group-str) 0))
-             (avail       (- (window-width window) icon-width))
-             ;; Build tab segments: (label-str . sep-str)
-             (segments (let ((rank 0))
-                         (mapcar (lambda (b)
-                                   (let ((sel-p (eq b sel-buf)))
-                                     (setq rank (1+ rank))
-                                     (cons (my/ct--tab-label b sel-p rank)
-                                           (propertize " " 'face
-                                                       (my/ct--tab-face sel-p)))))
-                                 tabs))))
-        ;; Trim rightmost non-selected tabs until everything fits
-        ;; (including the overflow indicator that will be appended)
-        (let* ((hidden 0)
-               (total-w (apply '+ (mapcar (lambda (s)
-                                            (+ (string-width (car s))
-                                               (string-width (cdr s))))
-                                          segments))))
-          (while (and (> (+ total-w
-                            (string-width (my/ct--overflow-str (1+ hidden))))
-                         avail)
-                      (> (length segments) 1)
-                      (< hidden 999))
-            (let ((last-s (car (last segments))))
-              (setq total-w (- total-w
-                               (string-width (car last-s))
-                               (string-width (cdr last-s)))
-                    segments (nbutlast segments)
-                    hidden    (1+ hidden))))
-          ;; Build flat result list, then append overflow indicator if any
-          (if (null segments)
-              ;; Shouldn't happen, but be safe
-              nil
-            (let* ((acc (list (car (car segments))))
-                   (prev-seg (car segments)))
-              (dolist (s (cdr segments))
-                (nconc acc (list (cdr prev-seg) (car s)))
-                (setq prev-seg s))
-              ;; trailing sep for last visible tab
-              (nconc acc (list (cdr prev-seg)))
-              ;; Add overflow indicator if tabs were hidden
-              (when (> hidden 0)
-                (let ((overflow-obj (propertize (my/ct--overflow-str hidden)
-                                                'face overflow-face)))
-                  ;; If even selected tab + overflow won't fit, show 󰘕
-                  (if (> (+ (string-width (car (car segments)))
-                            (string-width (cdr (car segments)))
-                            (string-width (my/ct--overflow-str hidden)))
-                         avail)
-                      (setq acc (list (propertize "󰘕" 'face overflow-face)))
-                    (nconc acc (list overflow-obj)))))
-              acc)))))))
+         (groups (my/ct--render-groups window))
+         (bufs (cl-remove-if-not #'buffer-live-p
+                                 (cdr (assoc cur-group groups))))
+         (count-glyph (string-trim-left (my/ct--count-str (length bufs))))
+         (tabs (let ((rank 0))
+                 (mapcar (lambda (b)
+                           (setq rank (1+ rank))
+                           (my/ct--tab-text b rank))
+                         bufs))))
+    (when bufs
+      (my/ct--compose-bar count-glyph nil tabs))))
+
+(defun my/ct--render-groups (window)
+  "Return the group list for WINDOW in the shape `((GROUP BUFFERS...) ...)'.
+Reads the same per-window data the rest of the tabline uses."
+  (let* ((raw (my/ct--get-data window))
+         (data (if (plist-get raw :mru) raw
+                 (progn (my/ct--update-window window)
+                        (my/ct--get-data window)))))
+    (or (plist-get data :mru) (plist-get data :groups))))
+
+(defun my/ct--render-tabbar (window)
+  "Build the tab bar for WINDOW as a list of propertized strings (spec layout)."
+  (let ((text (my/ct--render-spec-string window)))
+    (when text (list (propertize text 'face 'my/ct-tab-unselected)))))
 
 ;; ╔══════════════════════════════════════════════════════════════╗
 ;; ║  SECTION 6 — Group icon rendering                           ║
@@ -609,10 +597,9 @@ With BACKWARD non-nil, cycle to the previous tab."
 (let ((fmt-var (or (and (boundp 'tabline-display-line-format)           ; OPEN 2 (let, or)
                         (symbol-value 'tabline-display-line-format))
                    'header-line-format)))
-  (set-default fmt-var                                                 ; OPEN 1 (set-default)
-               (list                                                   ; OPEN 1 (list)
-                '(:eval (my/ct--eval-group-icon))                      ; OPEN 1 (:eval)
-                '(:eval (my/ct--eval-tabbar)))))                       ; OPEN 2 (:eval, list) CLOSE 2
+  ;; The spec bar (my/ct--render-spec-string) carries the group marker and count,
+  ;; so the header is that one element.  The old separate group icon is not used.
+  (set-default fmt-var (list '(:eval (my/ct--eval-tabbar)))))
 
 ;; ── Window deletion cleanup ─────────────────────────────────
 (add-hook 'window-deletions-functions
