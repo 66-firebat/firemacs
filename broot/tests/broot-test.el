@@ -225,6 +225,11 @@ both forms must resolve to the same toggle."
     (should (eq (key-binding (vector 3 (+ ?i (ash 1 26)))) 'my/broot-default-directory))
     (should (eq (key-binding (vector 3 9)) 'my/broot-default-directory))))
 
+(ert-deftest keys/c-c-c-n-opens-recentf ()
+  "C-c C-n must run recentf-open in a plain buffer (no terminal passthrough for it)."
+  (with-temp-buffer
+    (should (eq (key-binding (kbd "C-c C-n")) 'recentf-open))))
+
 (ert-deftest broot/chord-still-opens-broot-after-ctrl-i-fix ()
   "The C-c C-i chord still resolves to the broot toggle in a terminal."
   (require 'ghostel nil t)

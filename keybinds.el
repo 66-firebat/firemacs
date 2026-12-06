@@ -28,7 +28,7 @@
 ;; Keys ghostel must pass to Emacs instead of the terminal.
 (with-eval-after-load 'ghostel
   (dolist (key '("C-c C-t" "C-c C-r" "C-c C-k" "M-g"
-                 "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h" "C-c C-n"))
+                 "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h"))
     (add-to-list 'ghostel-keymap-exceptions key)))
 
 ;; ── New ghostel terminal (ghostel/ghostfire.el) ──────────────────────────────
@@ -87,6 +87,9 @@
 
 ;; avy text movement: C-c C-j jumps point to any visible text by typing a few characters.
 ;; Works inside terminals too.
+;; C-c C-n: open a recently used file (recentf).  Not a passthrough key, so it works in
+;; terminals too only once ghostel no longer claims it (its default was next-hyperlink).
+(global-set-key (kbd "C-c C-n") #'recentf-open)
 (global-set-key (kbd "C-c C-j") #'avy-goto-char-timer)
 (with-eval-after-load 'ghostel
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
