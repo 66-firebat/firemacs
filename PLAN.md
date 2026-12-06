@@ -120,7 +120,8 @@ Behaviour to restore (from `b91e13f^`):
 
 Tasks:
 
-- [ ] **2.1 Tests first.** `broot/tests/broot-test.el` and `broot/tests/run.sh`.
+- [~] **2.1 Tests first.** `broot/tests/broot-test.el` and `broot/tests/run.sh` (10 tests).
+  State: 7 pass; 3 red on purpose (key not bound, key still a passthrough).
   Tests: the key `C-c C-i` resolves to the toggle in ordinary buffers AND inside a
   ghostel buffer; `C-c C-i` is no longer in `ghostel-keymap-exceptions`; the toggle
   opens a broot session when outside one and closes it when inside one; the
@@ -128,8 +129,9 @@ Tasks:
 - [ ] **2.2 Decide the passthrough change.** Remove `C-c C-i` from the passthrough list
   in `keybinds.el` so it reaches the command inside ghostel. Confirm this is the only
   passthrough change.
-- [ ] **2.3 Recreate `broot/broot.el`** (plugin, no key bindings): broot-mode, spawn,
-  live-directory read, toggle, cd-on-close. No Evil. No ESC routing.
+- [x] **2.3 Recreate `broot/broot.el`** (plugin, no key bindings): broot-mode, spawn,
+  live-directory read, toggle, cd-on-close. No Evil. No ESC routing. Zoxide travel
+  left out (depends on removed consult/zoxide code, optional).
 - [ ] **2.4 Fix the dangling references** in `ghostel/ghostfire.el` (the `broot-mode`
   handler and `my/broot-sync-default-directory`) and the picker category, so they
   point at the restored plugin.
