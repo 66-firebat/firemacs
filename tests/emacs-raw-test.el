@@ -87,6 +87,81 @@ shadowed the global my/ghostel-new binding."
     (ghostel-mode)
     (should (eq (key-binding (kbd "C-c C-l")) 'buffer-jumper-pick))))
 
+(defconst emacs-raw-test--root
+  (file-name-directory
+   (directory-file-name
+    (file-name-directory (or load-file-name buffer-file-name default-directory))))
+  "Repository root, captured while this file loads.")
+
+(defun emacs-raw-test--load-buffer-jumper ()
+  "Load buffer-jumper.el by absolute path, so this suite does not depend on load-path."
+  (load (expand-file-name "buffer-jumper/buffer-jumper.el" emacs-raw-test--root)
+        nil 'nomessage))
+
+;; Load buffer-jumper and keybinds.el ONCE for the whole suite, so every test sees
+;; the same state.  keybinds.el binds keys inside `with-eval-after-load
+;; 'buffer-jumper', so buffer-jumper must be loaded before keybinds.el.
+;; (Loading it per-test made results depend on test order.)
+(emacs-raw-test--load-buffer-jumper)
+
+;; ghostel is an installed package (not in this repo).  Find it through the
+;; package store, and fail loudly when it is missing, rather than letting
+;; `(require ... nil t)' hide the problem and fail later with void-function.
+(let ((ghostel-dir (car (file-expand-wildcards
+                         (expand-file-name "~/.emacs.d/elpa/ghostel-*")))))
+  (unless ghostel-dir
+    (error "emacs-raw tests: ghostel is not installed under ~/.emacs.d/elpa"))
+  (add-to-list 'load-path ghostel-dir)
+  (require 'ghostel))
+
+(load (expand-file-name "keybinds.el" emacs-raw-test--root) nil 'nomessage)
+
+;; The C-c C-k override must yield inside the minibuffer, so the picker's own
+;; C-c C-k (delete highlighted row) wins there.  Elsewhere it must still win.
+
+(ert-deftest emacs-raw/kill-override-off-in-minibuffer ()
+  "The gate is nil while the minibuffer is open (the hook recomputes it).
+Batch cannot open a real minibuffer (it reads stdin), so `minibufferp' is
+stubbed to t while the setup hook runs.  This tests the gate logic, not a keypress."
+  (emacs-raw-test--load-buffer-jumper)
+  ;; Restore the gate afterwards.  Leaving it nil would disable the override for
+  ;; every later test in the suite (an order-dependent, hard-to-see failure).
+  (unwind-protect
+      (progn
+        (cl-letf (((symbol-function 'minibufferp) (lambda (&rest _) t)))
+          (buffer-jumper--sync-kill-override))
+        (should (eq buffer-jumper-kill-override-active nil)))
+    (cl-letf (((symbol-function 'minibufferp) (lambda (&rest _) nil)))
+      (buffer-jumper--sync-kill-override))))
+
+(ert-deftest emacs-raw/kill-override-on-outside-minibuffer ()
+  "The C-c C-k override is active in ordinary buffers."
+  (emacs-raw-test--load-buffer-jumper)
+  (with-temp-buffer
+    (should (buffer-jumper--kill-override-p))
+    (should (eq (key-binding (kbd "C-c C-k")) 'buffer-jumper-kill))))
+
+(ert-deftest emacs-raw/kill-override-restored-after-minibuffer ()
+  "After the minibuffer exits, the override is active again (not left disabled)."
+  (emacs-raw-test--load-buffer-jumper)
+  (minibuffer-with-setup-hook
+      (lambda () (ignore))
+    (let ((enable-recursive-minibuffers t))
+      (ignore-errors
+        (run-at-time 0 nil (lambda () (when (minibufferp) (abort-recursive-edit))))
+        (read-from-minibuffer "" nil nil nil nil nil))))
+  (with-temp-buffer
+    (should (buffer-jumper--kill-override-p))))
+
+(ert-deftest emacs-raw/picker-key-wins-in-minibuffer-context ()
+  "With the minibuffer map active, C-c C-k resolves to the picker's delete.
+Checked through the composed keymap (headless, so no real keypress)."
+  (require 'buffer-jumper nil t)
+  (require 'consult nil t)
+  (let ((composed (make-composed-keymap (list buffer-jumper-picker-map) nil)))
+    (should (eq (lookup-key composed (kbd "C-c C-k"))
+                'buffer-jumper-picker-delete-highlighted))))
+
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
 ghostel is `:defer t', so load it first; the variable only exists after that."

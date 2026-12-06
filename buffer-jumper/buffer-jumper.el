@@ -187,6 +187,27 @@ nvim's `dd' in the Snacks picker."
     (when item
       (switch-to-buffer (plist-get item :buffer)))))
 
+;; ── C-c C-k override gate ──────────────────────────────────────────────
+;; The override map (keybinds.el) beats every mode's own keys, so C-c C-k is
+;; global.  That must yield inside the minibuffer, or the picker's own delete
+;; key would be shadowed.  The gate is a variable (emulation-mode-map-alists
+;; needs one), kept current by minibuffer hooks.
+
+(defun buffer-jumper--kill-override-p ()
+  "Return non-nil when the C-c C-k override should apply: outside the minibuffer."
+  (not (minibufferp)))
+
+(defvar buffer-jumper-kill-override-active t
+  "Gate for the C-c C-k override map.  Nil while the minibuffer is open.
+Maintained by `buffer-jumper--sync-kill-override'; do not set by hand.")
+
+(defun buffer-jumper--sync-kill-override ()
+  "Set the override gate from `buffer-jumper--kill-override-p'."
+  (setq buffer-jumper-kill-override-active (buffer-jumper--kill-override-p)))
+
+(add-hook 'minibuffer-setup-hook #'buffer-jumper--sync-kill-override)
+(add-hook 'minibuffer-exit-hook #'buffer-jumper--sync-kill-override)
+
 ;; ── Kill ────────────────────────────────────────────────────────────────
 
 (defun buffer-jumper-kill ()

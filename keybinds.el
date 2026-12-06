@@ -63,9 +63,6 @@
     map)
   "Keymap that gives C-c C-k, C-c C-t and C-c C-l precedence over every mode's own binding.")
 
-(defvar buffer-jumper-kill-override-active t
-  "When non-nil, `buffer-jumper-kill-override-map' is in effect.")
-
 (add-to-list 'emulation-mode-map-alists
              (list (cons 'buffer-jumper-kill-override-active
                          buffer-jumper-kill-override-map)))
