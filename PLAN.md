@@ -87,7 +87,61 @@ Behaviour (from the last version before removal, `b91e13f^`, `keybinds.el`):
   when alone; cycle otherwise) and `C-c C-o c` (close; last window kept). Report how
   the prefix wait feels.
 
-## Major 2 — Statuscolumn matches the nvim column
+## Major 2 — Broot setup (file manager in a terminal)
+
+Goal: a broot session you can open and close from anywhere, rooted at the current
+directory, with `C-c C-o`-style family consistency and no Evil. The old design is
+in `b91e13f^:broot/broot.el`; this rebuilds it on the kept base.
+
+Facts established before this major (verified in the repo):
+
+- `broot/broot.el` was **removed** in `b91e13f`, but `ghostel/ghostfire.el` still
+  references it (`my/broot-sync-default-directory`, the `broot-mode` handler, and the
+  `broot-mode` picker category). Those references are dangling until this major fixes
+  them.
+- The old toggle was `M-e` / `C-c C-e`. `C-c C-e` is a **ghostel passthrough** key
+  (`keybinds.el:30`) and is bound to no command.
+- The old ESC routing (`my/broot--route-escape-to-terminal`) depended on evil-ghostel.
+  It must **not** be restored: evil is gone.
+- **Chosen key: `C-c C-i`** (user decision). It is free as a command (checked live) but
+  is currently a passthrough key. The user wants it to work **inside the terminal** too,
+  so it is **removed from the passthrough list** and bound as a command that works in
+  ghostel.
+
+Behaviour to restore (from `b91e13f^`):
+
+- Toggle: in a broot session, close it, ceding its directory to the terminal it came
+  from (cd it, switch to it). Outside broot, open a session rooted at
+  `default-directory`.
+- The source terminal is remembered per session (`my/broot-source-buffer`), and
+  broot's live directory is read from `/proc/<pid>/cwd`.
+- If the source is not a live plain terminal, spawn a fresh terminal at broot's
+  directory.
+
+Tasks:
+
+- [ ] **2.1 Tests first.** `broot/tests/broot-test.el` and `broot/tests/run.sh`.
+  Tests: the key `C-c C-i` resolves to the toggle in ordinary buffers AND inside a
+  ghostel buffer; `C-c C-i` is no longer in `ghostel-keymap-exceptions`; the toggle
+  opens a broot session when outside one and closes it when inside one; the
+  cd-on-close behaviour; the live-directory read. Watch them fail first.
+- [ ] **2.2 Decide the passthrough change.** Remove `C-c C-i` from the passthrough list
+  in `keybinds.el` so it reaches the command inside ghostel. Confirm this is the only
+  passthrough change.
+- [ ] **2.3 Recreate `broot/broot.el`** (plugin, no key bindings): broot-mode, spawn,
+  live-directory read, toggle, cd-on-close. No Evil. No ESC routing.
+- [ ] **2.4 Fix the dangling references** in `ghostel/ghostfire.el` (the `broot-mode`
+  handler and `my/broot-sync-default-directory`) and the picker category, so they
+  point at the restored plugin.
+- [ ] **2.5 Bind `C-c C-i`** in `keybinds.el` to the toggle, with a test that asserts it
+  in both contexts.
+- [ ] **2.6 Load in init.el** before `keybinds.el`, and regenerate
+  `emacsification.md`.
+- [ ] **2.7 Live verification (user).** Open broot with `C-c C-i` from a plain buffer
+  and from inside a terminal; close it with `C-c C-i`; confirm the cd lands in the
+  source terminal; confirm broot's keys (including ESC) reach broot.
+
+## Major 3 — Statuscolumn matches the nvim column
 
 Goal: the Emacs gutter looks and behaves like `statuscolumn.lua`: static
 top-to-bottom labels, a mark glyph, a search counter, a scrollbar slice icon, and a
@@ -112,7 +166,7 @@ mode glyph on the current line.
   headlessly).
 - [ ] **1.8 Live verification (user).** Confirm the gutter in a real session.
 
-## Major 3 — Statusline (modeline) in the lualine style
+## Major 4 — Statusline (modeline) in the lualine style
 
 Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`, `b`,
 `c` (and `x`), a small colour theme table, and a few components. Deliberately simple.
@@ -133,7 +187,7 @@ Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`
   `doom-modeline` load remains.
 - [ ] **2.6 Live verification (user).**
 
-## Major 4 — Keep the plan honest
+## Major 5 — Keep the plan honest
 
 - [ ] **3.1** Remove the vendored `evil`, `evil-collection`, and `pi-coding-agent`
   packages from the tracked `elpa/` directory (still in git, unused).
