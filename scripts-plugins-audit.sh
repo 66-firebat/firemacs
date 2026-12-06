@@ -2,13 +2,21 @@
 # Regenerates emacsification.md. The plugin table is extracted from the source
 # by scripts/plugins-extract.el (Emacs reader), so it cannot drift from the code.
 #
-# The file list is taken from init.el's own (my/load-module "...") calls, so the
-# table covers exactly what the config loads. Run from the repo root.
+# The file list is taken from init.el: its (my/load-module "...") calls, plus the
+# use-package modules that load from a directory (vai, buffer-jumper). Those are
+# loaded with :load-path, not my/load-module, so the older list silently dropped
+# them. Run from the repo root.
 set -euo pipefail
-OUT=emacsification.md
+OUT="${1:-emacsification.md}"   # optional output path (the freshness test uses a temp file)
 
-# init.el itself, plus every module it loads.
-FILES=$( { echo init.el; grep -o -E '\(my/load-module "[^"]+"\)' init.el | sed -E 's/.*"([^"]+)".*/\1/'; } | sort -u )
+# init.el itself, every my/load-module file, and each :load-path module directory.
+FILES=$( {
+  echo init.el
+  grep -o -E '\(my/load-module "[^"]+"\)' init.el | sed -E 's/.*"([^"]+)".*/\1/'
+  # use-package NAME ... :load-path ... "DIR" -> DIR/NAME.el
+  awk '/\(use-package [a-z-]+/{ match($0, /use-package [a-z-]+/); name=substr($0, RSTART+12, RLENGTH-12); pending=name }
+       pending && /:load-path/ { print pending "/" pending ".el"; pending="" }' init.el
+} | sort -u )
 
 # Built-in features (ship with Emacs). Anything else required is a plugin.
 BUILTIN_RE='^(cl-lib|rx|package|use-package|cl-generic|subr-x|seq|map|pcase)$'

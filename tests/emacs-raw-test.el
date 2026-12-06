@@ -175,6 +175,52 @@ ghostel is `:defer t', so load it first; the variable only exists after that."
 ;;  Statuscolumn: missing mark/search store shows "?"
 ;; ---------------------------------------------------------------------------
 
+(ert-deftest emacs-raw/doc-covers-every-loaded-module ()
+  "The generator reads every module init.el loads, including use-package modules
+(vai, buffer-jumper).  Checked by running the generator's own file-list step and
+comparing its output with the modules init.el actually loads."
+  (let* ((root emacs-raw-test--root)
+         (default-directory root)
+         (expected nil))
+    ;; Modules init.el loads: my/load-module files, plus use-package modules
+    ;; that take their code from a :load-path directory.
+    (with-temp-buffer
+      (insert-file-contents (expand-file-name "init.el" root))
+      (goto-char (point-min))
+      (while (re-search-forward "(my/load-module \"\\([^\"]+\\)\")" nil t)
+        (push (match-string 1) expected))
+      (dolist (dir '("vai" "buffer-jumper"))
+        (goto-char (point-min))
+        (when (re-search-forward (format "(use-package %s\\b" dir) nil t)
+          (push (format "%s/%s.el" dir dir) expected))))
+    ;; The generator's file list, produced by the same shell step the script runs.
+    (let* ((out (with-temp-buffer
+                  (call-process "bash" nil t nil "-c"
+                                "{ echo init.el; grep -o -E '\\(my/load-module \"[^\"]+\"\\)' init.el | sed -E 's/.*\"([^\"]+)\".*/\\1/'; awk '/\\(use-package [a-z-]+/{ match($0, /use-package [a-z-]+/); name=substr($0, RSTART+12, RLENGTH-12); pending=name } pending && /:load-path/ { print pending \"/\" pending \".el\"; pending=\"\" }' init.el; } | sort -u")
+                  (split-string (buffer-string) "\n" t))))
+      (dolist (m expected)
+        (should (member m out))))))
+
+(ert-deftest emacs-raw/doc-is-current ()
+  "emacsification.md matches a fresh regeneration (no stale generated doc).
+Regenerates into a temp copy, so the committed file is not touched."
+  (let* ((root emacs-raw-test--root)
+         (committed (with-temp-buffer
+                      (insert-file-contents (expand-file-name "emacsification.md" root))
+                      (buffer-string)))
+         (tmp (make-temp-file "emacsification" nil ".md"))
+         (default-directory root))
+    (unwind-protect
+        (progn
+          ;; Regenerate into tmp by running the audit with OUT pointed at tmp.
+          (let ((script (expand-file-name "scripts-plugins-audit.sh" root)))
+            (should (zerop (call-process "bash" nil nil nil script tmp))))
+          (let ((fresh (with-temp-buffer
+                         (insert-file-contents tmp)
+                         (buffer-string))))
+            (should (equal committed fresh))))
+      (delete-file tmp))))
+
 (ert-deftest emacs-raw/statuscolumn-search-counter-placeholder ()
   "When the search store is missing, the counter is the ? placeholder."
   (should (fboundp 'sc--search-counter-missing))
