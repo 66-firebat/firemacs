@@ -83,7 +83,7 @@ Behaviour (from the last version before removal, `b91e13f^`, `keybinds.el`):
   passthrough key). Test: `emacs-raw/smartwindow-keys`.
 - [x] **1.4 Load in init.el.** `init.el` loads `smartwindow/smartwindow.el` before
   `keybinds.el`.
-- [ ] **1.5 Live verification (user).** Try `C-c C-o o` (split and alternate buffer
+- [x] **1.5 Live verification (user).** Try `C-c C-o o` (split and alternate buffer
   when alone; cycle otherwise) and `C-c C-o c` (close; last window kept). Report how
   the prefix wait feels.
 
@@ -154,11 +154,27 @@ Tasks:
   `broot/ctrl-i-survives-ghostel-rebuild` fails loudly if that changes. C-c C-i is verified as
   a global binding: the chord and control+i both resolve in a live ghostel buffer.
   Tests: 16/16 broot; both ctrl-i tests fail when the advice is removed.
-- [ ] **2.7 Live verification (user).** Open broot with `C-c C-i` from a plain buffer
+- [x] **2.7 Live verification (user).** Open broot with `C-c C-i` from a plain buffer
   and from inside a terminal; close it with `C-c C-i`; confirm the cd lands in the
   source terminal; confirm broot's keys (including ESC) reach broot.
 
-## Major 3 — Statuscolumn matches the nvim column
+## Major 3 — Text movement (avy)
+
+Bind `avy-goto-char-timer` so point can jump to any visible text by typing a few
+characters. The statuscolumn jump (Major 9) builds on the same avy plumbing.
+
+- [ ] **3.1 Decide the key.** Propose a `C-c` chord (per the leader policy) and wait for
+  sign-off. Verify it is free in the stock and live config first.
+- [ ] **3.2 Tests first.** `avy/tests/`: the key resolves to `avy-goto-char-timer` in a
+  plain buffer and in a ghostel buffer (passthrough), and the binding lives only in
+  `keybinds.el` (location test). Watch them fail.
+- [ ] **3.3 Load and bind.** Make `avy` a `use-package` entry in `init.el` with the
+  defcustoms set in `:custom`; bind the key in `keybinds.el`. Watch 3.2 turn green.
+- [ ] **3.4 Live verification (user).** Jump with the key and a typed character.
+
+---
+
+## Major 4 — Statuscolumn matches the nvim column
 
 Goal: the Emacs gutter looks and behaves like `statuscolumn.lua`: static
 top-to-bottom labels, a mark glyph, a search counter, a scrollbar slice icon, and a
@@ -183,7 +199,7 @@ mode glyph on the current line.
   headlessly).
 - [ ] **1.8 Live verification (user).** Confirm the gutter in a real session.
 
-## Major 4 — Statusline (modeline) in the lualine style
+## Major 5 — Statusline (modeline) in the lualine style
 
 Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`, `b`,
 `c` (and `x`), a small colour theme table, and a few components. Deliberately simple.
@@ -204,13 +220,33 @@ Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`
   `doom-modeline` load remains.
 - [ ] **2.6 Live verification (user).**
 
-## Major 5 — Keep the plan honest
+## Major 6 — Keep the plan honest
 
-- [ ] **3.1** Remove the vendored `evil`, `evil-collection`, and `pi-coding-agent`
+- [ ] **6.1** Remove the vendored `evil`, `evil-collection`, and `pi-coding-agent`
   packages from the tracked `elpa/` directory (still in git, unused).
-- [ ] **3.2** Write up the `C-c` leader and binding policy.
-- [ ] **3.3** Live verification list (user): picker keys, tab labels, smooth scrolling
+- [ ] **6.2** Write up the `C-c` leader and binding policy.
+- [ ] **6.3** Live verification list (user): picker keys, tab labels, smooth scrolling
   (`C-v` / `M-v`), avy jumps in the statuscolumn, terminal process names updating.
+
+---
+
+## Major 7 — Statuscolumn jump keybind
+
+A key that puts the statuscolumn in "jump mode"; the next character typed inside
+the statuscolumn moves point to the line it labels.
+
+- [ ] **7.1 Design the jump.** Reuse the statuscolumn's line labels (static, top to
+  bottom) as the target characters. Pressing the key arms the mode; a character that
+  matches a visible label moves point to that line; any other key cancels. State the
+  approach and wait for sign-off.
+- [ ] **7.2 Pick the key.** `C-c` chord, verified free, sign-off required.
+- [ ] **7.3 Tests first.** `statuscolumn/tests/`: a label maps to its line; an
+  unmatched key cancels without moving point; the key arms the mode; the binding is only
+  in `keybinds.el`. Watch them fail.
+- [ ] **7.4 Implement.** Add the jump command to `statuscolumn.el` (functions only) and
+  bind it in `keybinds.el`. Watch 7.3 turn green.
+- [ ] **7.5 Live verification (user).** Press the key, then a label, and confirm point
+  moves to that line.
 
 ---
 
