@@ -214,6 +214,17 @@ binding fires.  input-decode-map is the decoder."
   (should (equal (lookup-key input-decode-map "\e[105;5u")
                  (vector (+ ?i (ash 1 26))))))
 
+(ert-deftest broot/chord-c-c-control-i-opens-broot ()
+  "C-c followed by the decoded control+i event must open broot, not be undefined.
+The decoder (keybinds.el) turns ghostty's CSI-u C-i into control+i, so the chord
+C-c C-i arrives as (C-c control+i).  The chord is also bound to the raw TAB byte, so
+both forms must resolve to the same toggle."
+  (require 'ghostel nil t)
+  (with-temp-buffer
+    (ghostel-mode)
+    (should (eq (key-binding (vector 3 (+ ?i (ash 1 26)))) 'my/broot-default-directory))
+    (should (eq (key-binding (vector 3 9)) 'my/broot-default-directory))))
+
 (ert-deftest broot/chord-still-opens-broot-after-ctrl-i-fix ()
   "The C-c C-i chord still resolves to the broot toggle in a terminal."
   (require 'ghostel nil t)

@@ -81,6 +81,9 @@
 ;; C-c C-i: broot file manager toggle (broot/broot.el).  Not a passthrough key, so
 ;; it works inside a terminal too: it opens broot, or closes it and cds the terminal.
 (global-set-key (kbd "C-c C-i") #'my/broot-default-directory)
+;; The same chord, when ghostty's C-i has been decoded to control+i (see the input-decode-map
+;; line above).  Without this, C-c C-i resolves to nothing once the decoder is active.
+(global-set-key (vector 3 (+ ?i (ash 1 26))) #'my/broot-default-directory)
 
 ;; Inside the buffer picker (C-c C-l): C-c C-d deletes the HIGHLIGHTED row, not the
 ;; current buffer.  Bound on the picker's own map, which is live only in the picker.
