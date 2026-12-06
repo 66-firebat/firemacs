@@ -144,5 +144,43 @@
     (should (buffer-live-p buf))
     (kill-buffer buf)))
 
+;; ── Jump labels (vai) ──────────────────────────────────────────────────────
+
+(ert-deftest buffer-jumper/vai-is-available ()
+  "vai.el is installed: buffer-jumper can load it (the labels depend on it)."
+  (should (require 'vai nil t)))
+
+(ert-deftest buffer-jumper/label-for-buffer-uses-vai ()
+  "A buffer's label is the vai label for its MRU rank, in the tab bar."
+  (buffer-jumper-test--load)
+  (buffer-jumper-check-vai)
+  (should (equal (buffer-jumper-label 1) "aa"))
+  (should (equal (buffer-jumper-label 2) "ss")))
+
+(ert-deftest buffer-jumper/tab-label-shows-label-not-number ()
+  "The tab shows the vai label as a prefix, not a rank number."
+  (buffer-jumper-test--load)
+  (buffer-jumper-check-vai)
+  (let* ((buf (generate-new-buffer "bj-label-check"))
+         (text (substring-no-properties
+                (my/ct--tab-label buf nil 2))))
+    (should (string-match-p "ss" text))
+    (should (string-match-p "bj-label-check" text))
+    (should-not (string-match-p "\\b2\\b" text))
+    (kill-buffer buf)))
+
+(ert-deftest buffer-jumper/missing-vai-warns-and-disables-labels ()
+  "If vai is missing, buffer-jumper warns once and labels fall back to none."
+  (buffer-jumper-test--load)
+  (let ((warned nil))
+    (cl-letf (((symbol-function 'require)
+               (lambda (feat &rest _)
+                 (if (eq feat 'vai) nil (funcall #'require feat)))))
+      (cl-letf (((symbol-function 'display-warning)
+                 (lambda (&rest _) (setq warned t))))
+        (buffer-jumper-check-vai)))
+    (should warned)
+    (should-not (buffer-jumper-labels-enabled-p))))
+
 (provide 'buffer-jumper-test)
 ;;; buffer-jumper-test.el ends here

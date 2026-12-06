@@ -82,15 +82,26 @@
 (my/load-module "statuscolumn.el")   ;; statuscolumn with letter jump labels
 (global-sc-mode 1)
 (my/load-module "neoscroll.el")      ;; smooth animated scrolling
+;; vai: two-letter home-row jump labels.  buffer-jumper depends on it.
+(use-package vai
+  :ensure nil
+  :load-path (lambda () (expand-file-name "vai" my/init-dir))
+  :demand t)
+
 ;; buffer-jumper: buffer picker + tab bar.  Options are set explicitly here.
+;; :after vai orders the load; buffer-jumper also checks for vai at runtime
+;; and warns if it is missing.
 (use-package buffer-jumper
   :ensure nil
   :load-path (lambda () (expand-file-name "buffer-jumper" my/init-dir))
+  :after vai
   :demand t
   :custom
   (buffer-jumper-tabline-enable t)              ; show the tab bar
   (buffer-jumper-picker-initial-rank 2)         ; picker starts on the previous buffer
-  (buffer-jumper-exclude-buffers '("*scratch*" "*Messages*")))
+  (buffer-jumper-exclude-buffers '("*scratch*" "*Messages*"))
+  :config
+  (buffer-jumper-check-vai))                    ; enable jump labels, or warn
 (my/load-module "completion.el")    ;; vertico, marginalia, orderless, consult, embark
 (my/load-module "ghostel/ghostfire.el") ;; ghostel terminal
 

@@ -41,6 +41,35 @@ Buffers whose names start with a space are always excluded."
   :type '(repeat string)
   :group 'buffer-jumper)
 
+;; ── Jump labels (vai) ───────────────────────────────────────────────────
+;; The two-letter labels come from vai.el.  If vai is missing, we warn once
+;; and turn the labels off, so the tab bar still works.
+
+(defvar buffer-jumper--labels-enabled nil
+  "Non-nil when vai is loaded and labels are shown.")
+
+(defun buffer-jumper-check-vai ()
+  "Load vai.el and enable labels, or warn and disable them.
+Returns non-nil when labels are enabled."
+  (if (require 'vai nil t)
+      (setq buffer-jumper--labels-enabled t)
+    (setq buffer-jumper--labels-enabled nil)
+    (display-warning 'buffer-jumper
+                     "vai.el is not installed; jump labels are disabled.
+Install it (vai/vai.el) and reload buffer-jumper."
+                     :warning))
+  buffer-jumper--labels-enabled)
+
+(defun buffer-jumper-labels-enabled-p ()
+  "Return non-nil when jump labels are on."
+  buffer-jumper--labels-enabled)
+
+(defun buffer-jumper-label (rank)
+  "Return the jump label for 1-based RANK, or the empty string when labels are off."
+  (if buffer-jumper--labels-enabled
+      (vai-label-for-rank rank)
+    ""))
+
 (defvar tabline-mode-map (make-sparse-keymap)
   "Keymap for tabline-mode.")
 
@@ -266,9 +295,10 @@ tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
 ;; ║  SECTION 5 — Tab rendering (completely self-built)         ║
 ;; ╚══════════════════════════════════════════════════════════════╝
 
-(defun my/ct--tab-label (buffer selected-p)
+(defun my/ct--tab-label (buffer selected-p &optional rank)
   "Return a propertized tab label string for BUFFER.
-SELECTED-P non-nil means this is the selected tab."
+SELECTED-P non-nil means this is the selected tab.
+RANK is the buffer's 1-based MRU position; it selects the jump label."
   (let* ((bufname  (buffer-name buffer))
          (modified (and (buffer-modified-p buffer)                       ; OPEN 2 (let*, and)
                         (not (with-current-buffer buffer                 ; OPEN 1 (with-current-buffer)
@@ -276,7 +306,9 @@ SELECTED-P non-nil means this is the selected tab."
          (prefix   (if modified                                          ; OPEN 1 (if)
                       (propertize "󰑧 " 'face 'my/ct-modified)
                     ""))                                                 ; CLOSE 1 (if)
-         (label    (format " %s%s" prefix bufname)))                 ; OPEN 1 (format)
+         (jump     (buffer-jumper-label (or rank 1)))
+         (jump-str (if (string-empty-p jump) "" (concat jump " ")))
+         (label    (format " %s%s%s" jump-str prefix bufname)))                 ; OPEN 1 (format)
     (propertize label                                                  ; OPEN 1 (propertize)
                 'face (if selected-p
                           'my/ct-tab-selected
@@ -311,12 +343,14 @@ The MRU is only updated by post-command-hook in the focused window."
              (icon-width  (if group-str (string-width group-str) 0))
              (avail       (- (window-width window) icon-width))
              ;; Build tab segments: (label-str . sep-str)
-             (segments (mapcar (lambda (b)
-                                 (let ((sel-p (eq b sel-buf)))
-                                   (cons (my/ct--tab-label b sel-p)
-                                         (propertize " " 'face
-                                                     (my/ct--tab-face sel-p)))))
-                               tabs)))
+             (segments (let ((rank 0))
+                         (mapcar (lambda (b)
+                                   (let ((sel-p (eq b sel-buf)))
+                                     (setq rank (1+ rank))
+                                     (cons (my/ct--tab-label b sel-p rank)
+                                           (propertize " " 'face
+                                                       (my/ct--tab-face sel-p)))))
+                                 tabs))))
         ;; Trim rightmost non-selected tabs until everything fits
         ;; (including the overflow indicator that will be appended)
         (let* ((hidden 0)
