@@ -161,7 +161,7 @@ Tasks:
 ## Major 3 — Text movement (avy)
 
 Bind `avy-goto-char-timer` so point can jump to any visible text by typing a few
-characters. The statuscolumn jump (Major 9) builds on the same avy plumbing.
+characters. The statuscolumn jump (Major 8) builds on the same avy plumbing.
 
 - [x] **3.1 Decide the key.** `C-c C-j` (user sign-off). Verified free in the global map.
 - [x] **3.2 Tests first.** `avy/tests/`: the key resolves to `avy-goto-char-timer` in a
@@ -175,85 +175,115 @@ characters. The statuscolumn jump (Major 9) builds on the same avy plumbing.
 
 ---
 
-## Major 4 — Statuscolumn matches the nvim column
+## Major 4 — Tabline UI and bottom bar
+
+Goal: the top tabline reads as a group count plus named tabs, and a new bottom bar
+(modeline) shows the scroll thumb, `line:column`, and the git branch with commit. Built on
+stock `mode-line-format`, not doom-modeline (see the decision recorded below).
+
+- [ ] **4.1 Tabline group count.** The `󰲤`-style glyph shows the number of buffers in the
+  current group, not the hidden-tab overflow. Today `my/ct--overflow-str` counts hidden
+  tabs (`buffer-jumper/buffer-jumper.el` ~253–269, 497–507); change the glyph source to
+  the group size. Tests first in `buffer-jumper/tests/`.
+- [ ] **4.2 Tabline layout.** Match the expected look: `█󰲤  aa  bash:firebat     ss  bash:firebat`.
+  The leading `█` marks the active group; each tab shows its two-letter label (vai),
+  the program name, and the path/title. Test the rendered string, not only the faces.
+- [ ] **4.3 Bottom bar layout.** Left to right: scroll-thumb icon, `line:column`, then
+  `branch : commit` (or a fallback icon when not in a git repo). Build with
+  `mode-line-format`; the thumb reuses `sc--slice-icon` from `statuscolumn.el` (the Emacs name; the nvim one is `SC.slice_icon`).
+  Layout tests in `statusline/tests/` (new plugin folder).
+- [ ] **4.4 Git segment.** Branch and short commit from `git` run in the buffer's directory,
+  cached per buffer and refreshed on save/focus, so redisplay never blocks. Fallback
+  icon when outside a repo. Tests with a temp git repo and a non-repo directory.
+- [ ] **4.5 Theme.** Apply the nvim lualine palette (accent `#ff4400`, background
+  `#2b2b2b`, dim `#903f16`) to the bar and to the tabline; active and inactive windows
+  distinct. Keep the bar a single line.
+- [ ] **4.6 Live verification (user).** Confirm the tabline group count, the bar contents,
+  and the git segment in a real repo and outside one.
+
+Decision record (doom-modeline): reviewed. Its HUD thumb is graphical-only (`display-graphic-p`),
+and this Emacs runs in a terminal, so it would not render. Its position segment shows `L1`/`%p`,
+not `line:col`, and its VCS segment does not show the short commit in the required form.
+Building on `mode-line-format` matches the target exactly.
+
+## Major 5 — Statuscolumn matches the nvim column
 
 Goal: the Emacs gutter looks and behaves like `statuscolumn.lua`: static
 top-to-bottom labels, a mark glyph, a search counter, a scrollbar slice icon, and a
 mode glyph on the current line.
 
-- [ ] **1.1 Audit against nvim.** Write down, per element, what Emacs does now versus
+- [ ] **5.1 Audit against nvim.** Write down, per element, what Emacs does now versus
   nvim (labels, marks, search counter, slice icon, mode glyph, gitsign, wrap icon,
   bolt icon, current-line bump). Record gaps in this file.
-- [ ] **1.2 Static labels.** Confirm labels are assigned top-to-bottom and stay put
+- [ ] **5.2 Static labels.** Confirm labels are assigned top-to-bottom and stay put
   as the cursor moves (matches `build_label_map`). Test first.
-- [ ] **1.3 Mark store (replaces the `?` stub).** Design and implement the
+- [ ] **5.3 Mark store (replaces the `?` stub).** Design and implement the
   register-backed mark store that `sc--mark-position` reads. Decision already made:
   marks are global, like registers. Test first.
-- [ ] **1.4 Mark glyph layout.** Mark glyph at the fixed column left of the label,
+- [ ] **5.4 Mark glyph layout.** Mark glyph at the fixed column left of the label,
   recency as tiebreaker, `:delmarks` equivalent clears it immediately. Test first.
-- [ ] **1.5 Search counter.** Re-derive the count from isearch (the sole search
+- [ ] **5.5 Search counter.** Re-derive the count from isearch (the sole search
   backend). Shown only while a search is active. Test first.
-- [ ] **1.6 Slice icon and mode glyph.** Scrollbar-thumb slice icon on the current
+- [ ] **5.6 Slice icon and mode glyph.** Scrollbar-thumb slice icon on the current
   line, and a mode glyph for the current state. Test first.
-- [ ] **1.7 Colours.** Apply the nvim palette (accent `#ff4400`, background
+- [ ] **5.7 Colours.** Apply the nvim palette (accent `#ff4400`, background
   `#2b2b2b`, muted `#8c8c8c`, `#903f16`). Verify live only (rendering is not testable
   headlessly).
-- [ ] **1.8 Live verification (user).** Confirm the gutter in a real session.
+- [ ] **5.8 Live verification (user).** Confirm the gutter in a real session.
 
-## Major 5 — Statusline (modeline) in the lualine style
+## Major 6 — Statusline (modeline) in the lualine style
 
 Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`, `b`,
 `c` (and `x`), a small colour theme table, and a few components. Deliberately simple.
 
-- [ ] **2.1 Decide: reuse doom-modeline or build our own.** Options:
+- [ ] **6.1 Decide: reuse doom-modeline or build our own.** Options:
   - (a) Reuse `doom-modeline`, configured to match the lualine section layout.
   - (b) Build a small `modeline.el` plugin with the lualine structure.
   Recommendation to decide before coding: a small own plugin, because doom-modeline's
   structure does not match the lualine section model and the goal is simplicity.
   Ask the user before choosing.
-- [ ] **2.2 Section layout.** `a` = mode/scrollbar, `b` = location and git branch,
+- [ ] **6.2 Section layout.** `a` = mode/scrollbar, `b` = location and git branch,
   `c` = search count and diff, `x` = extra. Match `lualine.lua`'s `sections`. Test
   first (the components render the expected strings).
-- [ ] **2.3 Theme table.** Port `my_custom_theme` (normal, insert, visual, replace,
+- [ ] **6.3 Theme table.** Port `my_custom_theme` (normal, insert, visual, replace,
   inactive) to Emacs faces. Test first.
-- [ ] **2.4 Caps and separators.** Port the segment-B start and end caps. Test first.
-- [ ] **2.5 Remove doom-modeline** if option (b) is chosen; ensure no stray
+- [ ] **6.4 Caps and separators.** Port the segment-B start and end caps. Test first.
+- [ ] **6.5 Remove doom-modeline** if option (b) is chosen; ensure no stray
   `doom-modeline` load remains.
-- [ ] **2.6 Live verification (user).**
+- [ ] **6.6 Live verification (user).**
 
-## Major 6 — Keep the plan honest
+## Major 7 — Keep the plan honest
 
-- [ ] **6.1** Remove the vendored `evil`, `evil-collection`, and `pi-coding-agent`
+- [ ] **7.1** Remove the vendored `evil`, `evil-collection`, and `pi-coding-agent`
   packages from the tracked `elpa/` directory (still in git, unused).
-- [ ] **6.2** Write up the `C-c` leader and binding policy.
-- [ ] **6.3** Live verification list (user): picker keys, tab labels, smooth scrolling
+- [ ] **7.2** Write up the `C-c` leader and binding policy.
+- [ ] **7.3** Live verification list (user): picker keys, tab labels, smooth scrolling
   (`C-v` / `M-v`), avy jumps in the statuscolumn, terminal process names updating.
 
 ---
 
-## Major 7 — Statuscolumn jump keybind
+## Major 8 — Statuscolumn jump keybind
 
 A key that puts the statuscolumn in "jump mode"; the next character typed inside
 the statuscolumn moves point to the line it labels.
 
-- [ ] **7.1 Design the jump.** Reuse the statuscolumn's line labels (static, top to
+- [ ] **8.1 Design the jump.** Reuse the statuscolumn's line labels (static, top to
   bottom) as the target characters. Pressing the key arms the mode; a character that
   matches a visible label moves point to that line; any other key cancels. State the
   approach and wait for sign-off.
-- [x] **7.2 Pick the key.** `C-c M-j` (user sign-off). Bound to the existing `sc-avy-goto-line`; the decoder maps ghostty's M-j CSI-u. Verified in the live config.
-- [ ] **7.3 Tests first.** `statuscolumn/tests/`: a label maps to its line; an
+- [x] **8.2 Pick the key.** `C-c M-j` (user sign-off). Bound to the existing `sc-avy-goto-line`; the decoder maps ghostty's M-j CSI-u. Verified in the live config.
+- [ ] **8.3 Tests first.** `statuscolumn/tests/`: a label maps to its line; an
   unmatched key cancels without moving point; the key arms the mode; the binding is only
   in `keybinds.el`. Watch them fail.
-- [ ] **7.4 Implement.** Add the jump command to `statuscolumn.el` (functions only) and
+- [ ] **8.4 Implement.** Add the jump command to `statuscolumn.el` (functions only) and
   bind it in `keybinds.el`. Watch 7.3 turn green.
-- [ ] **7.5 Live verification (user).** Press the key, then a label, and confirm point
+- [ ] **8.5 Live verification (user).** Press the key, then a label, and confirm point
   moves to that line.
 
 ---
 
 ## Next
 
-Major 3 (avy text movement) is complete. Next is **Major 4 — Statuscolumn matches the nvim
-column**, starting with 4.1 (audit against nvim). Majors 5, 6, and 7 follow in order:
-statusline, housekeeping, then the statuscolumn jump (`C-c M-j`, already bound to
-`sc-avy-goto-line`).
+Major 3 (avy) is complete. Next is **Major 4 — Tabline UI and bottom bar**, starting with
+4.1 (tabline group count). Then Major 5 (statuscolumn audit against nvim), Major 6
+(statusline), Major 7 (housekeeping), and Major 8 (statuscolumn jump, `C-c M-j`).
