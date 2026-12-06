@@ -106,6 +106,11 @@
 (my/load-module "smartwindow/smartwindow.el")
 ;; broot: file manager in a ghostel terminal (bound to C-c C-i in keybinds.el).
 (my/load-module "broot/broot.el")
+(use-package avy
+  :demand t
+  :custom
+  (avy-timeout-seconds 0.5))
+
 (my/load-module "completion.el")    ;; vertico, marginalia, orderless, consult, embark
 (my/load-module "ghostel/ghostfire.el") ;; ghostel terminal
 

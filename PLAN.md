@@ -163,13 +163,16 @@ Tasks:
 Bind `avy-goto-char-timer` so point can jump to any visible text by typing a few
 characters. The statuscolumn jump (Major 9) builds on the same avy plumbing.
 
-- [ ] **3.1 Decide the key.** Propose a `C-c` chord (per the leader policy) and wait for
-  sign-off. Verify it is free in the stock and live config first.
-- [ ] **3.2 Tests first.** `avy/tests/`: the key resolves to `avy-goto-char-timer` in a
+- [x] **3.1 Decide the key.** `C-c M-j` (user sign-off). Verified free in the global map and in ghostel.
+- [x] **3.2 Tests first.** `avy/tests/`: the key resolves to `avy-goto-char-timer` in a
   plain buffer and in a ghostel buffer (passthrough), and the binding lives only in
   `keybinds.el` (location test). Watch them fail.
-- [ ] **3.3 Load and bind.** Make `avy` a `use-package` entry in `init.el` with the
+- [x] **3.3 Load and bind.** Make `avy` a `use-package` entry in `init.el` with the
   defcustoms set in `:custom`; bind the key in `keybinds.el`. Watch 3.2 turn green.
+  Done: `avy/tests/` (5 tests, `run.sh`). Ghostty sends `M-j` as CSI-u `\e[106;3u`, which
+  Emacs did not decode, so `keybinds.el` now decodes it to the M-j event, the same fix as
+  `C-i`. The chord resolves to `avy-goto-char-timer` in a plain buffer, inside a terminal, and
+  via the decoded event. Suites all green.
 - [ ] **3.4 Live verification (user).** Jump with the key and a typed character.
 
 ---
