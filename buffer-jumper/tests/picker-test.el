@@ -227,10 +227,11 @@ Inside BODY, `picker-test--seen' holds (CANDIDATES . DEFAULT)."
 ;; is unchanged (it still kills the current buffer).
 
 (ert-deftest picker/minibuffer-delete-key-is-picker-local ()
-  "C-c C-k in the picker minibuffer is the picker delete, not the global kill."
+  "C-c C-d in the picker minibuffer deletes the highlighted row.
+C-c C-k stays the global buffer kill everywhere."
   (picker-test--load)
   (require 'consult nil t)
-  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-c C-k"))
+  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-c C-d"))
               'buffer-jumper-picker-delete-highlighted))
   (should (eq (key-binding (kbd "C-c C-k")) 'buffer-jumper-kill)))
 

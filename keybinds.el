@@ -45,16 +45,17 @@
 ;; C-c C-l: the buffer picker (global MRU, labels, opens on the previous buffer).
 (global-set-key (kbd "C-c C-l") #'buffer-jumper-pick)
 
-;; Inside the picker's minibuffer: C-c C-k deletes the HIGHLIGHTED row (not the
-;; current buffer).  Bound on the picker's own map, which is only live in the picker.
+;; Inside the buffer picker (C-c C-l): C-c C-d deletes the HIGHLIGHTED row, not the
+;; current buffer.  Bound on the picker's own map, which is live only in the picker.
 (with-eval-after-load 'buffer-jumper
-  (define-key buffer-jumper-picker-map (kbd "C-c C-k")
+  (define-key buffer-jumper-picker-map (kbd "C-c C-d")
               #'buffer-jumper-picker-delete-highlighted))
 
-;; C-c C-k and C-c C-t must always do what they say.  Some modes bind them
-;; locally (for example compilation-mode -> kill-compilation, and ghostel's own
-;; C-c prefix -> ghostel-copy-mode), and a local map shadows the global one.  This emulation map is consulted before every mode's own map,
-;; so buffer-jumper-kill wins everywhere.
+;; C-c C-k, C-c C-t and C-c C-l must do what they say everywhere.  Some modes bind
+;; them locally (compilation-mode -> kill-compilation; ghostel's C-c prefix ->
+;; ghostel-copy-mode), and a local map shadows the global one.  This map is consulted
+;; before every mode's own map, so these keys win.  It is always on: the picker has
+;; its own delete key (C-c C-d), so nothing needs to yield to it.
 (defvar buffer-jumper-kill-override-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "C-c C-k") #'buffer-jumper-kill)
@@ -64,8 +65,7 @@
   "Keymap that gives C-c C-k, C-c C-t and C-c C-l precedence over every mode's own binding.")
 
 (add-to-list 'emulation-mode-map-alists
-             (list (cons 'buffer-jumper-kill-override-active
-                         buffer-jumper-kill-override-map)))
+             (list (cons t buffer-jumper-kill-override-map)))
 
 ;; ── Tab cycling (buffer-jumper/buffer-jumper.el) ─────────────────────────────
 (with-eval-after-load 'buffer-jumper
