@@ -73,6 +73,76 @@ Install it (vai/vai.el) and reload buffer-jumper."
 (defvar tabline-mode-map (make-sparse-keymap)
   "Keymap for tabline-mode.")
 
+;; ── Buffer picker: pure candidate list (no UI) ─────────────────────────
+;; Global MRU order, the same model as the nvim Snacks picker: every buffer
+;; in Emacs' own `buffer-list' order (most recent first), with no grouping.
+;; Rank 1 is the current buffer.  Labels come from `buffer-jumper-label'.
+
+(defun buffer-jumper--picker-excluded-p (buffer)
+  "Return non-nil when BUFFER must not appear in the picker."
+  (let ((name (buffer-name buffer)))
+    (or (not (buffer-live-p buffer))
+        (string-prefix-p " " name)
+        (member name buffer-jumper-exclude-buffers))))
+
+(defun buffer-jumper--picker-items ()
+  "Return the picker candidates, most recent first.
+Each item is a plist: (:buffer BUF :rank N :label STR).
+Rank is 1-based and sequential; rank 1 is the current buffer."
+  (let ((rank 0))
+    (mapcar (lambda (buf)
+              (setq rank (1+ rank))
+              (list :buffer buf
+                    :rank rank
+                    :label (buffer-jumper-label rank)))
+            (cl-remove-if #'buffer-jumper--picker-excluded-p (buffer-list)))))
+
+(defun buffer-jumper--picker-default (items)
+  "Return the item selected when the picker opens.
+That is the rank `buffer-jumper-picker-initial-rank' (the previous buffer by
+default).  Falls back to the first item when there is no such rank."
+  (or (seq-find (lambda (it)
+                  (= (plist-get it :rank) buffer-jumper-picker-initial-rank))
+                items)
+      (car items)))
+
+(defun buffer-jumper--picker-candidate-string (item)
+  "Return the completion string for ITEM: label, then buffer name.
+Unique per buffer, so consult can select by it."
+  (let ((label (plist-get item :label))
+        (name (buffer-name (plist-get item :buffer))))
+    (if (and label (not (string-empty-p label)))
+        (format "%-3s %s" label name)
+      name)))
+
+;; ── Buffer picker: consult front end ───────────────────────────────────
+;; One flat list in global MRU order, every buffer, no groups.  The selection
+;; opens on the previous buffer (rank 2).  Choosing a row switches to it.
+;; Like the nvim picker (`pick_buffers' in mru.lua), the list is not re-sorted,
+;; and the chosen buffer replaces the current one in the window.
+
+(defun buffer-jumper-pick ()
+  "Pick a buffer from the global MRU list (consult), labels shown as prefixes."
+  (interactive)
+  (let* ((items (buffer-jumper--picker-items))
+         (default (buffer-jumper--picker-default items))
+         (cands (mapcar #'buffer-jumper--picker-candidate-string items))
+         (chosen (consult--read
+                  cands
+                  :prompt "Buffer: "
+                  :sort nil
+                  :require-match t
+                  :default (and default
+                                (buffer-jumper--picker-candidate-string default))
+                  :category 'buffer))
+         (item (and chosen
+                    (seq-find (lambda (it)
+                                (equal (buffer-jumper--picker-candidate-string it)
+                                       chosen))
+                              items))))
+    (when item
+      (switch-to-buffer (plist-get item :buffer)))))
+
 ;; ── Kill ────────────────────────────────────────────────────────────────
 
 (defun buffer-jumper-kill ()

@@ -77,6 +77,16 @@ shadowed the global my/ghostel-new binding."
     (ghostel-mode)
     (should (eq (key-binding (kbd "C-c C-t")) 'my/ghostel-new))))
 
+(ert-deftest emacs-raw/picker-key-bound ()
+  "C-c C-l opens the buffer picker, in plain buffers and in ghostel buffers."
+  (require 'buffer-jumper nil t)
+  (require 'ghostel nil t)
+  (with-temp-buffer
+    (should (eq (key-binding (kbd "C-c C-l")) 'buffer-jumper-pick)))
+  (with-temp-buffer
+    (ghostel-mode)
+    (should (eq (key-binding (kbd "C-c C-l")) 'buffer-jumper-pick))))
+
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
 ghostel is `:defer t', so load it first; the variable only exists after that."
@@ -87,8 +97,9 @@ ghostel is `:defer t', so load it first; the variable only exists after that."
     (should (member key ghostel-keymap-exceptions))))
 
 (ert-deftest emacs-raw/no-unintended-override ()
-  "C-c C-l is free: nothing in the config binds it globally."
-  (should-not (key-binding (kbd "C-c C-l"))))
+  "C-c C-l is bound only to the buffer picker, not to anything else."
+  (require 'buffer-jumper nil t)
+  (should (eq (lookup-key global-map (kbd "C-c C-l")) 'buffer-jumper-pick)))
 
 ;; ---------------------------------------------------------------------------
 ;;  Statuscolumn: missing mark/search store shows "?"

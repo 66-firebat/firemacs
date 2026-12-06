@@ -1,0 +1,168 @@
+;;; picker-test.el --- ERT tests for the buffer picker -*- lexical-binding: t; -*-
+;;
+;; The picker lists every buffer in global MRU order (Emacs' buffer-list order),
+;; with no grouping.  Rank 1 is the current buffer; the default selection is the
+;; previous buffer (rank 2), as in the nvim Snacks picker.
+;; Run: buffer-jumper/tests/run.sh   (headless)
+
+(require 'ert)
+(require 'cl-lib)
+
+(defconst picker-test--dir
+  (file-name-directory (or load-file-name buffer-file-name)))
+
+(defun picker-test--load ()
+  (load (expand-file-name "../buffer-jumper.el" picker-test--dir) nil 'nomessage))
+
+(defmacro picker-test--with-buffers (names &rest body)
+  "Create buffers NAMES, make the LAST one current, run BODY, then clean up.
+NAMES are switched to in order, so the final entry is the most recent."
+  (declare (indent 1))
+  `(let ((made (mapcar #'generate-new-buffer-name ,names)))
+     (unwind-protect
+         (progn
+           (dolist (n made) (switch-to-buffer (get-buffer-create n)))
+           ,@body)
+       (dolist (n made) (when (get-buffer n) (kill-buffer n))))))
+
+(ert-deftest picker/items-are-mru-ordered ()
+  "Rank 1 is the current buffer; the rest follow in MRU order."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-a" "pk-b" "pk-c")
+    (let* ((items (buffer-jumper--picker-items))
+           (names (mapcar (lambda (it) (buffer-name (plist-get it :buffer))) items)))
+      (should (equal (seq-take names 3) '("pk-c" "pk-b" "pk-a"))))))
+
+(ert-deftest picker/no-grouping ()
+  "Every buffer is listed; no group filtering removes any.
+A buffer that the tab bar would put in a non-Buffers group still appears."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-plain")
+    (with-current-buffer (get-buffer "pk-plain")
+      (let ((major-mode 'emacs-lisp-mode))
+        (should (member "pk-plain"
+                        (mapcar (lambda (it) (buffer-name (plist-get it :buffer)))
+                                (buffer-jumper--picker-items))))))))
+
+(ert-deftest picker/excluded-buffers-hidden ()
+  "Names in `buffer-jumper-exclude-buffers' are not listed."
+  (picker-test--load)
+  (let ((buffer-jumper-exclude-buffers '("pk-hidden")))
+    (picker-test--with-buffers '("pk-hidden" "pk-shown")
+      (let ((names (mapcar (lambda (it) (buffer-name (plist-get it :buffer)))
+                           (buffer-jumper--picker-items))))
+        (should-not (member "pk-hidden" names))
+        (should (member "pk-shown" names))))))
+
+(ert-deftest picker/hidden-space-buffers-hidden ()
+  "Buffers whose names start with a space are not listed."
+  (picker-test--load)
+  (let ((hidden (get-buffer-create " pk-internal")))
+    (unwind-protect
+        (should-not (member " pk-internal"
+                            (mapcar (lambda (it) (buffer-name (plist-get it :buffer)))
+                                    (buffer-jumper--picker-items))))
+      (kill-buffer hidden))))
+
+(ert-deftest picker/ranks-are-one-based-and-sequential ()
+  "Ranks are 1..N in list order, with no gaps."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-r1" "pk-r2" "pk-r3")
+    (let ((ranks (mapcar (lambda (it) (plist-get it :rank))
+                         (buffer-jumper--picker-items))))
+      (should (equal ranks (number-sequence 1 (length ranks)))))))
+
+(ert-deftest picker/labels-follow-rank ()
+  "Each item's label is the vai label for its rank (rank 1 -> aa, rank 2 -> ss)."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-l1" "pk-l2")
+    (let ((items (buffer-jumper--picker-items)))
+      (should (equal (plist-get (nth 0 items) :label) "aa"))
+      (should (equal (plist-get (nth 1 items) :label) "ss")))))
+
+(ert-deftest picker/default-is-previous-buffer ()
+  "The default selection is the rank-2 item (the previous buffer)."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-d1" "pk-d2" "pk-d3")
+    (let ((default (buffer-jumper--picker-default (buffer-jumper--picker-items))))
+      (should (equal (buffer-name (plist-get default :buffer)) "pk-d2")))))
+
+(ert-deftest picker/default-falls-back-to-first-when-alone ()
+  "With a single candidate, the default is that candidate."
+  (picker-test--load)
+  (let* ((only (list (list :rank 1 :label "aa" :buffer (current-buffer))))
+         (default (buffer-jumper--picker-default only)))
+    (should (eq (plist-get default :buffer) (current-buffer)))))
+
+(ert-deftest picker/candidate-strings-are-unique ()
+  "Candidate strings are unique, so consult can select by them."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-u1" "pk-u2")
+    (let ((strs (mapcar #'buffer-jumper--picker-candidate-string
+                        (buffer-jumper--picker-items))))
+      (should (= (length strs) (length (delete-dups (copy-sequence strs))))))))
+
+
+;; ── buffer-jumper-pick: the consult front end ───────────────────────────────
+;; consult--read is stubbed, so these run headless (no minibuffer).  The stub
+;; records what the picker offered and what it asked to start on, then returns
+;; a chosen candidate string.
+
+(defmacro picker-test--with-stubbed-read (choice-fn &rest body)
+  "Run BODY with `consult--read' stubbed.
+CHOICE-FN is called with the candidate list and returns the string to pick.
+Inside BODY, `picker-test--seen' holds (CANDIDATES . DEFAULT)."
+  (declare (indent 1))
+  `(let ((picker-test--seen nil))
+     (cl-letf (((symbol-function 'consult--read)
+                (lambda (cands &rest keys)
+                  (setq picker-test--seen
+                        (cons cands (plist-get keys :default)))
+                  (funcall ,choice-fn cands))))
+       ,@body)))
+
+(defvar picker-test--seen nil)
+
+(ert-deftest picker/offers-every-buffer-with-no-grouping ()
+  "The picker offers every candidate in MRU order, one row each."
+  (picker-test--load)
+  (require 'consult nil t)
+  (picker-test--with-buffers '("pk-o1" "pk-o2" "pk-o3")
+    (picker-test--with-stubbed-read (lambda (cands) (car cands))
+      (buffer-jumper-pick)
+      (let ((offered (car picker-test--seen)))
+        (should (= (length offered) (length (buffer-jumper--picker-items))))
+        (should (string-match-p "pk-o3" (car offered)))))))
+
+(ert-deftest picker/starts-on-previous-buffer ()
+  "The picker opens with the previous buffer (rank 2) selected."
+  (picker-test--load)
+  (require 'consult nil t)
+  (picker-test--with-buffers '("pk-s1" "pk-s2" "pk-s3")
+    (picker-test--with-stubbed-read (lambda (cands) (car cands))
+      (buffer-jumper-pick)
+      (should (string-match-p "pk-s2" (cdr picker-test--seen))))))
+
+(ert-deftest picker/choosing-switches-to-that-buffer ()
+  "Selecting a candidate switches the window to that buffer."
+  (picker-test--load)
+  (require 'consult nil t)
+  (picker-test--with-buffers '("pk-w1" "pk-w2" "pk-w3")
+    (picker-test--with-stubbed-read
+     (lambda (cands)
+       (seq-find (lambda (c) (string-match-p "pk-w1" c)) cands))
+     (buffer-jumper-pick)
+     (should (equal (buffer-name (current-buffer)) "pk-w1")))))
+
+(ert-deftest picker/cancel-leaves-buffer-alone ()
+  "Quitting the picker (no choice) does not switch buffers."
+  (picker-test--load)
+  (require 'consult nil t)
+  (picker-test--with-buffers '("pk-c1" "pk-c2")
+    (let ((before (current-buffer)))
+      (picker-test--with-stubbed-read (lambda (_cands) nil)
+        (buffer-jumper-pick)
+        (should (eq (current-buffer) before))))))
+
+(provide 'picker-test)
+;;; picker-test.el ends here
