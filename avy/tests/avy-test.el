@@ -35,6 +35,13 @@
     (ghostel-mode)
     (should (eq (key-binding (kbd "C-c C-j")) 'avy-goto-char-timer))))
 
+(ert-deftest avy/chord-works-in-emacs-mode ()
+  "In ghostel's emacs (read-only) mode, where the cursor is moved, C-c C-j must run avy."
+  (with-temp-buffer
+    (ghostel-mode)
+    (setq ghostel--input-mode 'emacs)
+    (should (eq (key-binding (kbd "C-c C-j")) 'avy-goto-char-timer))))
+
 (ert-deftest avy/meta-j-csi-u-decodes-to-meta-j ()
   "Ghostty sends M-j as CSI-u \\e[106;3u.  Emacs must decode it to the M-j event, or the
 sequence leaks into the buffer as text and the chord never matches."
