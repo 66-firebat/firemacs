@@ -58,7 +58,36 @@ Reference designs (the target look and structure):
 
 ---
 
-## Major 1 — Statuscolumn matches the nvim column
+## Major 1 — smartwindow plugin (restore the old Alt-w behaviour)
+
+Goal: a separate `smartwindow/` plugin that provides the two window commands the
+old `M-w` / `M-W` behaviour used, and nothing else. Its own tests live in
+`smartwindow/tests/`.
+
+Behaviour (from the last version before removal, `b91e13f^`, `keybinds.el`):
+
+- `smart-other-window`: with one window, split right and show the **alternate**
+  (most recently viewed) buffer in the new window, then go there. With two or more
+  windows, move to the other window.
+- `smart-close-window`: close the current window. The last window in the frame is
+  kept, and the message "Last window in frame, doing nothing" is shown.
+
+- [x] **1.1 Tests first.** `smartwindow/tests/smartwindow-test.el` (5 tests). Watched
+  the load fail first (no plugin).
+- [x] **1.2 Plugin.** `smartwindow/smartwindow.el` provides `smart-other-window` and
+  `smart-close-window`. Tests 5/5. Each deliberate break (ignoring the alternate
+  buffer; closing the last window) was caught by the correct test.
+- [ ] **1.3 Binding (waiting on the user).** Bindings go only in `keybinds.el`. The
+  old keys are not free to reuse as-is:
+  - `C-c C-w` is free globally but is a **ghostel passthrough** key (`keybinds.el`
+    lists it). Binding it stops ghostel sending it to the terminal.
+  - `C-c C-q` is free globally but is `ghostel-send-next-key` inside ghostel.
+  Ask the user which keys to use, or whether to accept the terminal change.
+- [ ] **1.4 Load in init.el.** Add the plugin to `init.el` once the key is decided.
+- [ ] **1.5 Live verification (user).** Alt-w style split and cycling in a real
+  session.
+
+## Major 2 — Statuscolumn matches the nvim column
 
 Goal: the Emacs gutter looks and behaves like `statuscolumn.lua`: static
 top-to-bottom labels, a mark glyph, a search counter, a scrollbar slice icon, and a
@@ -83,7 +112,7 @@ mode glyph on the current line.
   headlessly).
 - [ ] **1.8 Live verification (user).** Confirm the gutter in a real session.
 
-## Major 2 — Statusline (modeline) in the lualine style
+## Major 3 — Statusline (modeline) in the lualine style
 
 Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`, `b`,
 `c` (and `x`), a small colour theme table, and a few components. Deliberately simple.
@@ -104,7 +133,7 @@ Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`
   `doom-modeline` load remains.
 - [ ] **2.6 Live verification (user).**
 
-## Major 3 — Keep the plan honest
+## Major 4 — Keep the plan honest
 
 - [ ] **3.1** Remove the vendored `evil`, `evil-collection`, and `pi-coding-agent`
   packages from the tracked `elpa/` directory (still in git, unused).
@@ -116,5 +145,5 @@ Goal: a simple statusline with the same structure as `lualine.lua`: sections `a`
 
 ## Next
 
-Ask the user which major to start with, and (for Major 2) whether to reuse
-doom-modeline or build the small plugin.
+Ask the user which keys smartwindow should use (Major 1.3), then continue with
+Major 2 (statuscolumn) unless told otherwise.
