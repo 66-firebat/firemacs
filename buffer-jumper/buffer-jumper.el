@@ -121,20 +121,64 @@ Unique per buffer, so consult can select by it."
 ;; Like the nvim picker (`pick_buffers' in mru.lua), the list is not re-sorted,
 ;; and the chosen buffer replaces the current one in the window.
 
+(defun buffer-jumper--picker-delete (item)
+  "Kill the buffer of picker ITEM after confirmation.
+Acts on the highlighted candidate, not on `current-buffer', and does not
+switch windows.  Always asks first.  Killing a terminal also ends its process."
+  (let ((buf (plist-get item :buffer)))
+    (when (and (buffer-live-p buf)
+               (y-or-n-p (format "Kill buffer %s? " (buffer-name buf))))
+      (kill-buffer buf))))
+
+(defun buffer-jumper--picker-item-for-string (items string)
+  "Return the item in ITEMS whose candidate string is STRING, or nil."
+  (seq-find (lambda (it)
+              (equal (buffer-jumper--picker-candidate-string it) string))
+            items))
+
+(defvar buffer-jumper-picker-map
+  (let ((map (make-sparse-keymap)))
+    (set-keymap-parent map minibuffer-local-map)
+    map)
+  "Keymap active only inside the buffer picker's minibuffer.
+Its keys are bound in keybinds.el, not here.")
+
+(defvar buffer-jumper--picker-items-cache nil
+  "The item list shown by the open picker, so delete can find the highlight.")
+
+(defun buffer-jumper-picker-delete-highlighted ()
+  "Kill the highlighted picker row's buffer (after confirmation), then reopen.
+Uses the row vertico has highlighted.  Reopening refreshes the list, like
+nvim's `dd' in the Snacks picker."
+  (interactive)
+  (let* ((cand (and (fboundp 'vertico--candidate) (vertico--candidate)))
+         (item (and cand buffer-jumper--picker-items-cache
+                    (buffer-jumper--picker-item-for-string
+                     buffer-jumper--picker-items-cache cand))))
+    (when item
+      (buffer-jumper--picker-delete item)
+      (run-at-time 0 nil #'buffer-jumper-pick))
+    (when (minibufferp)
+      (abort-recursive-edit))))
+
 (defun buffer-jumper-pick ()
   "Pick a buffer from the global MRU list (consult), labels shown as prefixes."
   (interactive)
   (let* ((items (buffer-jumper--picker-items))
          (default (buffer-jumper--picker-default items))
          (cands (mapcar #'buffer-jumper--picker-candidate-string items))
-         (chosen (consult--read
-                  cands
-                  :prompt "Buffer: "
-                  :sort nil
-                  :require-match t
-                  :default (and default
-                                (buffer-jumper--picker-candidate-string default))
-                  :category 'buffer))
+         (_ (setq buffer-jumper--picker-items-cache items))
+         (chosen (unwind-protect
+                     (consult--read
+                      cands
+                      :prompt "Buffer: "
+                      :sort nil
+                      :require-match t
+                      :keymap buffer-jumper-picker-map
+                      :default (and default
+                                    (buffer-jumper--picker-candidate-string default))
+                      :category 'buffer)
+                   (setq buffer-jumper--picker-items-cache nil)))
          (item (and chosen
                     (seq-find (lambda (it)
                                 (equal (buffer-jumper--picker-candidate-string it)

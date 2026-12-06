@@ -45,6 +45,12 @@
 ;; C-c C-l: the buffer picker (global MRU, labels, opens on the previous buffer).
 (global-set-key (kbd "C-c C-l") #'buffer-jumper-pick)
 
+;; Inside the picker's minibuffer: C-c C-k deletes the HIGHLIGHTED row (not the
+;; current buffer).  Bound on the picker's own map, which is only live in the picker.
+(with-eval-after-load 'buffer-jumper
+  (define-key buffer-jumper-picker-map (kbd "C-c C-k")
+              #'buffer-jumper-picker-delete-highlighted))
+
 ;; C-c C-k and C-c C-t must always do what they say.  Some modes bind them
 ;; locally (for example compilation-mode -> kill-compilation, and ghostel's own
 ;; C-c prefix -> ghostel-copy-mode), and a local map shadows the global one.  This emulation map is consulted before every mode's own map,

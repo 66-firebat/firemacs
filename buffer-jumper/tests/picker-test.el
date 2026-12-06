@@ -164,5 +164,84 @@ Inside BODY, `picker-test--seen' holds (CANDIDATES . DEFAULT)."
         (buffer-jumper-pick)
         (should (eq (current-buffer) before))))))
 
+
+;; ── Delete from the picker (C-c C-k on the highlighted row) ─────────────────
+;; The highlighted row is NOT the current buffer, so delete must act on the
+;; candidate, not on `current-buffer'.  Confirmation is always asked.
+
+(ert-deftest picker/delete-kills-the-highlighted-buffer ()
+  "Deleting a row kills that row's buffer, not the current one."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-x1" "pk-x2" "pk-x3")
+    (let* ((items (buffer-jumper--picker-items))
+           (target (seq-find (lambda (it)
+                               (equal (buffer-name (plist-get it :buffer)) "pk-x2"))
+                             items)))
+      (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) t)))
+        (buffer-jumper--picker-delete target))
+      (should-not (get-buffer "pk-x2"))
+      (should (get-buffer "pk-x3"))
+      (should (equal (buffer-name (current-buffer)) "pk-x3")))))
+
+(ert-deftest picker/delete-declined-keeps-buffer ()
+  "Answering no to the confirmation keeps the buffer."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-y1" "pk-y2")
+    (let* ((items (buffer-jumper--picker-items))
+           (target (seq-find (lambda (it)
+                               (equal (buffer-name (plist-get it :buffer)) "pk-y1"))
+                             items)))
+      (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) nil)))
+        (buffer-jumper--picker-delete target))
+      (should (get-buffer "pk-y1")))))
+
+(ert-deftest picker/delete-asks-even-for-unmodified-buffer ()
+  "Confirmation is asked every time, not only for modified buffers."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-z1" "pk-z2")
+    (let ((asked nil)
+          (target (seq-find (lambda (it)
+                              (equal (buffer-name (plist-get it :buffer)) "pk-z1"))
+                            (buffer-jumper--picker-items))))
+      (cl-letf (((symbol-function 'y-or-n-p)
+                 (lambda (_) (setq asked t) t)))
+        (buffer-jumper--picker-delete target))
+      (should asked))))
+
+(ert-deftest picker/delete-then-list-drops-the-row ()
+  "After a delete, a fresh candidate list no longer contains that buffer."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-v1" "pk-v2" "pk-v3")
+    (let ((target (seq-find (lambda (it)
+                              (equal (buffer-name (plist-get it :buffer)) "pk-v2"))
+                            (buffer-jumper--picker-items))))
+      (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) t)))
+        (buffer-jumper--picker-delete target))
+      (should-not (member "pk-v2"
+                          (mapcar (lambda (it) (buffer-name (plist-get it :buffer)))
+                                  (buffer-jumper--picker-items)))))))
+
+
+;; ── The picker's minibuffer key ──────────────────────────────────────────────
+;; C-c C-k inside the picker deletes the HIGHLIGHTED row.  The global C-c C-k
+;; is unchanged (it still kills the current buffer).
+
+(ert-deftest picker/minibuffer-delete-key-is-picker-local ()
+  "C-c C-k in the picker minibuffer is the picker delete, not the global kill."
+  (picker-test--load)
+  (require 'consult nil t)
+  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-c C-k"))
+              'buffer-jumper-picker-delete-highlighted))
+  (should (eq (key-binding (kbd "C-c C-k")) 'buffer-jumper-kill)))
+
+(ert-deftest picker/highlighted-item-is-looked-up-from-candidate-string ()
+  "The highlighted row maps back to its item by candidate string."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-h1" "pk-h2")
+    (let* ((items (buffer-jumper--picker-items))
+           (second (nth 1 items))
+           (str (buffer-jumper--picker-candidate-string second)))
+      (should (eq (buffer-jumper--picker-item-for-string items str) second)))))
+
 (provide 'picker-test)
 ;;; picker-test.el ends here
