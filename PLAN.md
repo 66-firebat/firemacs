@@ -188,11 +188,13 @@ stock `mode-line-format`, not doom-modeline (see the decision recorded below).
 - [ ] **4.2 Tabline layout.** Match the expected look: `█󰲤  aa  bash:firebat     ss  bash:firebat`.
   The leading `█` marks the active group; each tab shows its two-letter label (vai),
   the program name, and the path/title. Test the rendered string, not only the faces.
-- [ ] **4.3 Bottom bar layout.** Left to right: scroll-thumb icon, `line:column`, then
+- [x] **4.3 Bottom bar layout (built).** `fireline/fireline.el`: thumb, `line:col`, branch:commit. Tests in `fireline/tests/` (8/8). Loaded in `init.el`; NOT yet the active mode line.
+  Original spec follows. Left to right: scroll-thumb icon, `line:column`, then
   `branch : commit` (or a fallback icon when not in a git repo). Build with
   `mode-line-format`; the thumb reuses `sc--slice-icon` from `statuscolumn.el` (the Emacs name; the nvim one is `SC.slice_icon`).
   Layout tests in `statusline/tests/` (new plugin folder).
-- [ ] **4.4 Git segment.** Branch and short commit from `git` run in the buffer's directory,
+- [x] **4.4 Git segment (built).** `fireline-git-info`, cached per directory, fallback `fireline-no-git-icon`; mutation-checked. Original spec follows.
+   Branch and short commit from `git` run in the buffer's directory,
   cached per buffer and refreshed on save/focus, so redisplay never blocks. Fallback
   icon when outside a repo. Tests with a temp git repo and a non-repo directory.
 - [ ] **4.5 Theme.** Apply the nvim lualine palette (accent `#ff4400`, background

@@ -11,7 +11,7 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:109` | use-package |
+| `avy` | plugin | `init.el:112` | use-package |
 | `buffer-jumper` | plugin | `init.el:94` | use-package |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:19` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
@@ -26,6 +26,7 @@ over the files that `init.el` loads.
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
 | `rx` | built-in | `ghostel/ghostfire.el:744` | require |
+| `subr-x` | built-in | `fireline/fireline.el:16` | require |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:51` | require |
 | `vai` | plugin | `init.el:86` | use-package |
