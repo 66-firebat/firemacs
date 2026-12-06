@@ -42,6 +42,23 @@
 ;; works from inside a terminal too.
 (global-set-key (kbd "C-c C-k") #'buffer-jumper-kill)
 
+;; C-c C-k must always kill the buffer.  Some modes bind it locally (for
+;; example compilation-mode -> kill-compilation), and a local map shadows the
+;; global one.  This emulation map is consulted before every mode's own map,
+;; so buffer-jumper-kill wins everywhere.
+(defvar buffer-jumper-kill-override-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "C-c C-k") #'buffer-jumper-kill)
+    map)
+  "Keymap that gives C-c C-k precedence over every mode's own binding.")
+
+(defvar buffer-jumper-kill-override-active t
+  "When non-nil, `buffer-jumper-kill-override-map' is in effect.")
+
+(add-to-list 'emulation-mode-map-alists
+             (list (cons 'buffer-jumper-kill-override-active
+                         buffer-jumper-kill-override-map)))
+
 ;; ── Tab cycling (buffer-jumper/buffer-jumper.el) ─────────────────────────────
 (with-eval-after-load 'buffer-jumper
   (define-key tabline-mode-map (kbd "<M-tab>")           #'my/tabline-forward)

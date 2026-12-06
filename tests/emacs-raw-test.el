@@ -59,6 +59,15 @@
   (require 'ghostel nil t)
   (should (eq (key-binding (kbd "C-c C-t")) 'my/ghostel-new)))
 
+(ert-deftest emacs-raw/kill-key-wins-in-compile-buffer ()
+  "C-c C-k runs buffer-jumper-kill even in a mode that binds it locally.
+Regression: compilation-mode binds C-c C-k to kill-compilation, which shadowed
+the global key in *Compile-Log* and produced \"process is not running\"."
+  (with-current-buffer (get-buffer-create "*emacs-raw-compile-test*")
+    (compilation-mode)
+    (should (eq (key-binding (kbd "C-c C-k")) 'buffer-jumper-kill))
+    (kill-buffer (current-buffer))))
+
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
 ghostel is `:defer t', so load it first; the variable only exists after that."
