@@ -31,6 +31,11 @@
                  "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h" "C-c C-n"))
     (add-to-list 'ghostel-keymap-exceptions key)))
 
+;; ── New ghostel terminal (ghostel/ghostfire.el) ──────────────────────────────
+;; C-c C-t: open a new terminal.  Also a ghostel passthrough, so it works from
+;; inside a terminal too.
+(global-set-key (kbd "C-c C-t") #'my/ghostel-new)
+
 ;; ── Buffer kill (buffer-jumper/buffer-jumper.el) ─────────────────────────────
 ;; C-c C-k: confirm, kill this buffer (and its process for a terminal), then
 ;; show the previous buffer.  This key is also a ghostel passthrough, so it

@@ -54,6 +54,11 @@
     (should-not (eq (key-binding (kbd "C-c C-k")) 'my/ghostel-compose-cancel))
     (my/ghostel-compose-mode -1)))
 
+(ert-deftest emacs-raw/new-terminal-binding ()
+  "C-c C-t opens a new ghostel terminal."
+  (require 'ghostel nil t)
+  (should (eq (key-binding (kbd "C-c C-t")) 'my/ghostel-new)))
+
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
 ghostel is `:defer t', so load it first; the variable only exists after that."
