@@ -171,6 +171,11 @@ characters. The statuscolumn jump (Major 9) builds on the same avy plumbing.
   defcustoms set in `:custom`; bind the key in `keybinds.el`. Watch 3.2 turn green.
   Done: `avy/tests/` (5 tests, `run.sh`). `C-c C-j` resolves to `avy-goto-char-timer` in a
   plain buffer and inside a terminal. Suites all green.
+- Region behaviour (decided by user): stay in semi-char on region. Set
+  `ghostel-mark-activation-input-mode` to `nil` in `init.el`, so C-SPC does not switch the
+  terminal to copy mode and `C-c C-j` (avy) keeps working while a region is active.
+  Ghostel's copy mode on region is intentionally not used. Tests: `avy/chord-works-with-region-active-in-terminal`
+  and `avy/chord-region-setting-in-init` (the latter checks `init.el` itself).
 - [ ] **3.4 Live verification (user).** Jump with the key and a typed character.
 
 ---

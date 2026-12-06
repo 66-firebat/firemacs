@@ -114,6 +114,11 @@
 (my/load-module "completion.el")    ;; vertico, marginalia, orderless, consult, embark
 (my/load-module "ghostel/ghostfire.el") ;; ghostel terminal
 
+;; Selecting a region in a terminal must not switch to copy mode: C-c C-j (avy) has to keep
+;; reaching Emacs while a region is active.  nil = stay in semi-char on region.
+(with-eval-after-load 'ghostel
+  (setq ghostel-mark-activation-input-mode nil))
+
 ;; All key bindings are applied here, after every module has loaded.
 (my/load-module "keybinds.el")
 
