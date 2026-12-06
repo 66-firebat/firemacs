@@ -73,5 +73,76 @@
     (should (member "*scratch*"
                     (mapcar #'buffer-name (my/ct--visible-buffers))))))
 
+;; ── Kill (C-c C-k) ─────────────────────────────────────────────────────────
+;; Behaviour: always confirm; kill the buffer (a terminal's process too);
+;; then switch to the previous buffer in MRU order.
+
+(defun buffer-jumper-test--load ()
+  (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir)
+        nil 'nomessage))
+
+(ert-deftest buffer-jumper/kill-removes-buffer ()
+  "Killing confirms, then the buffer is gone."
+  (buffer-jumper-test--load)
+  (let ((buf (generate-new-buffer "bj-kill-target")))
+    (with-current-buffer buf
+      (set-buffer-modified-p nil))
+    (cl-letf (((symbol-function 'yes-or-no-p) (lambda (_) t))
+              ((symbol-function 'y-or-n-p) (lambda (_) t)))
+      (with-current-buffer buf (buffer-jumper-kill)))
+    (should-not (buffer-live-p buf))))
+
+(ert-deftest buffer-jumper/kill-asks-every-time ()
+  "The confirmation is asked even for an unmodified buffer."
+  (buffer-jumper-test--load)
+  (let ((buf (generate-new-buffer "bj-kill-ask"))
+        (asked nil))
+    (cl-letf (((symbol-function 'yes-or-no-p)
+               (lambda (_) (setq asked t) nil))
+              ((symbol-function 'y-or-n-p)
+               (lambda (_) (setq asked t) nil)))
+      (with-current-buffer buf (buffer-jumper-kill)))
+    (should asked)
+    (should (buffer-live-p buf))))
+
+(ert-deftest buffer-jumper/kill-declined-keeps-buffer ()
+  "Answering no at the confirmation leaves the buffer alive."
+  (buffer-jumper-test--load)
+  (let ((buf (generate-new-buffer "bj-kill-no")))
+    (cl-letf (((symbol-function 'yes-or-no-p) (lambda (_) nil))
+              ((symbol-function 'y-or-n-p) (lambda (_) nil)))
+      (with-current-buffer buf (buffer-jumper-kill)))
+    (should (buffer-live-p buf))
+    (kill-buffer buf)))
+
+(ert-deftest buffer-jumper/kill-switches-to-previous-buffer ()
+  "After killing, the window shows the previous buffer in MRU order."
+  (buffer-jumper-test--load)
+  (let* ((prev (generate-new-buffer "bj-prev"))
+         (cur  (generate-new-buffer "bj-cur")))
+    (switch-to-buffer prev)
+    (switch-to-buffer cur)
+    (cl-letf (((symbol-function 'yes-or-no-p) (lambda (_) t))
+              ((symbol-function 'y-or-n-p) (lambda (_) t)))
+      (with-current-buffer cur (buffer-jumper-kill)))
+    (should-not (buffer-live-p cur))
+    (should (eq (window-buffer (selected-window)) prev))
+    (kill-buffer prev)))
+
+(ert-deftest buffer-jumper/kill-asks-for-modified-buffer ()
+  "A buffer with unsaved changes is asked about, and declining keeps it."
+  (buffer-jumper-test--load)
+  (let ((buf (generate-new-buffer "bj-kill-modified"))
+        (asked nil))
+    (with-current-buffer buf
+      (insert "unsaved text")
+      (set-buffer-modified-p t))
+    (cl-letf (((symbol-function 'y-or-n-p)
+               (lambda (_) (setq asked t) nil)))
+      (with-current-buffer buf (buffer-jumper-kill)))
+    (should asked)
+    (should (buffer-live-p buf))
+    (kill-buffer buf)))
+
 (provide 'buffer-jumper-test)
 ;;; buffer-jumper-test.el ends here

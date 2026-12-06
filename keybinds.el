@@ -31,6 +31,12 @@
                  "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h" "C-c C-n"))
     (add-to-list 'ghostel-keymap-exceptions key)))
 
+;; ── Buffer kill (buffer-jumper/buffer-jumper.el) ─────────────────────────────
+;; C-c C-k: confirm, kill this buffer (and its process for a terminal), then
+;; show the previous buffer.  This key is also a ghostel passthrough, so it
+;; works from inside a terminal too.
+(global-set-key (kbd "C-c C-k") #'buffer-jumper-kill)
+
 ;; ── Tab cycling (buffer-jumper/buffer-jumper.el) ─────────────────────────────
 (with-eval-after-load 'buffer-jumper
   (define-key tabline-mode-map (kbd "<M-tab>")           #'my/tabline-forward)

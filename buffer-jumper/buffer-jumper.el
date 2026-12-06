@@ -44,6 +44,18 @@ Buffers whose names start with a space are always excluded."
 (defvar tabline-mode-map (make-sparse-keymap)
   "Keymap for tabline-mode.")
 
+;; ── Kill ────────────────────────────────────────────────────────────────
+
+(defun buffer-jumper-kill ()
+  "Kill the current buffer after confirmation, then show the previous buffer.
+Always asks first.  For a terminal buffer, killing it also ends its process.
+The previous buffer is the native most-recently-used choice, `other-buffer'."
+  (interactive)
+  (let ((buf (current-buffer)))
+    (when (y-or-n-p (format "Kill buffer %s? " (buffer-name buf)))
+      (switch-to-buffer (other-buffer buf))
+      (kill-buffer buf))))
+
 (defun buffer-jumper-apply-tabline-setting ()
   "Turn the tab bar on or off to match `buffer-jumper-tabline-enable'."
   (tabline-mode (if buffer-jumper-tabline-enable 1 -1)))
