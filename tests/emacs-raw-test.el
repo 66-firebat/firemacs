@@ -116,6 +116,10 @@ shadowed the global my/ghostel-new binding."
     (file-name-directory (or load-file-name buffer-file-name default-directory))))
   "Repository root, captured while this file loads.")
 
+(defun emacs-raw-test--load-smartwindow ()
+  "Load smartwindow.el by absolute path (no load-path dependency)."
+  (load (expand-file-name "smartwindow/smartwindow.el" emacs-raw-test--root) nil 'nomessage))
+
 (defun emacs-raw-test--load-buffer-jumper ()
   "Load buffer-jumper.el by absolute path, so this suite does not depend on load-path."
   (load (expand-file-name "buffer-jumper/buffer-jumper.el" emacs-raw-test--root)
@@ -156,6 +160,14 @@ shadowed the global my/ghostel-new binding."
   (require 'buffer-jumper nil t)
   (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-c C-d"))
               'buffer-jumper-picker-delete-highlighted)))
+
+(ert-deftest emacs-raw/smartwindow-keys ()
+  "C-c C-o is a prefix: C-c C-o o = other window, C-c C-o c = close window."
+  (require 'smartwindow nil t)
+  (emacs-raw-test--load-smartwindow)
+  (should (eq (key-binding (kbd "C-c C-o o")) 'smart-other-window))
+  (should (eq (key-binding (kbd "C-c C-o c")) 'smart-close-window))
+  (should (keymapp (lookup-key global-map (kbd "C-c C-o")))))
 
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.

@@ -63,10 +63,13 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-t` | `my/ghostel-new` | `global` | `keybinds.el:37` | free | - |
 | `C-c C-k` | `buffer-jumper-kill` | `global` | `keybinds.el:43` | free | - |
 | `C-c C-l` | `buffer-jumper-pick` | `global` | `keybinds.el:46` | free | - |
-| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:50` | free | - |
-| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:59` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:59` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:59` | free | - |
-| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:71` | free | - |
-| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:71` | free | - |
-| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:71` | free | - |
+| `c` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:51` | overrides | self-insert-command |
+| `o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:51` | overrides | self-insert-command |
+| `C-c C-o` | `my/smartwindow-map` | `global` | `keybinds.el:57` | free | - |
+| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:61` | free | - |
+| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:70` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:70` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:70` | free | - |
+| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:82` | free | - |
+| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:82` | free | - |
+| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:82` | free | - |

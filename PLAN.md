@@ -77,15 +77,15 @@ Behaviour (from the last version before removal, `b91e13f^`, `keybinds.el`):
 - [x] **1.2 Plugin.** `smartwindow/smartwindow.el` provides `smart-other-window` and
   `smart-close-window`. Tests 5/5. Each deliberate break (ignoring the alternate
   buffer; closing the last window) was caught by the correct test.
-- [ ] **1.3 Binding (waiting on the user).** Bindings go only in `keybinds.el`. The
-  old keys are not free to reuse as-is:
-  - `C-c C-w` is free globally but is a **ghostel passthrough** key (`keybinds.el`
-    lists it). Binding it stops ghostel sending it to the terminal.
-  - `C-c C-q` is free globally but is `ghostel-send-next-key` inside ghostel.
-  Ask the user which keys to use, or whether to accept the terminal change.
-- [ ] **1.4 Load in init.el.** Add the plugin to `init.el` once the key is decided.
-- [ ] **1.5 Live verification (user).** Alt-w style split and cycling in a real
-  session.
+- [x] **1.3 Binding (chosen: Option B).** `C-c C-o` is a prefix (`my/smartwindow-map`
+  in `keybinds.el`): `C-c C-o o` = `smart-other-window`, `C-c C-o c` =
+  `smart-close-window`. `C-c C-o` was verified free (not used anywhere, not a ghostel
+  passthrough key). Test: `emacs-raw/smartwindow-keys`.
+- [x] **1.4 Load in init.el.** `init.el` loads `smartwindow/smartwindow.el` before
+  `keybinds.el`.
+- [ ] **1.5 Live verification (user).** Try `C-c C-o o` (split and alternate buffer
+  when alone; cycle otherwise) and `C-c C-o c` (close; last window kept). Report how
+  the prefix wait feels.
 
 ## Major 2 — Statuscolumn matches the nvim column
 

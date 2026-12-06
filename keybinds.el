@@ -45,6 +45,17 @@
 ;; C-c C-l: the buffer picker (global MRU, labels, opens on the previous buffer).
 (global-set-key (kbd "C-c C-l") #'buffer-jumper-pick)
 
+;; C-c C-o: window prefix (smartwindow/smartwindow.el).
+;;   C-c C-o o  other window (splits and shows the alternate buffer when alone)
+;;   C-c C-o c  close window (the last window is kept)
+(defvar my/smartwindow-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "o") #'smart-other-window)
+    (define-key map (kbd "c") #'smart-close-window)
+    map)
+  "Keys under the C-c C-o window prefix.")
+(global-set-key (kbd "C-c C-o") my/smartwindow-map)
+
 ;; Inside the buffer picker (C-c C-l): C-c C-d deletes the HIGHLIGHTED row, not the
 ;; current buffer.  Bound on the picker's own map, which is live only in the picker.
 (with-eval-after-load 'buffer-jumper
