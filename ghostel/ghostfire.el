@@ -33,6 +33,15 @@
 ;; falls back to `default-directory' when no OSC 7 has been received yet
 ;; (e.g., before the first shell prompt).
 
+;; C-i (control+i) in a terminal must send a plain TAB.  Emacs reports C-i either as
+;; the TAB byte or as control+i; ghostel's C0 workaround only catches the TAB form, so
+;; control+i fell through to the CSI-u encoder and the shell received "\e[105;5u".
+;; This sends the byte the shell expects.  Bound in keybinds.el.
+(defun my/ghostel-send-tab ()
+  "Send a plain TAB to the terminal (not the CSI-u form of control+i)."
+  (interactive)
+  (ghostel-send-string "\t"))
+
 (defun my/ghostel-working-dir (&optional buf)
   "Return the live working directory for ghostel buffer BUF.
 Uses `ghostel--get-pwd' (OSC 7 shell-integration tracking) when available;

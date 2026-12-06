@@ -21,6 +21,11 @@
 
 (load (expand-file-name "broot.el" broot-test--root) nil 'nomessage)
 
+;; keybinds.el holds the C-c C-i binding and the passthrough list.  Load it here so
+;; key tests check the real bindings in every run order, not only after another test
+;; happened to load it.  It needs ghostel's exception list, so it loads after ghostel.
+(load (expand-file-name "../keybinds.el" broot-test--root) nil 'nomessage)
+
 ;; ── Major mode ─────────────────────────────────────────────────
 
 (ert-deftest broot/mode-derives-from-ghostel ()
@@ -164,6 +169,50 @@ live /proc directory of a broot session and sets default-directory from it."
       (should (stringp dir))
       (should (file-directory-p dir))
       (should (equal default-directory dir)))))
+
+;; ── C-i reaches the terminal as TAB (not CSI-u) ─────────────────────────────
+;; Typing C-i in a ghostel terminal showed "5;5u" (CSI-u), so the shell never got a
+;; plain TAB.  Emacs reports C-i as TAB (byte 9) OR as control+i; ghostel's C0
+;; workaround only caught the TAB form, so control+i went to the CSI-u encoder.
+;; These tests pin the intended behaviour: C-i must send a plain TAB, and C-c C-i
+;; must still open broot (the chord is unaffected).
+
+(ert-deftest broot/ctrl-i-sends-plain-tab ()
+  "The control+i event inside a ghostel buffer is bound to a plain-TAB sender,
+so the terminal receives TAB and not the CSI-u sequence (\e[105;5u)."
+  (require 'ghostel nil t)
+  (with-temp-buffer
+    (ghostel-mode)
+    (let ((binding (key-binding (vector (+ ?i (ash 1 26))))))
+      (should binding)
+      (should (eq binding 'my/ghostel-send-tab)))))
+
+(ert-deftest broot/ctrl-i-and-tab-send-same-bytes ()
+  "C-i and TAB resolve to the same plain-TAB behaviour inside ghostel."
+  (require 'ghostel nil t)
+  (with-temp-buffer
+    (ghostel-mode)
+    (should (eq (key-binding (kbd "C-i")) (key-binding (kbd "TAB"))))))
+
+(ert-deftest broot/ctrl-i-survives-ghostel-rebuild ()
+  "control+i must still send a plain TAB after ghostel rebuilds its semi-char map.
+The binding is re-applied by advice on ghostel--rebuild-semi-char-keymap.  If a ghostel
+update renames or drops that function, this test fails loudly instead of the key
+silently reverting to CSI-u."
+  (require 'ghostel nil t)
+  (should (fboundp 'ghostel--rebuild-semi-char-keymap))
+  (should (advice-member-p 'my/ghostel--bind-ctrl-i-tab 'ghostel--rebuild-semi-char-keymap))
+  (ghostel--rebuild-semi-char-keymap)
+  (with-temp-buffer
+    (ghostel-mode)
+    (should (eq (key-binding (vector (+ ?i (ash 1 26)))) 'my/ghostel-send-tab))))
+
+(ert-deftest broot/chord-still-opens-broot-after-ctrl-i-fix ()
+  "The C-c C-i chord still resolves to the broot toggle in a terminal."
+  (require 'ghostel nil t)
+  (with-temp-buffer
+    (ghostel-mode)
+    (should (eq (key-binding (kbd "C-c C-i")) 'my/broot-default-directory))))
 
 (provide 'broot-test)
 ;;; broot-test.el ends here

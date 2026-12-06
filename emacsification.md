@@ -20,11 +20,11 @@ over the files that `init.el` loads.
 | `embark-consult` | plugin | `completion.el:45` | use-package |
 | `ghostel` | plugin | `broot/broot.el:10` | require |
 | `ghostel` | plugin | `broot/broot.el:28` | require |
-| `ghostel` | plugin | `ghostel/ghostfire.el:55` | use-package |
+| `ghostel` | plugin | `ghostel/ghostfire.el:64` | use-package |
 | `marginalia` | plugin | `completion.el:23` | use-package |
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
-| `rx` | built-in | `ghostel/ghostfire.el:702` | require |
+| `rx` | built-in | `ghostel/ghostfire.el:711` | require |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:51` | require |
 | `vai` | plugin | `init.el:86` | use-package |
@@ -67,11 +67,12 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `c` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:51` | overrides | self-insert-command |
 | `o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:51` | overrides | self-insert-command |
 | `C-c C-o` | `my/smartwindow-map` | `global` | `keybinds.el:57` | free | - |
-| `C-c C-i` | `my/broot-default-directory` | `global` | `keybinds.el:61` | free | - |
-| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:65` | free | - |
-| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:74` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:74` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:74` | free | - |
-| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:86` | free | - |
-| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:86` | free | - |
-| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:86` | free | - |
+| `?` | `my/ghostel-send-tab` | `ghostel-semi-char-mode-map` | `keybinds.el:66` | overrides | self-insert-command |
+| `C-c C-i` | `my/broot-default-directory` | `global` | `keybinds.el:78` | free | - |
+| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:82` | free | - |
+| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:91` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:91` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:91` | free | - |
+| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:103` | free | - |
+| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:103` | free | - |
+| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:103` | free | - |

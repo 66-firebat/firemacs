@@ -145,6 +145,15 @@ Tasks:
   in both contexts.
 - [x] **2.6 Load in init.el** before `keybinds.el`, and regenerate
   `emacsification.md`.
+- [x] **2.8 C-i shows as 5;5u in a ghostel terminal (fixed).** Typing C-i sent CSI-u
+  (`5;5u`) instead of TAB. Cause: Emacs reports C-i as TAB (byte 9) OR as control+i. Ghostel's
+  C0 workaround catches only the TAB form, so control+i went to the CSI-u encoder. Fix:
+  `my/ghostel-send-tab` (ghostfire.el) bound to control+i in the semi-char map. Ghostel rebuilds
+  that map from scratch, so the binding is re-applied by advice after each rebuild
+  (keybinds.el). Advice depends on `ghostel--rebuild-semi-char-keymap`; the test
+  `broot/ctrl-i-survives-ghostel-rebuild` fails loudly if that changes. C-c C-i is verified as
+  a global binding: the chord and control+i both resolve in a live ghostel buffer.
+  Tests: 16/16 broot; both ctrl-i tests fail when the advice is removed.
 - [ ] **2.7 Live verification (user).** Open broot with `C-c C-i` from a plain buffer
   and from inside a terminal; close it with `C-c C-i`; confirm the cd lands in the
   source terminal; confirm broot's keys (including ESC) reach broot.

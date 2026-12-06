@@ -56,6 +56,23 @@
   "Keys under the C-c C-o window prefix.")
 (global-set-key (kbd "C-c C-o") my/smartwindow-map)
 
+;; control+i inside a ghostel terminal sends a plain TAB, not CSI-u.  Emacs reports
+;; C-i as control+i in some cases, and ghostel's own workaround misses that form.
+;; ghostel rebuilds `ghostel-semi-char-mode-map' from scratch (a fresh keymap, filled
+;; from ghostel-keymap-exceptions), so a one-time define-key is wiped on the next
+;; rebuild.  Re-apply the binding after every rebuild instead.  This depends on the
+;; function name `ghostel--rebuild-semi-char-keymap'; the test in broot/tests fails
+;; loudly if that changes.
+(defun my/ghostel--bind-ctrl-i-tab (&rest _)
+  "Bind control+i to `my/ghostel-send-tab' in the ghostel semi-char map."
+  (when (boundp 'ghostel-semi-char-mode-map)
+    (define-key ghostel-semi-char-mode-map
+                (vector (+ ?i (ash 1 26))) #'my/ghostel-send-tab)))
+
+(with-eval-after-load 'ghostel
+  (my/ghostel--bind-ctrl-i-tab)
+  (advice-add 'ghostel--rebuild-semi-char-keymap :after #'my/ghostel--bind-ctrl-i-tab))
+
 ;; C-c C-i: broot file manager toggle (broot/broot.el).  Not a passthrough key, so
 ;; it works inside a terminal too: it opens broot, or closes it and cds the terminal.
 (global-set-key (kbd "C-c C-i") #'my/broot-default-directory)
