@@ -107,6 +107,9 @@
 ;; Ghostty sends M-j as CSI-u \e[106;3u, which Emacs does not decode, so the decoder maps it
 ;; to the M-j event first (same fix as C-i).
 (define-key input-decode-map "\e[106;3u" (vector (+ ?j (ash 1 27))))
+;; Ghostty sends C-j as CSI-u \e[106;5u.  Without a decoder the sequence leaks into the buffer as
+;; text, so C-c C-j never reaches avy in a terminal.  Decode it to control+j.
+(define-key input-decode-map "\e[106;5u" (vector ?\C-j))
 (global-set-key (kbd "C-c M-j") #'sc-avy-goto-line)
 (with-eval-after-load 'ghostel
   (define-key ghostel-semi-char-mode-map (kbd "C-c M-j") #'sc-avy-goto-line)
