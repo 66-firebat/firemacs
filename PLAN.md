@@ -171,7 +171,7 @@ characters. The statuscolumn jump (Major 9) builds on the same avy plumbing.
   defcustoms set in `:custom`; bind the key in `keybinds.el`. Watch 3.2 turn green.
   Done: `avy/tests/` (5 tests, `run.sh`). `C-c C-j` resolves to `avy-goto-char-timer` in a
   plain buffer and inside a terminal. Suites all green.
-- [ ] **3.4 Live verification (user).** Jump with the key and a typed character.
+- [x] **3.4 Live verification (user).** Confirmed: `C-c C-j` jumps in plain buffers and in the terminal.
 
 ---
 
@@ -253,5 +253,7 @@ the statuscolumn moves point to the line it labels.
 
 ## Next
 
-Ask the user which keys smartwindow should use (Major 1.3), then continue with
-Major 2 (statuscolumn) unless told otherwise.
+Major 3 (avy text movement) is complete. Next is **Major 4 — Statuscolumn matches the nvim
+column**, starting with 4.1 (audit against nvim). Majors 5, 6, and 7 follow in order:
+statusline, housekeeping, then the statuscolumn jump (`C-c M-j`, already bound to
+`sc-avy-goto-line`).
