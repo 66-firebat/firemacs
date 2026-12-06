@@ -31,6 +31,14 @@
   (dolist (feat '(evil evil-ghostel evil-collection evil-surround))
     (should-not (featurep feat))))
 
+(ert-deftest emacs-raw/statuscolumn-has-no-evil-source ()
+  "statuscolumn.el contains no Evil references, live or commented out.
+Missing mark/search data still shows `?'; that stub is not Evil."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "statuscolumn.el" emacs-raw-test--root))
+    (goto-char (point-min))
+    (should-not (re-search-forward "evil" nil t))))
+
 (ert-deftest emacs-raw/ghostfire-has-no-evil-source ()
   "ghostel/ghostfire.el contains no Evil references, live or commented out."
   (with-temp-buffer

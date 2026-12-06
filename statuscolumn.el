@@ -26,7 +26,7 @@
 (defface sc-wrap-icon-dim '((t (:foreground "#ff4400" :background "#2b2b2b")))
   "Face for  icon on wrapped NON-CURRENT continuation lines.")
 (defface sc-search-face '((t (:background "#ff4400" :foreground "#2b2b2b")))
-  "Face for the Evil search instance counter in the statuscolumn.")
+  "Face for the search instance counter in the statuscolumn.")
 (defface sc-search-lead-space '((t (:foreground "#2b2b2b" :background "#2b2b2b")))
   "Face for the leading space before  during active search.
 Matches the theme background so the gap is invisible.")
@@ -116,21 +116,14 @@ Built by `sc--build-mark-map' for the current buffer.")
     (when (> (length sc--recent-marks) 50)
       (setq sc--recent-marks (cl-subseq sc--recent-marks 0 50)))))
 
-;; EVIL-DISABLED: (when (fboundp 'evil-set-marker)
-;; EVIL-DISABLED:   (advice-add 'evil-set-marker :after #'sc--track-recent-mark))
 
-;; EVIL-DISABLED: (defun sc--forget-mark (char &rest _)
-;; EVIL-DISABLED:   (setq sc--recent-marks
-;; EVIL-DISABLED:         (cl-remove-if (lambda (p) (= (cdr p) char)) sc--recent-marks)))
 
-;; EVIL-DISABLED: (when (fboundp 'evil-del-marker)
-;; EVIL-DISABLED:   (advice-add 'evil-del-marker :after #'sc--forget-mark))
 
 ;; ── Mark store accessor ─────────────────────────────────────────────
-;; All mark reads go through `sc--mark-position'.  Evil is being removed, so
-;; the Evil store is gone.  Until the replacement store (global, register-
-;; backed; see PLAN.md, Phase 1) exists, every read returns nil and the
-;; statuscolumn shows `?' for marked lines instead of a real glyph.
+;; All mark reads go through `sc--mark-position'.  No mark store exists yet.
+;; Until the replacement store (global, register-backed; see PLAN.md, Phase 1)
+;; exists, every read returns nil and the statuscolumn shows `?' for marked
+;; lines instead of a real glyph.
 ;; Replace the body of `sc--mark-position' to wire in the new store.
 
 (defun sc--mark-position (_char)
@@ -138,7 +131,7 @@ Built by `sc--build-mark-map' for the current buffer.")
   nil)
 
 (defun sc--mark-store-missing-p ()
-  "Non-nil when no mark store exists.  Currently always true (Evil removed)."
+  "Non-nil when no mark store exists.  Currently always true."
   t)
 
 (defun sc--line-mark-glyph (pos)
@@ -161,18 +154,13 @@ is empty and the statuscolumn renders `?' only where a store reports a mark."
                      (goto-char pos) (line-beginning-position))))
           (puthash bol (string char) sc--mark-map))))))
 
-;; Track all avy jumps in Evil's jump list so C-o/C-i work
-(when (fboundp 'avy-action-goto)
-  ;; (advice-add 'avy-action-goto :before ...) — jumplist advice disabled (Evil removed)
-  nil)
-
 ;; ── Search tracking ────────────────────────────────────────
 
 (defvar-local sc--search-active nil
-  "Non-nil while an Evil search is active (set by advice, sole source of truth).")
+  "Non-nil while a search is active (set by advice, sole source of truth).")
 
 (defun sc--search-active-p ()
-  "Return non-nil if an Evil search is currently active."
+  "Return non-nil if a search is currently active."
   sc--search-active)
 
 (defun sc--search-activate (&rest _)
@@ -183,22 +171,14 @@ is empty and the statuscolumn renders `?' only where a store reports a mark."
   "Deactivate search tracking."
   (setq sc--search-active nil))
 
-;; EVIL-DISABLED: ;; Advice on Evil search functions — the sole mechanism for tracking.
-;; EVIL-DISABLED: ;; Delayed because statuscolumn.el loads before evil.
-;; EVIL-DISABLED: (with-eval-after-load 'evil
-;; EVIL-DISABLED:   (advice-add 'evil-ex-search :after #'sc--search-activate)
-;; EVIL-DISABLED:   (advice-add 'evil-search-incrementally :after #'sc--search-activate)
-;; EVIL-DISABLED:   (advice-add 'evil-search :after #'sc--search-activate)
-;; EVIL-DISABLED:   (advice-add 'evil-ex-nohighlight :after #'sc--search-deactivate))
-
 ;; ── Search counter ── (to be redesigned; keep isolated) ───────────────────────────────────────────────
-;; `sc--search-regex' is the ONLY place the search source is read.  When the
-;; Evil source is gone and no replacement exists, it returns nil and the
-;; counter shows `?' while a search is active (see `sc--search-counter-missing').
+;; `sc--search-regex' is the ONLY place the search source is read.  When no
+;; source exists, it returns nil and the counter shows `?' while a search is
+;; active (see `sc--search-counter-missing').
 
 (defun sc--search-regex ()
   "Return the regex of the active search, or nil if no source is available.
-The Evil source (`evil-ex-search-pattern') is gone; only isearch remains."
+Only isearch is read."
   (and (bound-and-true-p isearch-string)
        (not (string= isearch-string ""))
        (if isearch-regexp isearch-string
@@ -218,16 +198,8 @@ While a search is active but its source is missing, returns a `?' cell."
           (sc--search-counter-missing)
       (when regex
         (condition-case nil
-            (let* ((cur-pos
-                    ;; EVIL-DISABLED: (or (and (boundp 'evil-ex-search-match-beg)
-                    ;; EVIL-DISABLED:                  evil-ex-search-match-beg)
-                    ;; EVIL-DISABLED:             (point)))
-                    (point))
-                   (case-fold-search
-                    ;; EVIL-DISABLED: (if (bound-and-true-p evil-ex-search-pattern)
-                    ;; EVIL-DISABLED:     (evil-ex-pattern-ignore-case evil-ex-search-pattern)
-                    ;; EVIL-DISABLED:   (bound-and-true-p isearch-case-fold-search)))
-                    (bound-and-true-p isearch-case-fold-search))
+            (let* ((cur-pos (point))
+                   (case-fold-search (bound-and-true-p isearch-case-fold-search))
                    (current nil))
               (save-excursion
                 (goto-char (point-min))
@@ -433,9 +405,7 @@ so we catch both scroll events and non-scrolling output."
 (defun sc-avy-goto-line ()
   "Jump to a visible line by typing its label (a-z, punctuation)."
   (interactive)
-  (let ((sc--jump-active t)
-        ;; EVIL-DISABLED: (in-visual (and (fboundp 'evil-visual-state-p) (evil-visual-state-p)))
-        (in-visual nil))
+  (let ((sc--jump-active t))
     (unwind-protect
         (progn
           (sc--init)
@@ -456,22 +426,7 @@ so we catch both scroll events and non-scrolling output."
                 (quit () (user-error "Quit"))))
             (when candidates
               (let ((target (cdar candidates)))
-                ;; (when (fboundp 'evil-set-jump) (evil-set-jump))  ; jumplist: disabled
-                ;; :keep-visual prevents `evil-visual-pre-command' from
-                ;; expanding the region (which moves point to the far end
-                ;; of the selection — the cursor-jump the user sees).
-                ;; Instead we set the Emacs mark to the visual anchor
-                ;; manually, then `goto-char' moves point to target.
-                ;; `evil-visual-post-command' sees expanded is nil, calls
-                ;; `evil-visual-refresh', and extends the selection from
-                ;; the anchor to point — keeping us in visual mode.
-                ;; EVIL-DISABLED: (when in-visual
-                ;; EVIL-DISABLED:   (set-marker (mark-marker)
-                ;; EVIL-DISABLED:               (or (and (boundp 'evil-visual-mark)
-                ;; EVIL-DISABLED:                        (marker-position evil-visual-mark))
-                ;; EVIL-DISABLED:                   (point))))
-                (unless in-visual
-                  (push-mark))
+                (push-mark)
                 (goto-char target)))))
       (setq sc--jump-active nil)
       (sc--init))))
@@ -479,30 +434,15 @@ so we catch both scroll events and non-scrolling output."
 ;;;###autoload
 (defun sc-avy-goto-char-2 ()
   "Like `avy-goto-char-2' but shows bolt icon (󰠠) in statuscolumn.
-Saves current position to the Evil jumplist before jumping."
+Saves the current position on the mark ring before jumping."
   (interactive)
-  (let (
-        ;; EVIL-DISABLED: (in-visual (and (fboundp 'evil-visual-state-p) (evil-visual-state-p)))
-        (in-visual nil))
-    ;; Save current position to jumplist (non-visual only;
-    ;; visual-mode uses the anchor/mark approach below).
-    (unless in-visual
-      ;; (when (fboundp 'evil-set-jump) (evil-set-jump))  ; jumplist: disabled
-      (push-mark))
-    ;; Same anchor setup as sc-avy-goto-line so that after the
-    ;; `avy-goto-char-2' jump, `evil-visual-refresh' extends the
-    ;; selection from the anchor to the new point.
-    ;; EVIL-DISABLED: (when in-visual
-    ;; EVIL-DISABLED:   (set-marker (mark-marker)
-    ;; EVIL-DISABLED:               (or (and (boundp 'evil-visual-mark)
-    ;; EVIL-DISABLED:                        (marker-position evil-visual-mark))
-    ;; EVIL-DISABLED:                   (point))))
-    (setq sc--jump-active t)
-    (sc--init)
-    (unwind-protect
-        (call-interactively 'avy-goto-char-2)
-      (setq sc--jump-active nil)
-      (sc--init))))
+  (push-mark)
+  (setq sc--jump-active t)
+  (sc--init)
+  (unwind-protect
+      (call-interactively 'avy-goto-char-2)
+    (setq sc--jump-active nil)
+    (sc--init)))
 
 ;; ═════════════════════════════════════════════════════════════════════════════
 ;;  sc-mode
@@ -563,21 +503,6 @@ Saves current position to the Evil jumplist before jumping."
 (defun global-sc-mode--disable-all ()
   (dolist (buf (buffer-list))
     (with-current-buffer buf (when sc-mode (sc-mode -1)))))
-
-;; ═════════════════════════════════════════════════════════════════════════════
-;;  Evil :keep-visual — prevent cursor-jump on command entry
-;; ═════════════════════════════════════════════════════════════════════════════
-;; Setting `:keep-visual' on a command tells `evil-visual-pre-command' to
-;; skip `evil-visual-expand-region' entirely.  Without it, pre-command moves
-;; point to `evil-visual-end' (the far end of the selection) — causing the
-;; cursor to visibly jump on every visual-mode invocation of ; or f.
-;; With `:keep-visual', point stays where it was when the user pressed the
-;; key, and we manually set up the Emacs mark so `evil-visual-post-command'
-;; can still extend the selection correctly.
-
-;; EVIL-DISABLED: (when (fboundp 'evil-set-command-property)
-;; EVIL-DISABLED:   (evil-set-command-property 'sc-avy-goto-line :keep-visual t)
-;; EVIL-DISABLED:   (evil-set-command-property 'sc-avy-goto-char-2 :keep-visual t))
 
 (provide 'statuscolumn)
 ;; statuscolumn.el ends here
