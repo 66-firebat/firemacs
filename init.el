@@ -104,6 +104,8 @@
   (buffer-jumper-check-vai))                    ; enable jump labels, or warn
 ;; smartwindow: window other/close commands (bound in keybinds.el, C-c C-o prefix).
 (my/load-module "smartwindow/smartwindow.el")
+;; broot: file manager in a ghostel terminal (bound to C-c C-i in keybinds.el).
+(my/load-module "broot/broot.el")
 (my/load-module "completion.el")    ;; vertico, marginalia, orderless, consult, embark
 (my/load-module "ghostel/ghostfire.el") ;; ghostel terminal
 

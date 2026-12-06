@@ -18,6 +18,8 @@ over the files that `init.el` loads.
 | `consult` | plugin | `completion.el:33` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
 | `embark-consult` | plugin | `completion.el:45` | use-package |
+| `ghostel` | plugin | `broot/broot.el:10` | require |
+| `ghostel` | plugin | `broot/broot.el:28` | require |
 | `ghostel` | plugin | `ghostel/ghostfire.el:55` | use-package |
 | `marginalia` | plugin | `completion.el:23` | use-package |
 | `orderless` | plugin | `completion.el:28` | use-package |
@@ -51,7 +53,6 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-c` | `my/ghostel-compose-send` | `my/ghostel-compose-mode-map` | `keybinds.el:24` | free | - |
 | `C-c C-e` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `keybinds.el:29` | overrides | elisp-eval-region-or-buffer |
 | `C-c C-h` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `keybinds.el:29` | free | - |
-| `C-c C-i` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `keybinds.el:29` | free | - |
 | `C-c C-k` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `keybinds.el:29` | free | - |
 | `C-c C-n` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `keybinds.el:29` | free | - |
 | `C-c C-r` | `(ghostel passthrough)` | `ghostel-keymap-exceptions` | `keybinds.el:29` | free | - |
@@ -66,10 +67,11 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `c` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:51` | overrides | self-insert-command |
 | `o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:51` | overrides | self-insert-command |
 | `C-c C-o` | `my/smartwindow-map` | `global` | `keybinds.el:57` | free | - |
-| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:61` | free | - |
-| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:70` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:70` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:70` | free | - |
-| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:82` | free | - |
-| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:82` | free | - |
-| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:82` | free | - |
+| `C-c C-i` | `my/broot-default-directory` | `global` | `keybinds.el:61` | free | - |
+| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:65` | free | - |
+| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:74` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:74` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:74` | free | - |
+| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:86` | free | - |
+| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:86` | free | - |
+| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:86` | free | - |

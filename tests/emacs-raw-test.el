@@ -174,9 +174,11 @@ shadowed the global my/ghostel-new binding."
 ghostel is `:defer t', so load it first; the variable only exists after that."
   (require 'ghostel nil t)
   (should (boundp 'ghostel-keymap-exceptions))
-  (dolist (key '("C-c C-t" "C-c C-r" "C-c C-k" "M-g" "C-c C-i"
+  (dolist (key '("C-c C-t" "C-c C-r" "C-c C-k" "M-g"
                  "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h" "C-c C-n"))
-    (should (member key ghostel-keymap-exceptions))))
+    (should (member key ghostel-keymap-exceptions)))
+  ;; C-c C-i is deliberately NOT a passthrough: broot runs inside the terminal.
+  (should-not (member "C-c C-i" ghostel-keymap-exceptions)))
 
 (ert-deftest emacs-raw/no-unintended-override ()
   "C-c C-l is bound only to the buffer picker, not to anything else."

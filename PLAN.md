@@ -120,13 +120,13 @@ Behaviour to restore (from `b91e13f^`):
 
 Tasks:
 
-- [~] **2.1 Tests first.** `broot/tests/broot-test.el` and `broot/tests/run.sh` (10 tests).
-  State: 7 pass; 3 red on purpose (key not bound, key still a passthrough).
+- [x] **2.1 Tests first.** `broot/tests/broot-test.el` and `broot/tests/run.sh` (10 tests),
+  all passing now.
   Tests: the key `C-c C-i` resolves to the toggle in ordinary buffers AND inside a
   ghostel buffer; `C-c C-i` is no longer in `ghostel-keymap-exceptions`; the toggle
   opens a broot session when outside one and closes it when inside one; the
   cd-on-close behaviour; the live-directory read. Watch them fail first.
-- [ ] **2.2 Decide the passthrough change.** Remove `C-c C-i` from the passthrough list
+- [x] **2.2 Decide the passthrough change.** Remove `C-c C-i` from the passthrough list
   in `keybinds.el` so it reaches the command inside ghostel. Confirm this is the only
   passthrough change.
 - [x] **2.3 Recreate `broot/broot.el`** (plugin, no key bindings): broot-mode, spawn,
@@ -135,9 +135,9 @@ Tasks:
 - [ ] **2.4 Fix the dangling references** in `ghostel/ghostfire.el` (the `broot-mode`
   handler and `my/broot-sync-default-directory`) and the picker category, so they
   point at the restored plugin.
-- [ ] **2.5 Bind `C-c C-i`** in `keybinds.el` to the toggle, with a test that asserts it
+- [x] **2.5 Bind `C-c C-i`** in `keybinds.el` to the toggle, with a test that asserts it
   in both contexts.
-- [ ] **2.6 Load in init.el** before `keybinds.el`, and regenerate
+- [x] **2.6 Load in init.el** before `keybinds.el`, and regenerate
   `emacsification.md`.
 - [ ] **2.7 Live verification (user).** Open broot with `C-c C-i` from a plain buffer
   and from inside a terminal; close it with `C-c C-i`; confirm the cd lands in the

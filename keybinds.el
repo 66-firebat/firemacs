@@ -27,7 +27,7 @@
 ;; ── Ghostel passthrough keys (ghostel/ghostfire.el) ──────────────────────────
 ;; Keys ghostel must pass to Emacs instead of the terminal.
 (with-eval-after-load 'ghostel
-  (dolist (key '("C-c C-t" "C-c C-r" "C-c C-k" "M-g" "C-c C-i"
+  (dolist (key '("C-c C-t" "C-c C-r" "C-c C-k" "M-g"
                  "C-c C-z" "C-c C-w" "C-c C-W" "C-c C-e" "C-c C-h" "C-c C-n"))
     (add-to-list 'ghostel-keymap-exceptions key)))
 
@@ -55,6 +55,10 @@
     map)
   "Keys under the C-c C-o window prefix.")
 (global-set-key (kbd "C-c C-o") my/smartwindow-map)
+
+;; C-c C-i: broot file manager toggle (broot/broot.el).  Not a passthrough key, so
+;; it works inside a terminal too: it opens broot, or closes it and cds the terminal.
+(global-set-key (kbd "C-c C-i") #'my/broot-default-directory)
 
 ;; Inside the buffer picker (C-c C-l): C-c C-d deletes the HIGHLIGHTED row, not the
 ;; current buffer.  Bound on the picker's own map, which is live only in the picker.
