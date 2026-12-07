@@ -68,15 +68,42 @@ The result is cached per directory, so the mode line never runs git on redisplay
                        :warning)
       "")))
 
+;; Glyphs are written as codepoints (not pasted characters) so they cannot be
+;; corrupted in transit.  They match nvim/lua/plugins/lualine.lua exactly.
+(defconst fireline-cap-start (string #xe0b4)
+  "Start cap of the orange block (lualine `cap_glyph_start', U+E0B4).")
+(defconst fireline-cap-end (string #xe0b0)
+  "End cap of the orange block (lualine `cap_glyph_end', U+E0B0).")
+(defconst fireline-divider (string #xe0bb)
+  "Thin divider drawn after the LINE:COL position (lualine `location', U+E0BB).")
+
+(defconst fireline-orange "#ff4400" "Accent / block background.")
+(defconst fireline-dark "#2b2b2b" "Dark background / text on the block.")
+
+(defun fireline--face (fg bg &optional bold)
+  "Return a face plist with FG and BG, bold when BOLD."
+  (append (list :foreground fg :background bg)
+          (and bold (list :weight 'bold))))
+
 (defun fireline-bar-string ()
-  "Return the whole bar: thumb, position, then git (or the fallback icon)."
+  "Return the whole bar in the lualine layout.
+
+  A  thumb                       orange on dark, bold
+  B  cap LINE:COL divider BRANCH : HASH   dark on orange, caps invert
+  "
   (let* ((dir (or (and buffer-file-name (file-name-directory buffer-file-name))
                   default-directory))
-         (git (or (fireline-git-info dir) fireline-no-git-icon)))
-    (string-join (list (fireline-thumb-string)
-                       (fireline-position-string)
-                       git)
-                 "  ")))
+         (git (or (fireline-git-info dir) fireline-no-git-icon))
+         (thumb (propertize (fireline-thumb-string)
+                            'face (fireline--face fireline-orange fireline-dark t)))
+         (start (propertize fireline-cap-start
+                            'face (fireline--face fireline-dark fireline-orange t)))
+         (block (propertize (concat (fireline-position-string) " " fireline-divider
+                                    " " git)
+                            'face (fireline--face fireline-dark fireline-orange t)))
+         (end   (propertize fireline-cap-end
+                            'face (fireline--face fireline-orange fireline-dark t))))
+    (concat thumb "  " start block " " end)))
 
 (defun fireline-mode-line ()
   "The `mode-line-format' entry for the bar.  Evaluated on each redisplay."

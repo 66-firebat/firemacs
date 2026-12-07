@@ -139,3 +139,75 @@
 
 (provide 'fireline-test)
 ;;; fireline-test.el ends here
+
+;; ---------------------------------------------------------------------------
+;;  lualine-style segments (matches nvim/lua/plugins/lualine.lua exactly)
+;;
+;;  A : scroll thumb        fg #ff4400 on bg #2b2b2b, bold
+;;  B : orange block        bg #ff4400 with #2b2b2b text
+;;       start cap  U+E0B4  (fg #2b2b2b on bg #ff4400)
+;;       LINE:COL   U+E0BB  (the thin divider after the position)
+;;       BRANCH : HASH
+;;       end cap    U+E0B0  (fg #ff4400 on bg #2b2b2b)
+;; ---------------------------------------------------------------------------
+
+(defun fireline-test--face-at (string pos)
+  "Return the plist face at index POS of STRING."
+  (get-text-property pos 'face string))
+
+(defun fireline-test--char-index (string char)
+  "Return the index of CHAR in STRING, or nil."
+  (cl-position char string))
+
+(ert-deftest fireline/start-cap-is-exact-codepoint ()
+  "The B-section start cap is U+E0B4, exactly as lualine's cap_glyph_start."
+  (should (eq (aref fireline-cap-start 0) #xe0b4))
+  (should (= (length fireline-cap-start) 1)))
+
+(ert-deftest fireline/end-cap-is-exact-codepoint ()
+  "The B-section end cap is U+E0B0, exactly as lualine's cap_glyph_end."
+  (should (eq (aref fireline-cap-end 0) #xe0b0))
+  (should (= (length fireline-cap-end) 1)))
+
+(ert-deftest fireline/position-divider-is-exact-codepoint ()
+  "The divider after LINE:COL is U+E0BB, as in lualine's location fmt."
+  (let ((s (fireline-bar-string)))
+    (should (string-match-p (regexp-quote (string #xe0bb)) s))))
+
+(ert-deftest fireline/orange-block-faces ()
+  "Section B is orange: the position text is #2b2b2b on #ff4400."
+  (let* ((s (fireline-bar-string))
+         (i (fireline-test--char-index s ?1))   ; first digit of the position
+         (face (fireline-test--face-at s i)))
+    (should i)
+    (should (equal (plist-get face :background) "#ff4400"))
+    (should (equal (plist-get face :foreground) "#2b2b2b"))))
+
+(ert-deftest fireline/thumb-face-is-dark-with-orange-glyph ()
+  "Section A (the thumb) is #ff4400 on #2b2b2b, bold.
+Loads the real statuscolumn so the thumb glyph exists, then checks ITS face."
+  (load (expand-file-name "../statuscolumn.el" fireline-test--root) nil 'nomessage)
+  (let ((thumb (fireline-thumb-string)))
+    (should (> (length thumb) 0))
+    (let* ((s (fireline-bar-string))
+           (face (fireline-test--face-at s 0)))
+      (should (equal (plist-get face :foreground) "#ff4400"))
+      (should (equal (plist-get face :background) "#2b2b2b"))
+      (should (eq (plist-get face :weight) 'bold)))))
+
+(ert-deftest fireline/caps-bracket-the-orange-block ()
+  "The start cap precedes the block and the end cap follows it."
+  (let ((s (fireline-bar-string)))
+    (should (< (string-match (regexp-quote (string #xe0b4)) s)
+               (string-match "[0-9]" s)))
+    (should (> (string-match (regexp-quote (string #xe0b0)) s)
+               (string-match (regexp-quote (string #xe0bb)) s)))))
+
+(ert-deftest fireline/end-cap-is-dark-on-orange-inverse ()
+  "The end cap is fg #ff4400 on bg #2b2b2b (the inverse of the block, as in lualine)."
+  (let* ((s (fireline-bar-string))
+         (i (string-match (regexp-quote (string #xe0b0)) s))
+         (face (fireline-test--face-at s i)))
+    (should i)
+    (should (equal (plist-get face :foreground) "#ff4400"))
+    (should (equal (plist-get face :background) "#2b2b2b"))))
