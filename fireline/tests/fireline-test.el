@@ -85,14 +85,14 @@
 ;; ---------------------------------------------------------------------------
 
 (ert-deftest fireline/position-is-line-colon-column ()
-  "The position segment reads LINE:COLUMN, with 1-based column, e.g. `1:1'."
+  "The position segment reads LINE:COLUMN, 1-based, each right-aligned (line >= 4, column >= 2)."
   (with-temp-buffer
     (insert "one\ntwo\nthree")
     (goto-char (point-min))
-    (should (equal (fireline-position-string) "1:1"))
+    (should (equal (fireline-position-string) "   1: 1"))
     (forward-line 1)
     (forward-char 2)
-    (should (equal (fireline-position-string) "2:3"))))
+    (should (equal (fireline-position-string) "   2: 3"))))
 
 ;; ---------------------------------------------------------------------------
 ;;  Thumb segment
@@ -117,7 +117,7 @@
       (cl-letf (((symbol-function 'sc--slice-icon) (lambda () "THUMB")))
         (let* ((bar (fireline-bar-string))
                (t-pos (string-match "THUMB" bar))
-               (p-pos (string-match "1:1" bar))
+               (p-pos (string-match "   1: 1" bar))
                (g-pos (string-match "main :" bar)))
           (should (and t-pos p-pos g-pos))
           (should (< t-pos p-pos))
@@ -268,3 +268,30 @@ Loads the real statuscolumn so the thumb is present and the check is meaningful.
          (thumb (fireline-thumb-string)))
     (should (string-prefix-p (concat " " thumb " ") s))
     (should-not (string-prefix-p (concat " " thumb "  ") s))))
+
+;; ---------------------------------------------------------------------------
+;;  Position field widths: line number right-aligned in >= 4 cells,
+;;  column number right-aligned in >= 2 cells.
+;; ---------------------------------------------------------------------------
+
+(ert-deftest fireline/position-line-field-is-at-least-four-wide ()
+  "The line number is right-aligned in at least 4 characters."
+  (with-temp-buffer
+    (insert "x\n")
+    (goto-char (point-min))
+    (should (equal (fireline-position-string) "   1: 1"))))
+
+(ert-deftest fireline/position-column-field-is-at-least-two-wide ()
+  "The column number is right-aligned in at least 2 characters."
+  (with-temp-buffer
+    (insert "abc")
+    (goto-char (point-min))
+    (forward-char 2)                    ; column 2 (1-based) -> " 3" is column 3
+    (should (equal (fireline-position-string) "   1: 3"))))
+
+(ert-deftest fireline/position-wide-numbers-are-not-truncated ()
+  "Numbers wider than the minimum are shown in full (no truncation)."
+  (with-temp-buffer
+    (dotimes (_ 12345) (insert "\n"))
+    (insert "x")
+    (should (equal (fireline-position-string) "12346: 2"))))

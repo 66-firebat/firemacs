@@ -55,8 +55,10 @@ The result is cached per directory, so the mode line never runs git on redisplay
         info))))
 
 (defun fireline-position-string ()
-  "Return the point position as LINE:COLUMN (1-based), e.g. `1:1'."
-  (format "%d:%d" (line-number-at-pos) (1+ (current-column))))
+  "Return the point position as LINE:COLUMN (1-based), each right-aligned.
+The line number is at least 4 characters wide and the column at least 2, so the
+bar keeps a stable shape (e.g. `   1: 1').  Wider numbers are not truncated."
+  (format "%4d:%2d" (line-number-at-pos) (1+ (current-column))))
 
 (defun fireline-thumb-string ()
   "Return the scroll-thumb icon from the statuscolumn, or \"\" if it is not loaded."
