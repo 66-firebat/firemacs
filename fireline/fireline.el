@@ -66,7 +66,7 @@ bar keeps a stable shape (e.g. `   1:   1').  Wider numbers are not truncated."
       (or (sc--slice-icon) "")
     (progn
       (display-warning 'fireline
-                       "sc--slice-icon not loaded (statuscolumn.el); thumb is blank."
+                       "sc--slice-icon not loaded (statuscolumn/statuscolumn.el); thumb is blank."
                        :warning)
       "")))
 

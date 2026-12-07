@@ -4,7 +4,7 @@ Branch `emacs-raw` strips the config down to a minimal base. Only these are kept
 
 | file | role |
 |---|---|
-| `statuscolumn.el` | statuscolumn with letter jump labels |
+| `statuscolumn/statuscolumn.el` | statuscolumn with letter jump labels |
 | `tabline.el` | tab bar (renamed from `MRU-tabs.el`) |
 | `ghostel/ghostfire.el` | ghostel terminal (not evil-ghostel) |
 | `neoscroll.el` | smooth scrolling |
@@ -23,7 +23,7 @@ Dependencies of the kept set: `cl-lib`, `rx` (built in), `use-package`,
       / `my/tabline-*`. Only the prose word "MRU" remains.
 - [x] `init.el` rewritten: package bootstrap + plain defaults + the four kept
       modules. Batch load passes (exit 0).
-- [ ] **Strip Evil from `statuscolumn.el`** (evil-set-jump, evil-visual-state-p,
+- [ ] **Strip Evil from `statuscolumn/statuscolumn.el`** (evil-set-jump, evil-visual-state-p,
       evil-ex-pattern-ignore-case, evil-set-command-property). Not done.
 - [ ] **Strip Evil and the consult/vertico/embark travel code from
       `ghostel/ghostfire.el`.** Not done.

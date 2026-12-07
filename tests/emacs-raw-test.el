@@ -35,7 +35,7 @@
   "statuscolumn.el contains no Evil references, live or commented out.
 Missing mark/search data still shows `?'; that stub is not Evil."
   (with-temp-buffer
-    (insert-file-contents (expand-file-name "statuscolumn.el" emacs-raw-test--root))
+    (insert-file-contents (expand-file-name "statuscolumn/statuscolumn.el" emacs-raw-test--root))
     (goto-char (point-min))
     (should-not (re-search-forward "evil" nil t))))
 

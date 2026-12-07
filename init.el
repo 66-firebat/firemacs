@@ -4,7 +4,7 @@
 ;;  emacs-raw — minimal base config
 ;;
 ;;  Kept modules (see KEEP.md):
-;;    - statuscolumn.el       statuscolumn with letter jump labels
+;;    - statuscolumn/         statuscolumn with letter jump labels
 ;;    - buffer-jumper/        buffer picker + jump labels + kill (tab bar removed)
 ;;    - ghostel/ghostfire.el  ghostel terminal (not evil-ghostel)
 ;;    - neoscroll.el          smooth scrolling
@@ -79,8 +79,14 @@
   "Load the module NAME relative to this config directory."
   (load (expand-file-name name my/init-dir) nil 'nomessage))
 
-(my/load-module "statuscolumn.el")   ;; statuscolumn with letter jump labels
-(global-sc-mode 1)
+;; statuscolumn: gutter with letter jump labels.  Loaded before fireline, which
+;; reuses sc--slice-icon for the bar's scroll thumb.
+(use-package statuscolumn
+  :ensure nil
+  :load-path (lambda () (expand-file-name "statuscolumn" my/init-dir))
+  :demand t
+  :config
+  (global-sc-mode 1))
 (my/load-module "neoscroll.el")      ;; smooth animated scrolling
 ;; vai: two-letter home-row jump labels.  buffer-jumper depends on it.
 (use-package vai

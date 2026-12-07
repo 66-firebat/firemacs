@@ -699,7 +699,6 @@ Type your text with full Emacs editing, then:
 ;; the shell at rest, the foreground job's leader while one runs.  Updates
 ;; are event-driven off ghostel's OSC 133 command-lifecycle hooks (plus a
 ;; deferred relabel at spawn via `ghostel-mode-hook'); no polling by default.
-;; See patches/ghostel-process-name.md.
 
 (defcustom my/ghostel-name-read-delay 0.1
   "Seconds to wait after an OSC 133 command-start marker before reading the

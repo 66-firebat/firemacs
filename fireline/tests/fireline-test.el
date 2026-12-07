@@ -186,7 +186,7 @@
 (ert-deftest fireline/thumb-face-is-dark-with-orange-glyph ()
   "Section A (the thumb) is #ff4400 on #2b2b2b, bold.
 Loads the real statuscolumn so the thumb glyph exists, then checks ITS face."
-  (load (expand-file-name "../statuscolumn.el" fireline-test--root) nil 'nomessage)
+  (load (expand-file-name "../statuscolumn/statuscolumn.el" fireline-test--root) nil 'nomessage)
   (let ((thumb (fireline-thumb-string)))
     (should (> (length thumb) 0))
     ;; The bar starts with one padding space, so the thumb is at index 1.
@@ -253,7 +253,7 @@ Plain cells are #2b2b2b; the orange block (section B) is #ff4400, as in lualine.
 
 (ert-deftest fireline/one-leading-space-before-thumb ()
   "The bar starts with exactly one space, then the thumb (real statuscolumn loaded)."
-  (load (expand-file-name "../statuscolumn.el" fireline-test--root) nil 'nomessage)
+  (load (expand-file-name "../statuscolumn/statuscolumn.el" fireline-test--root) nil 'nomessage)
   (let ((s (substring-no-properties (fireline-bar-string))))
     (should (string-prefix-p " " s))
     (should-not (string-prefix-p "  " s))
@@ -262,7 +262,7 @@ Plain cells are #2b2b2b; the orange block (section B) is #ff4400, as in lualine.
 (ert-deftest fireline/one-space-between-thumb-and-position ()
   "After the thumb there is one space, then the start cap and the position (no double gap).
 Loads the real statuscolumn so the thumb is present and the check is meaningful."
-  (load (expand-file-name "../statuscolumn.el" fireline-test--root) nil 'nomessage)
+  (load (expand-file-name "../statuscolumn/statuscolumn.el" fireline-test--root) nil 'nomessage)
   (should (> (length (fireline-thumb-string)) 0))
   (let* ((s (substring-no-properties (fireline-bar-string)))
          (thumb (fireline-thumb-string)))

@@ -193,7 +193,7 @@ stock `mode-line-format`, not doom-modeline (see the decision recorded below).
 - [x] **4.3 Bottom bar layout (built).** `fireline/fireline.el`: thumb, `line:col`, branch:commit. Tests in `fireline/tests/` (8/8). Loaded in `init.el` and active: `fireline-enable` sets the global `mode-line-format`.
   Original spec follows. Left to right: scroll-thumb icon, `line:column`, then
   `branch : commit` (or a fallback icon when not in a git repo). Build with
-  `mode-line-format`; the thumb reuses `sc--slice-icon` from `statuscolumn.el` (the Emacs name; the nvim one is `SC.slice_icon`).
+  `mode-line-format`; the thumb reuses `sc--slice-icon` from `statuscolumn/statuscolumn.el` (the Emacs name; the nvim one is `SC.slice_icon`).
   Layout tests in `statusline/tests/` (new plugin folder).
 - [x] **4.4 Git segment (built).** `fireline-git-info`, cached per directory, fallback `fireline-no-git-icon`; mutation-checked. Original spec follows.
    Branch and short commit from `git` run in the buffer's directory,
@@ -281,7 +281,7 @@ the statuscolumn moves point to the line it labels.
 - [ ] **8.3 Tests first.** `statuscolumn/tests/`: a label maps to its line; an
   unmatched key cancels without moving point; the key arms the mode; the binding is only
   in `keybinds.el`. Watch them fail.
-- [ ] **8.4 Implement.** Add the jump command to `statuscolumn.el` (functions only) and
+- [ ] **8.4 Implement.** Add the jump command to `statuscolumn/statuscolumn.el` (functions only) and
   bind it in `keybinds.el`. Watch 7.3 turn green.
 - [ ] **8.5 Live verification (user).** Press the key, then a label, and confirm point
   moves to that line.
