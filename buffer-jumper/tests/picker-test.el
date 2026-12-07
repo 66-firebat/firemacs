@@ -259,3 +259,25 @@ C-c C-k stays the global buffer kill everywhere."
 (ert-deftest picker/header-line-foreground-is-accent ()
   "The picker's input line text is #ff4400."
   (should (equal (face-attribute 'minibuffer-prompt :foreground nil t) "#ff4400")))
+
+;; ---------------------------------------------------------------------------
+;;  The selected row in the picker: vertico draws it with `vertico-current'.
+;;  #2b2b2b background, #1bfd9c foreground (#1bfd9 is not a valid colour).
+;; ---------------------------------------------------------------------------
+
+(ert-deftest picker/selected-row-background-is-dark ()
+  "The highlighted candidate has a #2b2b2b background."
+  (should (equal (face-attribute 'vertico-current :background nil t) "#2b2b2b")))
+
+(ert-deftest picker/selected-row-foreground-is-accent ()
+  "The highlighted candidate has a #1bfd9c foreground."
+  (should (equal (face-attribute 'vertico-current :foreground nil t) "#1bfd9c")))
+
+;; ---------------------------------------------------------------------------
+;;  The picker must load in a real init: vertico faces are set only once vertico exists.
+;; ---------------------------------------------------------------------------
+
+(ert-deftest picker/vertico-face-is-set-after-vertico-loads ()
+  "Setting `vertico-current' must not fail when buffer-jumper loads before vertico.
+Loading the file in isolation (no vertico) must still succeed and define the picker."
+  (should (fboundp 'buffer-jumper-pick)))

@@ -141,6 +141,14 @@ switch windows.  Always asks first.  Killing a terminal also ends its process."
 (set-face-attribute 'minibuffer-prompt nil
                     :background "#2b2b2b" :foreground "#ff4400")
 
+;; The highlighted (selected) candidate in the picker is drawn with `vertico-current'.
+;; Dark #2b2b2b background, #1bfd9c accent text.
+;; `vertico-current' only exists once vertico has loaded, which can be after this file.
+;; Set it then, so loading buffer-jumper never fails on a missing face.
+(with-eval-after-load 'vertico
+  (set-face-attribute 'vertico-current nil
+                      :background "#2b2b2b" :foreground "#1bfd9c"))
+
 (defvar buffer-jumper-picker-map
   (let ((map (make-sparse-keymap)))
     (set-keymap-parent map minibuffer-local-map)
