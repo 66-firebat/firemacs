@@ -375,6 +375,31 @@ bypass its own bookkeeping."
           (funcall state-seen 'return (buffer-name other))
           (should (equal (buffer-name (window-buffer (selected-window))) before)))))))
 
+(ert-deftest picker/labels-survive-marginalia ()
+  "The label affixation is not shadowed by Marginalia's `buffer' annotator.
+consult merges metadata as (consult-metadata . completion-metadata), so a
+category annotator like Marginalia's WINS over :annotate. The picker must
+therefore avoid the category whose annotator would replace the labels."
+  (picker-test--load)
+  (require 'marginalia nil t)
+  (should (equal (buffer-jumper--picker-category) 'buffer-jumper-picker))
+  ;; Marginalia has no annotator for our own category, so it cannot shadow us.
+  (when (boundp 'marginalia-annotators)
+    (should-not (assq (buffer-jumper--picker-category) marginalia-annotators))))
+
+(ert-deftest picker/marginalia-cannot-shadow-our-affixation ()
+  "Marginalia only replaces affixation for categories it has an annotator for.
+Marginalia advises `completion-metadata-get': for `affixation-function' it looks
+up its annotator for the CATEGORY and returns that instead.  Our own category
+has no annotator, so our affixation survives; `buffer' would have been replaced."
+  (picker-test--load)
+  (require 'marginalia nil t)
+  (when (fboundp 'marginalia--annotator)
+    ;; Our category: no annotator, so nothing can shadow us.
+    (should-not (marginalia--annotator (buffer-jumper--picker-category)))
+    ;; The plain `buffer' category DOES have one, which is why we avoid it.
+    (should (marginalia--annotator 'buffer))))
+
 (ert-deftest picker/label-goes-left-not-right ()
   "The annotation returns an affixation ROW so the label is a PREFIX.
 consult--read-affixate turns a plain string into a right-aligned SUFFIX; only a

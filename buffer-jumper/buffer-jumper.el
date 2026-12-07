@@ -195,6 +195,18 @@ nvim's `dd' in the Snacks picker."
     (when (minibufferp)
       (abort-recursive-edit))))
 
+(defun buffer-jumper--picker-category ()
+  "Return the picker's completion category symbol.
+Deliberately NOT `buffer'.  Marginalia advises `completion-metadata-get' and,
+when asked for `affixation-function', looks up its own annotator for the
+CATEGORY and returns that instead of the caller's:
+  (when-let* ((cat ...) (annotator (marginalia--annotator cat)))
+    (apply-partially #\='marginalia--affixate metadata annotator))
+For the `buffer' category that replaced the jump labels with
+size/mode/file-path.  A category Marginalia has no annotator for leaves our
+`:annotate' affixation in place, so the labels show."
+  'buffer-jumper-picker)
+
 (defun buffer-jumper--picker-state ()
   "Return the state function that previews the highlighted buffer.
 Preview uses consult's own buffer preview, so the highlight is shown in the
@@ -228,7 +240,7 @@ The highlighted buffer is previewed in the original window as you move."
                       ;; Preview the highlighted buffer. Candidates ARE buffer
                       ;; names, so consult's preview resolves them directly.
                       :state (buffer-jumper--picker-state)
-                      :category 'buffer)
+                      :category (buffer-jumper--picker-category))
                    (setq buffer-jumper--picker-items-cache nil)))
          (item (and chosen
                     (seq-find (lambda (it)
