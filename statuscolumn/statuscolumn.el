@@ -48,23 +48,49 @@ Install it (vai/vai.el) and reload statuscolumn."
   "Punctuation labels used after a-z for faster single-key jumping.")
 
 (defun sc--index-label (n)
-  "Return label for 0-based N: 0=a, 25=z, 26=., 27=,, 28=@, ..."
-  (if (< n 26)
-      (string (+ ?a n))
-    (let ((p-idx (- n 26)))
-      (if (< p-idx (length sc--punct-labels))
-          (concat (nth p-idx sc--punct-labels) " ")
-        (let* ((remaining (- p-idx (length sc--punct-labels)))
-               (n (+ remaining 26)))
-          (concat (sc--index-label (1- (/ n 26)))
-                  (string (+ ?a (% n 26)))))))))
+  "Return the RAW label for 0-based N, without padding.
+0=a, 25=z, 26=., ..., 51=~, then two-letter overflow 52=aa, 53=ab, ...,
+727=zz, then three-letter 728=aaa and so on.  Labels are letters-only once
+the overflow begins, so a label never mixes punctuation with letters.
+Use `sc--label-pad' for the fixed-width form the gutter displays."
+  (cond
+   ;; a-z
+   ((< n 26)
+    (string (+ ?a n)))
+   ;; punctuation
+   ((< (- n 26) (length sc--punct-labels))
+    (nth (- n 26) sc--punct-labels))
+   ;; overflow: two-letter base-26, then three-letter, etc.
+   (t
+    (let ((remaining (- n 26 (length sc--punct-labels))))
+      (if (< remaining 676)
+          (concat (string (+ ?a (/ remaining 26)))
+                  (string (+ ?a (% remaining 26))))
+        ;; Three letters and beyond: r (0 == aaa) written in base 26.
+        (let* ((r (- remaining 676))
+               (width 3))
+          ;; Grow the width until r fits in that many letters.
+          (while (>= r (expt 26 width)) (setq width (1+ width)))
+          (let ((chars nil))
+            (dotimes (_ width)
+              (push (+ ?a (% r 26)) chars)
+              (setq r (/ r 26)))
+            (apply #'string chars))))))))
+
+(defun sc--label-pad (label)
+  "Return LABEL padded to the fixed 2-cell gutter width.
+This is the ONLY place the label width is decided; callers store and render
+the result as-is.  Padding is measured in display width, so a squared glyph
+(1 cell, several bytes) is handled correctly."
+  (let ((pad (- 2 (string-width label))))
+    (if (> pad 0) (concat label (make-string pad ?\s)) label)))
 
 (defun sc--make-pairs (positions)
+  "Pair each position in POSITIONS with its padded label, in order."
   (let ((i 0))
     (mapcar (lambda (p)
-              (let* ((l (sc--index-label i))
-                     (s (if (= 1 (length l)) (concat l " ") l)))
-                (cl-incf i) (cons s p)))
+              (prog1 (cons (sc--label-pad (sc--index-label i)) p)
+                (cl-incf i)))
             positions)))
 
 (defun sc--slice-icon ()
@@ -175,18 +201,15 @@ is empty and the statuscolumn renders `?' only where a store reports a mark."
 
 (defun sc--lab-str (label &optional mark)
   "Prefix: sp + (mark or sp) + sp + label + │ + sp.  8 cells.
-The label is squared for display only (vai-encircle-string), so a glyph
-occupies 1 cell like the ASCII letter it replaces.  Padding is measured in
-display width, not bytes, because a glyph is several bytes."
-  (let* ((trimmed (string-trim-right label))
-         (glyph (sc--encircle trimmed))
-         (pad (- 2 (string-width glyph))))
+The label is squared for display only (sc--encircle), so a glyph occupies
+1 cell like the ASCII letter it replaces.  LABEL is already padded to
+two cells by `sc--label-pad', so it is rendered exactly as given."
+  (let ((glyph (sc--encircle label)))
     (concat (propertize "  " 'face 'sc-label-face)
             (if mark (propertize mark 'face 'sc-label-face)
               (propertize " " 'face 'sc-label-face))
             (propertize " " 'face 'sc-label-face)
             (propertize glyph 'face 'sc-label-face)
-            (propertize (if (> pad 0) (make-string pad ?\s) "") 'face 'sc-label-face)
             (propertize "│ " 'face 'sc-sep))))
 
 (defun sc--sep-str ()
