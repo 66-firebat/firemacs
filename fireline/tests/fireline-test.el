@@ -212,6 +212,11 @@ Loads the real statuscolumn so the thumb glyph exists, then checks ITS face."
     (should (equal (plist-get face :foreground) "#ff4400"))
     (should (equal (plist-get face :background) "#2b2b2b"))))
 
+(ert-deftest fireline/mode-line-faces-are-dark ()
+  "The mode-line faces paint the area past the text, so they must be #2b2b2b, not unspecified."
+  (dolist (f '(mode-line mode-line-active mode-line-inactive))
+    (should (equal (face-attribute f :background nil t) "#2b2b2b"))))
+
 ;; ---------------------------------------------------------------------------
 ;;  Base background: EVERY cell of the bar is #2b2b2b, under the glyph faces.
 ;;  The stock mode-line face is unspecified, so without an explicit base each cell

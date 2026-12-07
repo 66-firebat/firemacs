@@ -132,8 +132,11 @@ grey.  Step 1 covers the whole bar with #2b2b2b.  Step 2 leaves the glyph segmen
 ;;;###autoload
 (defun fireline-enable ()
   "Make the fireline bar the mode line in every buffer.
-Replaces the stock `mode-line-format' with the single fireline entry."
-  (setq-default mode-line-format '((:eval (fireline-mode-line)))))
+Replaces the stock `mode-line-format' with the single fireline entry, and paints
+the mode-line faces #2b2b2b so the area past the text is dark, not the stock grey."
+  (setq-default mode-line-format '((:eval (fireline-mode-line))))
+  (dolist (face '(mode-line mode-line-active mode-line-inactive))
+    (set-face-attribute face nil :background fireline-dark :box nil)))
 
 (fireline-enable)
 
