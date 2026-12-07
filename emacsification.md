@@ -11,8 +11,8 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:111` | use-package |
-| `buffer-jumper` | plugin | `init.el:94` | use-package |
+| `avy` | plugin | `init.el:117` | use-package |
+| `buffer-jumper` | plugin | `init.el:100` | use-package |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
 | `cl-lib` | built-in | `neoscroll.el:19` | require |
@@ -27,11 +27,12 @@ over the files that `init.el` loads.
 | `package` | built-in | `init.el:19` | require |
 | `rx` | built-in | `ghostel/ghostfire.el:744` | require |
 | `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
+| `statuscolumn` | plugin | `init.el:84` | use-package |
 | `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
 | `subr-x` | built-in | `fireline/fireline.el:16` | require |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:33` | require |
-| `vai` | plugin | `init.el:86` | use-package |
+| `vai` | plugin | `init.el:92` | use-package |
 | `vertico` | plugin | `completion.el:17` | use-package |
 
 ## Keybindings
