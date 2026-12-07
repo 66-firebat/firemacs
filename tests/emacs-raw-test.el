@@ -205,6 +205,17 @@ OSC 2 sequence that makes the terminal window title track the buffer."
     (setq default-directory "/tmp/titlecheck/")
     (should (equal (titlebar--format) "TITLE-BUF : /tmp/titlecheck/"))))
 
+(ert-deftest emacs-raw/picker-multiselect-keys ()
+  "The picker offers Embark multiselect: C-SPC selects, C-c C-a acts on all.
+Both are picker-local, so ordinary typing in the picker is unaffected."
+  (require 'embark nil t)
+  (require 'embark-consult nil t)
+  (require 'buffer-jumper nil t)
+  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-SPC")) 'embark-select))
+  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-c C-a")) 'embark-act-all))
+  ;; Ordinary letters still insert.
+  (should-not (lookup-key buffer-jumper-picker-map "a")))
+
 (ert-deftest emacs-raw/chord-c-c-j-jumps-by-statuscolumn-label ()
   "C-c j runs the statuscolumn label jump; C-c C-j stays the avy text jump.
 The two are different commands: C-c j moves to a labelled LINE, C-c C-j jumps to

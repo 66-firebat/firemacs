@@ -97,7 +97,9 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:163` | free | - |
 | `C-c j` | `sc-avy-goto-line` | `global` | `keybinds.el:170` | free | - |
 | `C-c j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:171` | free | - |
-| `C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:176` | overrides | delete-char |
-| `C-c C-k` | `kill-buffer` | `(anonymous keymap)` | `keybinds.el:185` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:185` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:185` | free | - |
+| `C-c C-a` | `embark-act-all` | `buffer-jumper-picker-map` | `keybinds.el:178` | free | - |
+| `C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:178` | overrides | delete-char |
+| `C-SPC` | `embark-select` | `buffer-jumper-picker-map` | `keybinds.el:178` | overrides | set-mark-command |
+| `C-c C-k` | `kill-buffer` | `(anonymous keymap)` | `keybinds.el:190` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:190` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:190` | free | - |

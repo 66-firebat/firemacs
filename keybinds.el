@@ -173,9 +173,14 @@ filter)."
 
 ;; Inside the buffer picker (C-c C-l): C-d deletes the HIGHLIGHTED row, not the
 ;; current buffer.  Bound on the picker's own map, which is live only in the picker.
+;; C-SPC marks/unmarks the highlighted row (Embark selection) and C-c C-a acts on
+;; every marked row, so a batch kill is C-SPC C-SPC ... C-c C-a k.
 (with-eval-after-load 'buffer-jumper
   (define-key buffer-jumper-picker-map (kbd "C-d")
-              #'buffer-jumper-picker-delete-highlighted))
+              #'buffer-jumper-picker-delete-highlighted)
+  (with-eval-after-load 'embark
+    (define-key buffer-jumper-picker-map (kbd "C-SPC") #'embark-select)
+    (define-key buffer-jumper-picker-map (kbd "C-c C-a") #'embark-act-all)))
 
 ;; C-c C-k, C-c C-t and C-c C-l must do what they say everywhere.  Some modes bind
 ;; them locally (compilation-mode -> kill-compilation; ghostel's C-c prefix ->
