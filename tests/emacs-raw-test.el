@@ -248,14 +248,6 @@ Regenerates into a temp copy, so the committed file is not touched."
             (should (equal committed fresh))))
       (delete-file tmp))))
 
-(ert-deftest emacs-raw/statuscolumn-search-counter-placeholder ()
-  "When the search store is missing, the counter is the ? placeholder."
-  (should (fboundp 'sc--search-counter-missing))
-  ;; No search is active in a fresh session, so the search regex is nil.
-  (should (null (sc--search-regex)))
-  ;; The counter predicate must return a boolean and not signal an error.
-  (should (booleanp (and (sc--search-counter-missing) t))))
-
 (ert-deftest emacs-raw/statuscolumn-renders ()
   "sc--init produces one overlay per visible line on a plain buffer."
   (with-temp-buffer

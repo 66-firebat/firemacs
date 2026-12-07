@@ -25,12 +25,6 @@
   "Face for  icon on wrapped CURRENT-line continuation lines.")
 (defface sc-wrap-icon-dim '((t (:foreground "#ff4400" :background "#2b2b2b")))
   "Face for  icon on wrapped NON-CURRENT continuation lines.")
-(defface sc-search-face '((t (:background "#ff4400" :foreground "#2b2b2b")))
-  "Face for the search instance counter in the statuscolumn.")
-(defface sc-search-lead-space '((t (:foreground "#2b2b2b" :background "#2b2b2b")))
-  "Face for the leading space before  during active search.
-Matches the theme background so the gap is invisible.")
-
 ;; ═════════════════════════════════════════════════════════════════════════════
 ;;  Helpers
 ;; ═════════════════════════════════════════════════════════════════════════════
@@ -154,90 +148,16 @@ is empty and the statuscolumn renders `?' only where a store reports a mark."
                      (goto-char pos) (line-beginning-position))))
           (puthash bol (string char) sc--mark-map))))))
 
-;; ── Search tracking ────────────────────────────────────────
-
-(defvar-local sc--search-active nil
-  "Non-nil while a search is active (set by advice, sole source of truth).")
-
-(defun sc--search-active-p ()
-  "Return non-nil if a search is currently active."
-  sc--search-active)
-
-(defun sc--search-activate (&rest _)
-  "Activate search tracking."
-  (setq sc--search-active t))
-
-(defun sc--search-deactivate (&rest _)
-  "Deactivate search tracking."
-  (setq sc--search-active nil))
-
-;; ── Search counter ── (to be redesigned; keep isolated) ───────────────────────────────────────────────
-;; `sc--search-regex' is the ONLY place the search source is read.  When no
-;; source exists, it returns nil and the counter shows `?' while a search is
-;; active (see `sc--search-counter-missing').
-
-(defun sc--search-regex ()
-  "Return the regex of the active search, or nil if no source is available.
-Only isearch is read."
-  (and (bound-and-true-p isearch-string)
-       (not (string= isearch-string ""))
-       (if isearch-regexp isearch-string
-         (regexp-quote isearch-string))))
-
-(defun sc--search-counter-missing ()
-  "The `?' cell shown in the search-counter slot when its source is missing."
-  (propertize " ? " 'face 'sc-search-face))
-
-(defun sc--search-instance-str ()
-  "Return 3-char right-aligned search instance number, or nil.
-Uses `sc--search-regex' for the regex and point as current match position.
-While a search is active but its source is missing, returns a `?' cell."
-  (when (sc--search-active-p)
-    (let ((regex (sc--search-regex)))
-      (if (null regex)
-          (sc--search-counter-missing)
-      (when regex
-        (condition-case nil
-            (let* ((cur-pos (point))
-                   (case-fold-search (bound-and-true-p isearch-case-fold-search))
-                   (current nil))
-              (save-excursion
-                (goto-char (point-min))
-                (let ((count 0))
-                  (while (re-search-forward regex nil t)
-                    (cl-incf count)
-                    (when (<= (match-beginning 0) cur-pos (1- (match-end 0)))
-                      (setq current count)))))
-              (when current
-                (propertize (let* ((s (if (> current 99) "99+" (number-to-string current)))
-                                     (pad (- 3 (length s)))
-                                     (left (ash pad -1))
-                                     (right (- pad left)))
-                                (concat (make-string left ?\s) s (make-string right ?\s)))
-                            'face 'sc-search-face)))
-          (error nil)))))))
-
 (defun sc--current-str (&optional mark)
-  "Prefix: space + (mark or space) + space + icon + space + ┣ + space.  7 chars.
-When a search is active: search(3) + mark + space + ┣ + space.  6 chars."
-  (let* ((search-str (unless sc--jump-active (sc--search-instance-str)))
-         (icon (if sc--jump-active "󰠠" (sc--slice-icon))))
-    (if search-str
-        ;; Search active — 8-char layout: sp +  + mark + search(3) + ┣ + sp
-        (concat (propertize " " 'face 'sc-search-lead-space)
-        (propertize "" 'face 'sc-search-face)
-                (if mark (propertize mark 'face 'sc-search-face)
-                  (propertize " " 'face 'sc-search-face))
-                search-str
-                (propertize "┣ " 'face 'sc-bump))
-      ;; Normal — 8-char layout: sp + sp + mark/sp + sp + icon + sp + ┣ + sp
-      (concat (propertize "  " 'face 'sc-current-face)
-              (if mark (propertize mark 'face 'sc-current-face)
-                (propertize " " 'face 'sc-current-face))
-              (propertize " " 'face 'sc-current-face)
-              (propertize icon 'face 'sc-current-face)
-              (propertize " " 'face 'sc-current-face)
-              (propertize "┣ " 'face 'sc-bump)))))
+  "Prefix for the current line: sp + sp + (mark or sp) + sp + icon + sp + ┃ + sp."
+  (let ((icon (if sc--jump-active "󰠠" (sc--slice-icon))))
+    (concat (propertize "  " 'face 'sc-current-face)
+            (if mark (propertize mark 'face 'sc-current-face)
+              (propertize " " 'face 'sc-current-face))
+            (propertize " " 'face 'sc-current-face)
+            (propertize icon 'face 'sc-current-face)
+            (propertize " " 'face 'sc-current-face)
+            (propertize "┣ " 'face 'sc-bump))))
 
 (defun sc--lab-str (label &optional mark)
   "Prefix: sp + (mark or sp) + sp + label + ┃ + sp.  8 chars."
