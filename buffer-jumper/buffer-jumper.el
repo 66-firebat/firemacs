@@ -603,9 +603,26 @@ Reads the same per-window data the rest of the tabline uses."
     (or (plist-get data :mru) (plist-get data :groups))))
 
 (defun my/ct--render-tabbar (window)
-  "Build the tab bar for WINDOW as a list of propertized strings (spec layout)."
+  "Build the tab bar for WINDOW as a list of propertized strings (spec layout).
+The whole bar gets the explicit #2b2b2b tabline background FIRST.  The glyph
+segments keep their own faces on top, so no character falls through to the grey."
   (let ((text (my/ct--render-spec-string window)))
-    (when text (list (propertize text 'face 'my/ct-tab-unselected)))))
+    (when text
+      ;; 1) Base: the whole bar gets the #2b2b2b background as one plist.
+      ;; 2) Designated faces laid over it: the count glyph gets `my/ct-group-icon'
+      ;;    and the current (leftmost) tab gets `my/ct-tab-selected'.  Each span's
+      ;;    face REPLACES the base there, so those characters keep their own colour.
+      (let* ((bar (propertize (copy-sequence text) 'face
+                              '(:background "#2b2b2b" :foreground "#ff4400")))
+             (len (length bar)))
+        ;; Count glyph: the character right after the leading block marker.
+        (when (> len 1)
+          (put-text-property 1 2 'face 'my/ct-group-icon bar))
+        ;; Current tab: starts after the head (block + count glyph + 2 spaces).
+        (let ((tab-start 4))
+          (when (< tab-start len)
+            (put-text-property tab-start len 'face 'my/ct-tab-selected bar)))
+        (list bar)))))
 
 ;; ╔══════════════════════════════════════════════════════════════╗
 ;; ║  SECTION 6 — Group icon rendering                           ║

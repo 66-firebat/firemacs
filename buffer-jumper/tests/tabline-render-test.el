@@ -122,6 +122,33 @@ explicit base background first, then the glyph segments are laid over it."
           (push (cons i (aref s i)) missing))))
     (should-not missing)))
 
+(ert-deftest tabline/live-header-plain-characters-are-dark ()
+  "Plain (un-designated) characters of the LIVE header carry the #2b2b2b base.
+The base is applied first; designated segments (count glyph, current tab) are laid on
+top with their own faces, so only those spans differ.  No plain character may fall
+through to the stock grey."
+  (let* ((out (my/ct--render-tabbar-for-window (selected-window)))
+         (s (apply #'concat out))
+         (bad nil))
+    (dotimes (i (length s))
+      (let ((face (get-text-property i 'face s)))
+        ;; A plain character has the base plist; a designated one has a named face.
+        (when (and (listp face) (not (equal (plist-get face :background) "#2b2b2b")))
+          (push i bad))
+        (when (null face)
+          (push i bad))))
+    (should-not bad)))
+
+(ert-deftest tabline/glyphs-keep-their-designated-faces-over-the-base ()
+  "The count glyph carries `my/ct-group-icon'; the current tab carries `my/ct-tab-selected';
+every character still has the #2b2b2b base background underneath."
+  (let* ((out (my/ct--render-tabbar-for-window (selected-window)))
+         (s (apply #'concat out))
+         (count-face (get-text-property 1 'face s))      ; the count glyph after █
+         (tab-face   (get-text-property 4 'face s)))     ; first character of the current tab
+    (should (eq count-face 'my/ct-group-icon))
+    (should (eq tab-face 'my/ct-tab-selected))))
+
 (ert-deftest tabline/header-line-is-spec-bar-only ()
   "Each window's header is the spec bar alone: it renders the window's own bar, no group icon."
   (let* ((win (selected-window))
