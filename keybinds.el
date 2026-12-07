@@ -154,11 +154,5 @@
 (add-to-list 'emulation-mode-map-alists
              (list (cons t buffer-jumper-kill-override-map)))
 
-;; ── Tab cycling (buffer-jumper/buffer-jumper.el) ─────────────────────────────
-(with-eval-after-load 'buffer-jumper
-  (define-key tabline-mode-map (kbd "<M-tab>")           #'my/tabline-forward)
-  (define-key tabline-mode-map (kbd "C-<tab>")           #'my/tabline-forward)
-  (define-key tabline-mode-map (kbd "C-S-<iso-lefttab>") #'my/tabline-backward))
-
 (provide 'keybinds)
 ;;; keybinds.el ends here

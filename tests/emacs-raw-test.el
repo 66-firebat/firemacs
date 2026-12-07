@@ -265,5 +265,21 @@ Regenerates into a temp copy, so the committed file is not touched."
     (sc--init)
     (should (= (length sc--ovs) 3))))
 
+;; ── Picker colours (need the full config: vertico must be loaded) ──────────
+(ert-deftest emacs-raw/picker-prompt-is-dark-with-orange-text ()
+  "The picker input line (minibuffer-prompt) is #ff4400 text on #2b2b2b."
+  (should (equal (face-attribute 'minibuffer-prompt :background nil t) "#2b2b2b"))
+  (should (equal (face-attribute 'minibuffer-prompt :foreground nil t) "#ff4400")))
+
+(ert-deftest emacs-raw/picker-selected-row-is-dark-with-accent-text ()
+  "The selected picker row (vertico-current) is #1bfd9c text on #2b2b2b."
+  (should (equal (face-attribute 'vertico-current :background nil t) "#2b2b2b"))
+  (should (equal (face-attribute 'vertico-current :foreground nil t) "#1bfd9c")))
+
+(ert-deftest emacs-raw/picker-delete-key-is-bound-in-picker-map ()
+  "C-c C-d inside the picker deletes the highlighted row (bound in keybinds.el)."
+  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-c C-d"))
+              'buffer-jumper-picker-delete-highlighted)))
+
 (provide 'emacs-raw-test)
 ;;; emacs-raw-test.el ends here

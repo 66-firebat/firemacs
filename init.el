@@ -5,7 +5,7 @@
 ;;
 ;;  Kept modules (see KEEP.md):
 ;;    - statuscolumn.el       statuscolumn with letter jump labels
-;;    - buffer-jumper/        buffer jumper + tab bar (was tabline.el)
+;;    - buffer-jumper/        buffer picker + jump labels + kill (tab bar removed)
 ;;    - ghostel/ghostfire.el  ghostel terminal (not evil-ghostel)
 ;;    - neoscroll.el          smooth scrolling
 ;;
@@ -97,7 +97,6 @@
   :after vai
   :demand t
   :custom
-  (buffer-jumper-tabline-enable nil)           ; tab bar disabled for now (revisit later)
   (buffer-jumper-picker-initial-rank 2)         ; picker starts on the previous buffer
   (buffer-jumper-exclude-buffers '("*scratch*" "*Messages*"))
   :config

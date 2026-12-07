@@ -11,9 +11,9 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:112` | use-package |
+| `avy` | plugin | `init.el:111` | use-package |
 | `buffer-jumper` | plugin | `init.el:94` | use-package |
-| `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:19` | require |
+| `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
 | `cl-lib` | built-in | `neoscroll.el:19` | require |
 | `consult` | plugin | `completion.el:33` | use-package |
@@ -26,9 +26,11 @@ over the files that `init.el` loads.
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
 | `rx` | built-in | `ghostel/ghostfire.el:744` | require |
+| `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
+| `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
 | `subr-x` | built-in | `fireline/fireline.el:16` | require |
 | `use-package` | built-in | `init.el:31` | require |
-| `vai` | plugin | `buffer-jumper/buffer-jumper.el:51` | require |
+| `vai` | plugin | `buffer-jumper/buffer-jumper.el:33` | require |
 | `vai` | plugin | `init.el:86` | use-package |
 | `vertico` | plugin | `completion.el:17` | use-package |
 
@@ -88,6 +90,3 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:146` | free | - |
 | `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:146` | free | - |
 | `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:146` | free | - |
-| `C-S-<iso-lefttab>` | `my/tabline-backward` | `tabline-mode-map` | `keybinds.el:158` | free | - |
-| `C-<tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:158` | free | - |
-| `<M-tab>` | `my/tabline-forward` | `tabline-mode-map` | `keybinds.el:158` | free | - |
