@@ -109,12 +109,12 @@ Dead EVIL-DISABLED blocks are removed, not kept as commented code."
   (should (eq (key-binding (kbd "C-c C-t")) 'my/ghostel-new)))
 
 (ert-deftest emacs-raw/kill-key-wins-in-compile-buffer ()
-  "C-c C-k runs buffer-jumper-kill even in a mode that binds it locally.
+  "C-c C-k runs the stock kill-buffer even in a mode that binds it locally.
 Regression: compilation-mode binds C-c C-k to kill-compilation, which shadowed
 the global key in *Compile-Log* and produced \"process is not running\"."
   (with-current-buffer (get-buffer-create "*emacs-raw-compile-test*")
     (compilation-mode)
-    (should (eq (key-binding (kbd "C-c C-k")) 'buffer-jumper-kill))
+    (should (eq (key-binding (kbd "C-c C-k")) 'kill-buffer))
     (kill-buffer (current-buffer))))
 
 (ert-deftest emacs-raw/new-terminal-wins-in-ghostel-buffer ()
@@ -173,18 +173,18 @@ shadowed the global my/ghostel-new binding."
 
 
 (ert-deftest emacs-raw/kill-key-is-global-kill ()
-  "C-c C-k is buffer-jumper-kill everywhere: ordinary and ghostel buffers."
+  "C-c C-k is stock kill-buffer everywhere: ordinary and ghostel buffers."
   (require 'ghostel nil t)
   (with-temp-buffer
-    (should (eq (key-binding (kbd "C-c C-k")) 'buffer-jumper-kill)))
+    (should (eq (key-binding (kbd "C-c C-k")) 'kill-buffer)))
   (with-temp-buffer
     (ghostel-mode)
-    (should (eq (key-binding (kbd "C-c C-k")) 'buffer-jumper-kill))))
+    (should (eq (key-binding (kbd "C-c C-k")) 'kill-buffer))))
 
 (ert-deftest emacs-raw/picker-delete-key-is-C-c-C-d ()
-  "In the picker's minibuffer, C-c C-d deletes the highlighted row."
+  "In the picker's minibuffer, C-d deletes the highlighted row."
   (require 'buffer-jumper nil t)
-  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-c C-d"))
+  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-d"))
               'buffer-jumper-picker-delete-highlighted)))
 
 (ert-deftest emacs-raw/smartwindow-keys ()
@@ -313,8 +313,8 @@ Regenerates into a temp copy, so the committed file is not touched."
   (should (equal (face-attribute 'vertico-current :foreground nil t) "#1bfd9c")))
 
 (ert-deftest emacs-raw/picker-delete-key-is-bound-in-picker-map ()
-  "C-c C-d inside the picker deletes the highlighted row (bound in keybinds.el)."
-  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-c C-d"))
+  "C-d inside the picker deletes the highlighted row (bound in keybinds.el)."
+  (should (eq (lookup-key buffer-jumper-picker-map (kbd "C-d"))
               'buffer-jumper-picker-delete-highlighted)))
 
 (provide 'emacs-raw-test)

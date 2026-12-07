@@ -46,107 +46,52 @@
                             (buffer-jumper--picker-items))))))
 
 ;; ── Kill (C-c C-k) ─────────────────────────────────────────────────────────
-;; Behaviour: always confirm; kill the buffer (a terminal's process too);
-;; then switch to the previous buffer in MRU order.
+;; C-c C-k is bound straight to the stock `kill-buffer'.  buffer-jumper no
+;; longer defines a kill command: stock kill-buffer already prompts with
+;; completing-read, extra-confirms for unsaved changes and for live processes,
+;; and repopulates the window itself (replace-buffer-in-windows).  The old
+;; custom command's "always y-or-n-p" wrapper actually made it LESS safe, since
+;; one y answer then killed a modified buffer with no further check.
 
 (defun buffer-jumper-test--load ()
   (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir)
         nil 'nomessage))
 
-(ert-deftest buffer-jumper/kill-removes-buffer ()
-  "Killing confirms, then the buffer is gone."
-  (buffer-jumper-test--load)
-  (let ((buf (generate-new-buffer "bj-kill-target")))
-    (with-current-buffer buf
-      (set-buffer-modified-p nil))
-    (cl-letf (((symbol-function 'yes-or-no-p) (lambda (_) t))
-              ((symbol-function 'y-or-n-p) (lambda (_) t)))
-      (with-current-buffer buf (buffer-jumper-kill)))
-    (should-not (buffer-live-p buf))))
+(ert-deftest buffer-jumper/kill-command-is-not-defined-here ()
+  "buffer-jumper provides no kill command; the stock command is used."
+  (should-not (fboundp 'buffer-jumper-kill)))
 
-(ert-deftest buffer-jumper/kill-asks-every-time ()
-  "The confirmation is asked even for an unmodified buffer."
-  (buffer-jumper-test--load)
-  (let ((buf (generate-new-buffer "bj-kill-ask"))
-        (asked nil))
-    (cl-letf (((symbol-function 'yes-or-no-p)
-               (lambda (_) (setq asked t) nil))
-              ((symbol-function 'y-or-n-p)
-               (lambda (_) (setq asked t) nil)))
-      (with-current-buffer buf (buffer-jumper-kill)))
-    (should asked)
-    (should (buffer-live-p buf))))
-
-(ert-deftest buffer-jumper/kill-declined-keeps-buffer ()
-  "Answering no at the confirmation leaves the buffer alive."
-  (buffer-jumper-test--load)
-  (let ((buf (generate-new-buffer "bj-kill-no")))
-    (cl-letf (((symbol-function 'yes-or-no-p) (lambda (_) nil))
-              ((symbol-function 'y-or-n-p) (lambda (_) nil)))
-      (with-current-buffer buf (buffer-jumper-kill)))
-    (should (buffer-live-p buf))
-    (kill-buffer buf)))
-
-(ert-deftest buffer-jumper/kill-switches-to-previous-buffer ()
-  "After killing, the window shows the previous buffer in MRU order."
-  (buffer-jumper-test--load)
+(ert-deftest buffer-jumper/stock-kill-buffer-replaces-the-window-buffer ()
+  "Stock kill-buffer repopulates the window, so no switch wrapper is needed.
+This pins the Emacs behaviour buffer-jumper relies on."
   (let* ((prev (generate-new-buffer "bj-prev"))
          (cur  (generate-new-buffer "bj-cur")))
     (switch-to-buffer prev)
     (switch-to-buffer cur)
-    (cl-letf (((symbol-function 'yes-or-no-p) (lambda (_) t))
-              ((symbol-function 'y-or-n-p) (lambda (_) t)))
-      (with-current-buffer cur (buffer-jumper-kill)))
+    (kill-buffer cur)
     (should-not (buffer-live-p cur))
     (should (eq (window-buffer (selected-window)) prev))
     (kill-buffer prev)))
 
-(ert-deftest buffer-jumper/kill-clears-the-echo-area ()
-  "After a confirmed kill the echo area is cleared immediately.
-`y-or-n-p' leaves its prompt (\"Kill buffer X? (y or n) y\") in the echo area,
-and Emacs only clears it on the NEXT command's redisplay. Because the kill
-switches to the previous buffer, that stale prompt is briefly drawn over the
-buffer you land in. The kill must clear it explicitly with `message nil'."
-  (buffer-jumper-test--load)
-  (let ((buf (generate-new-buffer "bj-kill-echo"))
-        (nil-message-called nil))
-    ;; Intercept only the clearing call; stub y-or-n-p so `message' is not used
-    ;; to draw the prompt (y-or-n-p is a C primitive that would bypass us).
-    (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) t))
-              ((symbol-function 'message)
-               (lambda (fmt &rest _)
-                 (when (or (null fmt) (equal fmt ""))
-                   (setq nil-message-called t))
-                 nil)))
-      (with-current-buffer buf (buffer-jumper-kill)))
-    (should-not (buffer-live-p buf))
-    (should nil-message-called)))
-
-(ert-deftest buffer-jumper/kill-declined-does-not-clear-the-echo-area ()
-  "Answering no leaves the buffer alive; nothing to clear."
-  (buffer-jumper-test--load)
-  (let ((buf (generate-new-buffer "bj-kill-echo-no"))
-        (cleared nil))
-    (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) nil))
-              ((symbol-function 'message)
-               (lambda (fmt &rest _) (when (or (null fmt) (equal fmt ""))
-                                       (setq cleared t)) nil)))
-      (with-current-buffer buf (buffer-jumper-kill)))
-    (should-not cleared)
-    (should (buffer-live-p buf))
-    (kill-buffer buf)))
-
-(ert-deftest buffer-jumper/kill-asks-for-modified-buffer ()
-  "A buffer with unsaved changes is asked about, and declining keeps it."
-  (buffer-jumper-test--load)
-  (let ((buf (generate-new-buffer "bj-kill-modified"))
+(ert-deftest buffer-jumper/stock-kill-asks-about-modified-buffers ()
+  "Stock kill-buffer protects unsaved work on the INTERACTIVE path.
+A modified buffer makes kill-buffer ask before discarding changes; declining
+keeps the buffer alive.  `kill-buffer--possibly-save' is the internal ask.
+Non-interactive `kill-buffer' calls never prompt -- that is Emacs behaviour, not
+a gap this change introduces."
+  (let ((buf (generate-new-buffer "bj-modified"))
         (asked nil))
     (with-current-buffer buf
       (insert "unsaved text")
       (set-buffer-modified-p t))
-    (cl-letf (((symbol-function 'y-or-n-p)
-               (lambda (_) (setq asked t) nil)))
-      (with-current-buffer buf (buffer-jumper-kill)))
+    (cl-letf (((symbol-function 'yes-or-no-p) (lambda (_) (setq asked t) nil))
+              ((symbol-function 'y-or-n-p) (lambda (_) (setq asked t) nil))
+              ((symbol-function 'read-from-minibuffer)
+               (lambda (&rest _) (setq asked t) "no"))
+              ((symbol-function 'read-string)
+               (lambda (&rest _) (setq asked t) "no")))
+      (with-current-buffer buf
+        (kill-buffer--possibly-save buf)))
     (should asked)
     (should (buffer-live-p buf))
     (kill-buffer buf)))

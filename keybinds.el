@@ -37,10 +37,11 @@
 (global-set-key (kbd "C-c C-t") #'my/ghostel-new)
 
 ;; ── Buffer kill (buffer-jumper/buffer-jumper.el) ─────────────────────────────
-;; C-c C-k: confirm, kill this buffer (and its process for a terminal), then
-;; show the previous buffer.  This key is also a ghostel passthrough, so it
-;; works from inside a terminal too.
-(global-set-key (kbd "C-c C-k") #'buffer-jumper-kill)
+;; C-c C-k: kill this buffer with the stock `kill-buffer'.  Its own prompts are
+;; the protection: it asks for the buffer name, extra-confirms unsaved changes
+;; and live processes, and repopulates the window itself.  This key is also a
+;; ghostel passthrough, so it works from inside a terminal too.
+(global-set-key (kbd "C-c C-k") #'kill-buffer)
 
 ;; C-c C-l: the buffer picker (global MRU, labels, opens on the previous buffer).
 (global-set-key (kbd "C-c C-l") #'buffer-jumper-pick)
@@ -170,20 +171,20 @@ filter)."
 (with-eval-after-load 'ghostel
   (define-key ghostel-semi-char-mode-map (kbd "C-c j") #'sc-avy-goto-line))
 
-;; Inside the buffer picker (C-c C-l): C-c C-d deletes the HIGHLIGHTED row, not the
+;; Inside the buffer picker (C-c C-l): C-d deletes the HIGHLIGHTED row, not the
 ;; current buffer.  Bound on the picker's own map, which is live only in the picker.
 (with-eval-after-load 'buffer-jumper
-  (define-key buffer-jumper-picker-map (kbd "C-c C-d")
+  (define-key buffer-jumper-picker-map (kbd "C-d")
               #'buffer-jumper-picker-delete-highlighted))
 
 ;; C-c C-k, C-c C-t and C-c C-l must do what they say everywhere.  Some modes bind
 ;; them locally (compilation-mode -> kill-compilation; ghostel's C-c prefix ->
 ;; ghostel-copy-mode), and a local map shadows the global one.  This map is consulted
 ;; before every mode's own map, so these keys win.  It is always on: the picker has
-;; its own delete key (C-c C-d), so nothing needs to yield to it.
+;; its own delete key (C-d), so nothing needs to yield to it.
 (defvar buffer-jumper-kill-override-map
   (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "C-c C-k") #'buffer-jumper-kill)
+    (define-key map (kbd "C-c C-k") #'kill-buffer)
     (define-key map (kbd "C-c C-t") #'my/ghostel-new)
     (define-key map (kbd "C-c C-l") #'buffer-jumper-pick)
     map)
