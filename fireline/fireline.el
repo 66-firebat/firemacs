@@ -103,7 +103,8 @@ The result is cached per directory, so the mode line never runs git on redisplay
                             'face (fireline--face fireline-dark fireline-orange t)))
          (end   (propertize fireline-cap-end
                             'face (fireline--face fireline-orange fireline-dark t))))
-    (fireline--base-cells (concat thumb "  " start block " " end))))
+    ;; One leading space, then the thumb, one space, then the orange block.
+    (fireline--base-cells (concat " " thumb " " start block " " end))))
 
 (defun fireline--base-cells (bar)
   "Give every cell of BAR the dark base, then keep each segment's own face on top.
