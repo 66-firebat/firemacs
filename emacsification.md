@@ -92,7 +92,9 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:159` | free | - |
 | `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:162` | free | - |
 | `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:162` | free | - |
-| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:171` | free | - |
-| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:180` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:180` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:180` | free | - |
+| `C-c j` | `sc-avy-goto-line` | `global` | `keybinds.el:169` | free | - |
+| `C-c j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:170` | free | - |
+| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:175` | free | - |
+| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:184` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:184` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:184` | free | - |

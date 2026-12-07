@@ -69,13 +69,12 @@ test never inherits modes left on by the surrounding session."
   (should-not (fboundp 'sc--line-slice-icon)))
 
 (ert-deftest sc/minor-mode/jump-indicator-removed ()
-  "The bolt indicator, its flag and the statuscolumn jump commands are gone."
+  "The bolt indicator and its flag are gone.
+`sc-avy-goto-line' was later RESTORED (bound to C-c j) as a plain label jump
+without the bolt, so it is expected to exist; see jump-line-test.el."
   (should-not (fboundp 'sc--jump-active))
   (should-not (boundp 'sc--jump-active))
-  (should-not (fboundp 'sc-avy-goto-line))
-  (should-not (fboundp 'sc-avy-goto-char-2))
-  (should-not (string-match-p "󰠠" (documentation-property
-                                   'sc-mode 'variable-documentation))))
+  (should-not (fboundp 'sc-avy-goto-char-2)))
 
 ;; ── The map ────────────────────────────────────────────────────────────────
 

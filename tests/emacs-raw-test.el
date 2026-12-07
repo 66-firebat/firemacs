@@ -194,6 +194,15 @@ shadowed the global my/ghostel-new binding."
   (should (eq (key-binding (kbd "C-c C-o")) 'smart-other-window))
   (should (eq (key-binding (kbd "C-c o")) 'smart-close-window)))
 
+(ert-deftest emacs-raw/chord-c-c-j-jumps-by-statuscolumn-label ()
+  "C-c j runs the statuscolumn label jump; C-c C-j stays the avy text jump.
+The two are different commands: C-c j moves to a labelled LINE, C-c C-j jumps to
+arbitrary visible TEXT."
+  (require 'statuscolumn nil t)
+  (should (fboundp 'sc-avy-goto-line))
+  (should (eq (key-binding (kbd "C-c j")) 'sc-avy-goto-line))
+  (should (eq (key-binding (kbd "C-c C-j")) 'avy-goto-char-timer)))
+
 (ert-deftest emacs-raw/chord-c-c-control-n-opens-recentf-in-ghostel ()
   "In a live ghostel buffer, C-c C-n resolves to consult-recent-file, not ghostel's hyperlink key.
 Ghostel binds C-c C-n in its own semi-char map, which shadows the global binding, so the

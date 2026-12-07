@@ -353,6 +353,45 @@ so we catch both scroll events and non-scrolling output."
 (defun sc--on-after-change (&rest _) )
 
 ;; ═════════════════════════════════════════════════════════════════════════════
+;;  Jump — type a gutter label to move point to that line
+;; ═════════════════════════════════════════════════════════════════════════════
+;; Restored from the pre-5.1 statuscolumn.  The bolt/jump indicator is gone
+;; (the current line now shows a minor-mode glyph), so this only reads the
+;; labels and moves point.  Bound to C-c j in keybinds.el.
+
+(defun sc-avy-goto-line ()
+  "Jump to a visible line by typing its label (a-z, punctuation).
+Labels are the ones drawn in the statuscolumn gutter; they are read from
+`sc--pairs', which `sc--init' refreshes on every command.  Typing narrows the
+candidates by label prefix; point moves to the line of the unique match and the
+previous position is pushed on the mark ring."
+  (interactive)
+  (sc--init)
+  (let ((candidates (copy-sequence sc--pairs))
+        (input ""))
+    (when (null candidates)
+      (user-error "No visible lines with labels"))
+    (while (cdr candidates)
+      (let ((char (read-key (concat "Jump to label (" input "): "))))
+        (cond
+         ((eq char ?\e) (user-error "Quit"))
+         ((eq char ?\C-g) (keyboard-quit))
+         ((not (or (characterp char) (integerp char)))
+          (user-error "No match"))
+         (t
+          (setq input (concat input (string char)))
+          (setq candidates
+                (cl-remove-if-not
+                 (lambda (c)
+                   (string-prefix-p input (string-trim (car c)) t))
+                 candidates))
+          (when (null candidates) (user-error "No match"))))))
+    (when candidates
+      (push-mark)
+      (goto-char (cdar candidates))
+      (sc--init))))
+
+;; ═════════════════════════════════════════════════════════════════════════════
 ;;  sc-mode
 ;; ═════════════════════════════════════════════════════════════════════════════
 

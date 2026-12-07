@@ -163,8 +163,12 @@ filter)."
   (define-key ghostel-mode-map (kbd "C-c C-j") nil)
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
 
-;; The old statuscolumn jump (C-c M-j -> sc-avy-goto-line) is gone: jumping is
-;; done with C-c C-j above (avy-goto-char-timer).  Do not re-add it here.
+;; C-c j: jump to a visible line by typing its statuscolumn gutter label.  This is
+;; the restored statuscolumn label jump (sc-avy-goto-line); C-c C-j above is the
+;; independent avy text jump.  C-c j is not a passthrough key.
+(global-set-key (kbd "C-c j") #'sc-avy-goto-line)
+(with-eval-after-load 'ghostel
+  (define-key ghostel-semi-char-mode-map (kbd "C-c j") #'sc-avy-goto-line))
 
 ;; Inside the buffer picker (C-c C-l): C-c C-d deletes the HIGHLIGHTED row, not the
 ;; current buffer.  Bound on the picker's own map, which is live only in the picker.
