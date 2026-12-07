@@ -133,80 +133,42 @@ On empty lines (0 characters) returns 󰄰."
      ((= band 7)    "󰪤")
      (t             "󰪤"))))
 
-(defvar sc--mark-map nil
-  "Hash table: buffer position → mark character string.
-Built by `sc--build-mark-map' for the current buffer.")
+;; ── Bookmark icon slot ──────────────────────────────────────────────
+;; The old mark subsystem (marks a-zA-Z, a `?' stub) is removed.  The slot
+;; left of the label/icon now shows a BOOKMARK indicator: the bookmarks plugin
+;; (bookmarks/bookmarks.el) maps this buffer's bookmarks to lines, and
+;; `sc--bookmark-glyph' asks it for the glyph on a line.  No bookmark -> blank.
 
-(defvar sc--recent-marks nil
-  "Alist of (BOL . CHAR) — most recently set mark for each line.")
+(defun sc--bookmark-glyph (pos)
+  "Return the bookmark glyph for the line at POS, or nil when unbookmarked.
+Delegates to the bookmarks plugin; nil while that plugin is not loaded."
+  (when (fboundp 'bookmarks-line-glyph)
+    (let* ((line (line-number-at-pos pos))
+           (map (bookmarks--line-bookmarks (current-buffer))))
+      (bookmarks-line-glyph (gethash line map 0)))))
 
-(defun sc--track-recent-mark (char &optional pos &rest _)
-  (let ((bol (save-excursion
-               (goto-char (or pos (point)))
-               (line-beginning-position))))
-    (setq sc--recent-marks
-          (cl-remove-if (lambda (p) (= (cdr p) char)) sc--recent-marks))
-    (push (cons bol char) sc--recent-marks)
-    (when (> (length sc--recent-marks) 50)
-      (setq sc--recent-marks (cl-subseq sc--recent-marks 0 50)))))
-
-
-
-
-;; ── Mark store accessor ─────────────────────────────────────────────
-;; All mark reads go through `sc--mark-position'.  No mark store exists yet.
-;; Until the replacement store (global, register-backed; see PLAN.md, Phase 1)
-;; exists, every read returns nil and the statuscolumn shows `?' for marked
-;; lines instead of a real glyph.
-;; Replace the body of `sc--mark-position' to wire in the new store.
-
-(defun sc--mark-position (_char)
-  "Return the position of mark CHAR, or nil when no store is available."
-  nil)
-
-(defun sc--mark-store-missing-p ()
-  "Non-nil when no mark store exists.  Currently always true."
-  t)
-
-(defun sc--line-mark-glyph (pos)
-  "Return the mark glyph for the line at POS, or `?' when the store is missing.
-With no store, every visible line shows `?' in the mark column, so the
-broken state is visible rather than silently blank."
-  (if (sc--mark-store-missing-p)
-      "?"
-    (gethash pos sc--mark-map)))
-
-(defun sc--build-mark-map ()
-  "Build map of line-beginning positions to mark glyphs.
-With no mark store, `sc--mark-position' returns nil everywhere, so this map
-is empty and the statuscolumn renders `?' only where a store reports a mark."
-  (setq sc--mark-map (make-hash-table :test 'eql))
-  (dolist (char (append (number-sequence ?a ?z) (number-sequence ?A ?Z)))
-    (let ((pos (sc--mark-position char)))
-      (when (and (numberp pos) (> pos 0) (<= pos (point-max)))
-        (let ((bol (save-excursion
-                     (goto-char pos) (line-beginning-position))))
-          (puthash bol (string char) sc--mark-map))))))
-
-(defun sc--current-str (&optional mark)
-  "Prefix for the current line: sp + sp + (mark or sp) + sp + icon + sp + ┃ + sp."
+(defun sc--current-str (&optional bookmark)
+  "Prefix for the current line: sp + sp + (BOOKMARK or sp) + sp + icon + sp + ┃ + sp.
+BOOKMARK is the bookmark icon glyph (see `sc--bookmark-glyph'), or nil for a
+blank slot."
   (let ((icon (if sc--jump-active "󰠠" (sc--slice-icon))))
     (concat (propertize "  " 'face 'sc-current-face)
-            (if mark (propertize mark 'face 'sc-current-face)
+            (if bookmark (propertize bookmark 'face 'sc-current-face)
               (propertize " " 'face 'sc-current-face))
             (propertize " " 'face 'sc-current-face)
             (propertize icon 'face 'sc-current-face)
             (propertize " " 'face 'sc-current-face)
             (propertize "┣ " 'face 'sc-bump))))
 
-(defun sc--lab-str (label &optional mark)
-  "Prefix: sp + (mark or sp) + sp + label + │ + sp.  8 cells.
-The label is squared for display only (sc--encircle), so a glyph occupies
-1 cell like the ASCII letter it replaces.  LABEL is already padded to
+(defun sc--lab-str (label &optional bookmark)
+  "Prefix: sp + (BOOKMARK or sp) + sp + label + │ + sp.  8 cells.
+BOOKMARK is the bookmark icon glyph (see `sc--bookmark-glyph'), or nil for a
+blank slot.  The label is squared for display only (sc--encircle), so a glyph
+occupies 1 cell like the ASCII letter it replaces.  LABEL is already padded to
 two cells by `sc--label-pad', so it is rendered exactly as given."
   (let ((glyph (sc--encircle label)))
     (concat (propertize "  " 'face 'sc-label-face)
-            (if mark (propertize mark 'face 'sc-label-face)
+            (if bookmark (propertize bookmark 'face 'sc-label-face)
               (propertize " " 'face 'sc-label-face))
             (propertize " " 'face 'sc-label-face)
             (propertize glyph 'face 'sc-label-face)
@@ -264,7 +226,6 @@ between commands, not within them — the delete+create is atomic."
   (setq sc--ovs nil)
   (setq-local line-prefix (sc--sep-str))
   (setq-local wrap-prefix (sc--sep-str))
-  (sc--build-mark-map)
 
   (let* ((win (get-buffer-window (current-buffer)))
          (cur (line-beginning-position)))
@@ -287,14 +248,14 @@ between commands, not within them — the delete+create is atomic."
           ;; Create a fresh overlay for every visible line
           (dolist (pair sc--pairs)
             (let* ((lab (car pair)) (pos (cdr pair))
-                   (mark (sc--line-mark-glyph pos))
+                   (bookmark (sc--bookmark-glyph pos))
                    (ov (sc--make-ov pos)))
               (overlay-put ov 'sc-label lab)
               (if (= pos cur)
                   (progn
-                    (overlay-put ov 'line-prefix (sc--current-str mark))
+                    (overlay-put ov 'line-prefix (sc--current-str bookmark))
                     (overlay-put ov 'wrap-prefix (sc--bump-str)))
-                (overlay-put ov 'line-prefix (sc--lab-str lab mark)))
+                (overlay-put ov 'line-prefix (sc--lab-str lab bookmark)))
               (push ov sc--ovs)))
 
           (setq sc--last-bol cur

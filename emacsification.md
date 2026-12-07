@@ -11,8 +11,11 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:125` | use-package |
-| `buffer-jumper` | plugin | `init.el:104` | use-package |
+| `avy` | plugin | `init.el:131` | use-package |
+| `bookmark` | plugin | `bookmarks/bookmarks.el:33` | require |
+| `bookmarks` | plugin | `init.el:102` | use-package |
+| `buffer-jumper` | plugin | `init.el:110` | use-package |
+| `cl-lib` | built-in | `bookmarks/bookmarks.el:34` | require |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
 | `cl-lib` | built-in | `neoscroll.el:19` | require |
@@ -76,19 +79,22 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `[105;5u` | `?` | `input-decode-map` | `keybinds.el:81` | free | - |
 | `[106;3u` | `?` | `input-decode-map` | `keybinds.el:81` | free | - |
 | `[106;5u` | `?` | `input-decode-map` | `keybinds.el:81` | free | - |
-| `M-y` | `my/yank-clipboard` | `ghostel-semi-char-mode-map` | `keybinds.el:109` | overrides | yank-pop |
-| `?` | `my/ghostel-send-tab` | `ghostel-semi-char-mode-map` | `keybinds.el:114` | overrides | self-insert-command |
-| `C-c C-i` | `my/broot-default-directory` | `global` | `keybinds.el:128` | free | - |
-| `C-c C-n` | `recentf-open` | `global` | `keybinds.el:133` | free | - |
-| `C-c C-n` | `nil` | `ghostel-mode-map` | `keybinds.el:138` | free | - |
-| `C-c C-n` | `nil` | `ghostel-semi-char-mode-map` | `keybinds.el:138` | free | - |
-| `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:148` | free | - |
-| `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:151` | free | - |
-| `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:151` | free | - |
-| `C-c M-j` | `sc-avy-goto-line` | `global` | `keybinds.el:157` | free | - |
-| `C-c M-j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:158` | free | - |
-| `?` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:158` | overrides | self-insert-command |
-| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:164` | free | - |
-| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:173` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:173` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:173` | free | - |
+| `[109;5u` | `?` | `input-decode-map` | `keybinds.el:81` | free | - |
+| `M-y` | `my/yank-clipboard` | `ghostel-semi-char-mode-map` | `keybinds.el:114` | overrides | yank-pop |
+| `?` | `my/ghostel-send-tab` | `ghostel-semi-char-mode-map` | `keybinds.el:119` | overrides | self-insert-command |
+| `C-c C-i` | `my/broot-default-directory` | `global` | `keybinds.el:133` | free | - |
+| `C-c m` | `consult-bookmark` | `global` | `keybinds.el:141` | free | - |
+| `C-c C-m` | `bookmark-set` | `global` | `keybinds.el:142` | free | - |
+| `C-c C-n` | `recentf-open` | `global` | `keybinds.el:147` | free | - |
+| `C-c C-n` | `nil` | `ghostel-mode-map` | `keybinds.el:152` | free | - |
+| `C-c C-n` | `nil` | `ghostel-semi-char-mode-map` | `keybinds.el:152` | free | - |
+| `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:162` | free | - |
+| `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:165` | free | - |
+| `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:165` | free | - |
+| `C-c M-j` | `sc-avy-goto-line` | `global` | `keybinds.el:171` | free | - |
+| `C-c M-j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:172` | free | - |
+| `?` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:172` | overrides | self-insert-command |
+| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:178` | free | - |
+| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:187` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:187` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:187` | free | - |

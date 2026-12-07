@@ -218,41 +218,64 @@ and this Emacs runs in a terminal, so it would not render. Its position segment 
 not `line:col`, and its VCS segment does not show the short commit in the required form.
 Building on `mode-line-format` matches the target exactly.
 
-## Major 5 — Statuscolumn matches the nvim column
+## Major 5 — Bookmarks in the statuscolumn (diverges from nvim)
 
-Goal: the Emacs gutter looks and behaves like `statuscolumn.lua`: static
-top-to-bottom labels, a mark glyph, a search counter, a scrollbar slice icon, and a
-mode glyph on the current line.
+Goal: a bookmark-management system. The statuscolumn shows a bookmark icon on any
+line the current buffer has a bookmark on, replacing the old mark subsystem. The
+Emacs statuscolumn now INTENTIONALLY diverges from `statuscolumn.lua`: marks and
+the `?` stub are gone, replaced by Emacs bookmarks. Search counter and mode glyph
+(nvim elements) are out of scope for this major.
 
-- [ ] **5.1 Audit against nvim.** Write down, per element, what Emacs does now versus
-  nvim (labels, marks, search counter, slice icon, mode glyph, gitsign, wrap icon,
-  bolt icon, current-line bump). Record gaps in this file.
-- [ ] **5.2 Static labels.** Confirm labels are assigned top-to-bottom and stay put
-  as the cursor moves (matches `build_label_map`). Test first.
-- [ ] **5.3 Mark store (replaces the `?` stub).** Design and implement the
-  register-backed mark store that `sc--mark-position` reads. Decision already made:
-  marks are global, like registers. Test first.
-- [ ] **5.4 Mark glyph layout.** Mark glyph at the fixed column left of the label,
-  recency as tiebreaker, `:delmarks` equivalent clears it immediately. Test first.
-- [ ] **5.5 Search counter.** Re-derive the count from isearch (the sole search
-  backend). Shown only while a search is active. Test first.
-- [x] **5.6 Gitsign (diff-hl re-integration).** Render git-change indicators in
-  the left margin, next to the jump labels. The working pre-emacs-raw approach
-  is `diff-hl-margin-mode` (NOT hand-rolled statuscolumn glyphs): diff-hl draws
-  the change glyph into the 2-cell left margin via `display (margin left-margin)`,
-  while statuscolumn draws its jump labels via `line-prefix` — two adjacent
-  columns, no collision. Restored as `diff-hl.el` (loaded after statuscolumn):
-  `diff-hl-margin-symbols-alist` (Nerd Font `+`/`✕`/`↯` glyphs), `global-diff-hl-mode`,
-  `diff-hl-margin-mode`, `diff-hl-flydiff-mode`, themed `diff-hl-margin-*` faces
-  (#ff4400 on #2b2b2b), and `left-margin-width 2`.
-  Tests: `emacs-raw/diff-hl-margin-integration` in root `tests/` (margin/global
-  modes on, symbols alist, width, themed faces). 27/27 root.
-- [ ] **5.7 Slice icon and mode glyph.** Scrollbar-thumb slice icon on the current
-  line, and a mode glyph for the current state. Test first.
-- [ ] **5.8 Colours.** Apply the nvim palette (accent `#ff4400`, background
-  `#2b2b2b`, muted `#8c8c8c`, `#903f16`). Verify live only (rendering is not testable
-  headlessly).
-- [ ] **5.9 Live verification (user).** Confirm the gutter in a real session.
+Design decisions (user sign-off):
+- `C-c m` -> `consult-bookmark` (jump). `C-c C-m` -> `bookmark-set` (was `C-x r m`).
+  In a terminal `C-m` == `RET` (byte 13); Ghostty sends `C-m` as CSI-u `\e[109;5u`,
+  decoded to `?\C-m`. User accepts that `C-c C-m` is therefore the same as `C-c RET`.
+- Icon: single bookmark `󰃀` (U+F00C0), 2+ bookmarks on one line `󰸕` (U+F0E15);
+  same face for both. Colour follows the current-vs-non-current line distinction
+  (`sc-current-face` on the focused line, `sc-label-face` otherwise).
+- Matching: file buffers by canonical `buffer-file-name` (file-truename); non-file
+  buffers by buffer name. Bookmarks whose marker cannot be resolved are skipped.
+- Cache: per-buffer, holds the expensive bookmark enumeration; markers are resolved
+  LIVE each refresh so line positions stay correct through edits. Invalidated on
+  bookmark set/delete/rename, on save, and when the buffer is killed.
+
+- [x] **5.1 Audit against nvim (reframed).** The Emacs gutter diverges by design:
+  marks/glyph stub replaced by bookmarks. Static labels, slice icon, wrap icon,
+  bolt icon, current-line bump match nvim and are kept; search counter and mode
+  glyph are dropped from scope.
+- [x] **5.2 Static labels.** Labels stay assigned top-to-bottom and fixed as the
+  cursor moves (`sc--make-pairs` over visible BOLs). Covered by existing
+  `statuscolumn/tests/` label tests (unique, 2-cell, overflow).
+- [x] **5.3 `bookmarks/` plugin.** New plugin `bookmarks/bookmarks.el` (functions
+  only, no keybinds): per-buffer cache of `(name . marker)`, live-marker line
+  mapping, glyph selection, invalidation, and position sync on save. Tests:
+  `bookmarks/tests/` (`bookmarks-test.el`, run.sh) — 10 tests: line mapping,
+  multi-count, other-file ignore, non-file by name, live marker survives edit,
+  cache shape, invalidation, glyph none/single/multi.
+- [x] **5.4 Statuscolumn integration.** Deleted the entire mark subsystem
+  (`sc--mark-map`, `sc--recent-marks`, `sc--track-recent-mark`,
+  `sc--mark-position`, `sc--mark-store-missing-p`, `sc--line-mark-glyph`,
+  `sc--build-mark-map`); the icon slot now calls `sc--bookmark-glyph` (delegates
+  to the bookmarks plugin). Renamed `mark` -> `bookmark` in
+  `sc--current-str`/`sc--lab-str`. Tests: `statuscolumn/tests/bookmark-glyph-test.el`
+  (3 tests: blank, single, multi) — 20/20 statuscolumn.
+- [x] **5.5 Refresh wiring.** Invalidate + redraw after bookmark set/delete/rename/
+  jump (advice on the bookmark commands) and on buffer kill; `bookmark-set-position`
+  sync on `after-save-hook` so saved positions stay current.
+- [x] **5.6 Gitsign (diff-hl).** `diff-hl-margin-mode` draws change glyphs in the
+  2-cell left margin; restored as `diff-hl.el` (loaded after statuscolumn). Tests:
+  `emacs-raw/diff-hl-margin-integration` (root).
+- [x] **5.7 Slice icon and mode glyph.** Slice icon kept (`sc--slice-icon` on the
+  current line). Mode glyph is out of scope (no vim modes; Evil is gone) — dropped
+  from the nvim-parity goal by decision.
+- [x] **5.8 Keybinds + load.** `C-c m` ->
+  `consult-bookmark`, `C-c C-m` -> `bookmark-set`; decoder `\e[109;5u` added to
+  `my/install-csi-u-decoders`; `bookmarks` loaded in init.el after statuscolumn.
+- [ ] **5.9 Live verification (user).** In a real session: set a bookmark with
+  `C-c C-m` and confirm `󰃀` appears on that line (focused and unfocused); put a
+  second bookmark on the same line and confirm `󰸕`; jump with `C-c m`; confirm the
+  icon follows edits and clears when the bookmark is deleted.
+
 
 ## Major 6 — Statusline (modeline) in the lualine style
 

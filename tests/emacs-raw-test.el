@@ -86,6 +86,14 @@ Dead EVIL-DISABLED blocks are removed, not kept as commented code."
   (should (eq (key-binding (kbd "M-s f")) 'consult-find))
   (should (eq (key-binding (kbd "C-;"))  'embark-act)))
 
+(ert-deftest emacs-raw/bookmark-bindings ()
+  "C-c m jumps to a bookmark; C-c C-m sets one; the C-m decoder is installed."
+  (should (eq (key-binding (kbd "C-c m"))   'consult-bookmark))
+  (should (eq (key-binding (kbd "C-c C-m")) 'bookmark-set))
+  ;; Ghostty sends C-m as CSI-u \e[109;5u; it must decode to ?\C-m (byte 13).
+  (should (equal (lookup-key input-decode-map "\e[109;5u") (vector ?\C-m)))
+  (should (featurep 'bookmarks)))
+
 (ert-deftest emacs-raw/compose-bindings ()
   "Compose-mode keys are bound in the compose mode's keymap."
   (with-temp-buffer

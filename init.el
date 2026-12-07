@@ -97,6 +97,12 @@
   :demand t
   :config
   (global-sc-mode 1))
+;; bookmarks: maps Emacs bookmarks to statuscolumn lines (the gutter icon).
+;; Loaded after statuscolumn so sc--bookmark-glyph can delegate to it.
+(use-package bookmarks
+  :ensure nil
+  :load-path (lambda () (expand-file-name "bookmarks" my/init-dir))
+  :demand t)
 (my/load-module "neoscroll.el")      ;; smooth animated scrolling
 ;; buffer-jumper: buffer picker + tab bar.  Options are set explicitly here.
 ;; :after vai orders the load; buffer-jumper also checks for vai at runtime

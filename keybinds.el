@@ -87,7 +87,12 @@ filter)."
   (with-selected-frame (or frame (selected-frame))
     (define-key input-decode-map "\e[105;5u" (vector ?\C-i))
     (define-key input-decode-map "\e[106;5u" (vector ?\C-j))
-    (define-key input-decode-map "\e[106;3u" (vector (+ ?j (ash 1 27))))))
+    (define-key input-decode-map "\e[106;3u" (vector (+ ?j (ash 1 27))))
+    ;; C-m (Ctrl+m).  In a terminal C-m is the same byte as RET (13); Ghostty
+    ;; sends it as CSI-u \e[109;5u.  Decode to ?\C-m (13), which is what
+    ;; (kbd "C-c C-m") produces, so the single binding below matches.  (User
+    ;; accepted that C-c C-m is therefore indistinguishable from C-c RET.)
+    (define-key input-decode-map "\e[109;5u" (vector ?\C-m))))
 
 ;; Install on the current terminal now (covers the daemon's own frame and any
 ;; frame present at load), and on every future client frame.
@@ -126,6 +131,15 @@ filter)."
 ;; C-c C-i: broot file manager toggle (broot/broot.el).  Not a passthrough key, so
 ;; it works inside a terminal too: it opens broot, or closes it and cds the terminal.
 (global-set-key (kbd "C-c C-i") #'my/broot-default-directory)
+
+;; ── Bookmarks ──────────────────────────────────────────────────
+;; C-c m: jump to a bookmark (consult-bookmark).
+;; C-c C-m: set a bookmark (bookmark-set; the old C-x r m).  Both are chords
+;; under the C-c prefix: `m' (109 ASCII) and `C-m' (13 / RET) are distinct keys.
+;; The CSI-u decoder turns Ghostty's C-m into ?\C-m so C-c C-m matches in a
+;; terminal (see my/install-csi-u-decoders).
+(global-set-key (kbd "C-c m")   #'consult-bookmark)
+(global-set-key (kbd "C-c C-m") #'bookmark-set)
 ;; avy text movement: C-c C-j jumps point to any visible text by typing a few characters.
 ;; Works inside terminals too.
 ;; C-c C-n: open a recently used file (recentf).  Not a passthrough key, so it works in
