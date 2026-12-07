@@ -194,6 +194,17 @@ shadowed the global my/ghostel-new binding."
   (should (eq (key-binding (kbd "C-c C-o")) 'smart-other-window))
   (should (eq (key-binding (kbd "C-c o")) 'smart-close-window)))
 
+(ert-deftest emacs-raw/titlebar-mode-is-on ()
+  "titlebar-mode is enabled and builds BUFFER : DEFAULT-DIRECTORY.
+Emacs does not send a title escape for TTY frames, so this plugin supplies the
+OSC 2 sequence that makes the terminal window title track the buffer."
+  (require 'titlebar nil t)
+  (should (bound-and-true-p titlebar-mode))
+  (with-temp-buffer
+    (rename-buffer "TITLE-BUF" t)
+    (setq default-directory "/tmp/titlecheck/")
+    (should (equal (titlebar--format) "TITLE-BUF : /tmp/titlecheck/"))))
+
 (ert-deftest emacs-raw/chord-c-c-j-jumps-by-statuscolumn-label ()
   "C-c j runs the statuscolumn label jump; C-c C-j stays the avy text jump.
 The two are different commands: C-c j moves to a labelled LINE, C-c C-j jumps to

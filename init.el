@@ -128,6 +128,15 @@
 ;; fireline: custom bottom bar (thumb, line:col, branch:commit).  Loaded after statuscolumn
 ;; so the thumb icon exists.  Not yet the active mode line; see PLAN.md Major 4.3.
 (my/load-module "fireline/fireline.el")
+;; titlebar: sets the terminal window title ("BUFFER : DEFAULT-DIRECTORY") via
+;; OSC 2.  Emacs never sends a title escape for TTY frames, so without this the
+;; terminal (Ghostty) keeps its own default title.  Loaded before keybinds.
+(use-package titlebar
+  :ensure nil
+  :load-path (lambda () (expand-file-name "titlebar" my/init-dir))
+  :demand t
+  :config
+  (titlebar-mode 1))
 (use-package avy
   :demand t
   :custom

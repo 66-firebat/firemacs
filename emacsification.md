@@ -11,7 +11,7 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:131` | use-package |
+| `avy` | plugin | `init.el:140` | use-package |
 | `bookmark` | plugin | `bookmarks/bookmarks.el:33` | require |
 | `bookmarks` | plugin | `init.el:102` | use-package |
 | `buffer-jumper` | plugin | `init.el:110` | use-package |
@@ -20,6 +20,7 @@ over the files that `init.el` loads.
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
 | `cl-lib` | built-in | `neoscroll.el:19` | require |
 | `cl-lib` | built-in | `statuscolumn/statuscolumn.el:18` | require |
+| `cl-lib` | built-in | `titlebar/titlebar.el:20` | require |
 | `consult` | plugin | `completion.el:33` | use-package |
 | `diff-hl` | plugin | `diff-hl.el:14` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
@@ -36,6 +37,8 @@ over the files that `init.el` loads.
 | `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
 | `subr-x` | built-in | `fireline/fireline.el:17` | require |
 | `subr-x` | built-in | `statuscolumn/statuscolumn.el:19` | require |
+| `subr-x` | built-in | `titlebar/titlebar.el:21` | require |
+| `titlebar` | plugin | `init.el:134` | use-package |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:33` | require |
 | `vai` | plugin | `init.el:85` | use-package |
