@@ -199,9 +199,21 @@ The previous buffer is the native most-recently-used choice, `other-buffer'."
       (switch-to-buffer (other-buffer buf))
       (kill-buffer buf))))
 
+(defun my/ct--remove-window-headers ()
+  "Clear every window's tabline header: the window parameter and its local header."
+  (dolist (w (window-list))
+    (when (window-live-p w)
+      (set-window-parameter w 'my/tabline-header nil)
+      (with-selected-window w
+        (kill-local-variable 'header-line-format)))))
+
 (defun buffer-jumper-apply-tabline-setting ()
-  "Turn the tab bar on or off to match `buffer-jumper-tabline-enable'."
-  (tabline-mode (if buffer-jumper-tabline-enable 1 -1)))
+  "Turn the tab bar on or off to match `buffer-jumper-tabline-enable'.
+Turning it off also removes every window's header, so nothing is left behind."
+  (if buffer-jumper-tabline-enable
+      (tabline-mode 1)
+    (tabline-mode -1)
+    (my/ct--remove-window-headers)))
 
 (defcustom tabline-display-line-format 'header-line-format
   "Variable used to display the tabline."
@@ -505,6 +517,12 @@ switch.  Then every live window is redrawn, so the other windows' labels shift
                 (buffer-list))))                                         ; CLOSE 1 (mapcar) CLOSE 1 (delq)
 
 (defun my/ct--update-all-windows ()
+  "Refresh every window's header, unless the tabline is disabled.
+When disabled, no header is installed, so new windows stay blank."
+  (when buffer-jumper-tabline-enable
+    (my/ct--update-all-windows-1)))
+
+(defun my/ct--update-all-windows-1 ()
   "Refresh tab data for every live window, and give each its own tabline header."
   (dolist (win (window-list))                                           ; OPEN 1 (dolist)
     (when (window-live-p win)                                           ; OPEN 1 (when)

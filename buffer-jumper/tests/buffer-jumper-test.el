@@ -56,6 +56,34 @@
     (buffer-jumper-apply-tabline-setting)
     (should-not tabline-mode)))
 
+(ert-deftest buffer-jumper/tabline-disabled-removes-window-headers ()
+  "Disabling the tabline clears every window's tabline header, not just the flag."
+  (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir) nil 'nomessage)
+  (unwind-protect
+      (progn
+        (let ((buffer-jumper-tabline-enable t))
+          (buffer-jumper-apply-tabline-setting))
+        (let ((buffer-jumper-tabline-enable nil))
+          (buffer-jumper-apply-tabline-setting))
+        (dolist (w (window-list))
+          (should-not (window-parameter w 'my/tabline-header))))
+    ;; Leave no tabline state behind for later tests.
+    (setq my/ct--mru-store nil)))
+
+(ert-deftest buffer-jumper/disabled-tabline-installs-no-headers-on-new-windows ()
+  "With the tabline disabled, a NEW window gets no header from the refresh hooks."
+  (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir) nil 'nomessage)
+  (let ((buffer-jumper-tabline-enable nil))
+    (buffer-jumper-apply-tabline-setting)
+    (unwind-protect
+        (progn
+          (delete-other-windows)
+          (split-window-right)
+          (my/ct--update-all-windows)
+          (dolist (w (window-list))
+            (should-not (window-parameter w 'my/tabline-header))))
+      (delete-other-windows))))
+
 (ert-deftest buffer-jumper/tabline-enabled-by-option ()
   "With buffer-jumper-tabline-enable t, the tabline is enabled."
   (load (expand-file-name "buffer-jumper.el" buffer-jumper-test--plugin-dir) nil 'nomessage)

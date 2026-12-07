@@ -18,7 +18,9 @@
 (defmacro per-window-tabline-test--with-two-windows (w1 w2 &rest body)
   "Run BODY with W1 and W2 bound to two side-by-side windows, sole frame content."
   (declare (indent 2))
-  `(let ((,w1 nil) (,w2 nil))
+  `(let ((,w1 nil) (,w2 nil)
+         ;; These tests exercise the ENABLED design, whatever the user's current setting.
+         (buffer-jumper-tabline-enable t))
      (setq my/ct--mru-store nil)
      (delete-other-windows)
      (setq ,w1 (selected-window))

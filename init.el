@@ -97,7 +97,7 @@
   :after vai
   :demand t
   :custom
-  (buffer-jumper-tabline-enable t)              ; show the tab bar
+  (buffer-jumper-tabline-enable nil)           ; tab bar disabled for now (revisit later)
   (buffer-jumper-picker-initial-rank 2)         ; picker starts on the previous buffer
   (buffer-jumper-exclude-buffers '("*scratch*" "*Messages*"))
   :config
