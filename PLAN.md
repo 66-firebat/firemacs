@@ -199,9 +199,11 @@ stock `mode-line-format`, not doom-modeline (see the decision recorded below).
    Branch and short commit from `git` run in the buffer's directory,
   cached per buffer and refreshed on save/focus, so redisplay never blocks. Fallback
   icon when outside a repo. Tests with a temp git repo and a non-repo directory.
-- [ ] **4.5 Theme.** Apply the nvim lualine palette (accent `#ff4400`, background
-  `#2b2b2b`, dim `#903f16`) to the bar and to the tabline; active and inactive windows
-  distinct. Keep the bar a single line.
+- [x] **4.5 Theme (built).** nvim lualine palette applied: bar and tabline on `#2b2b2b`
+  with `#ff4400` accent; every bar cell carries an explicit background; mode-line faces
+  set to `#2b2b2b`. Picker: input line `#ff4400` on `#2b2b2b`; selected row `#2b2b2b` on
+  `#1bfd9c`. Decision (user): inactive windows stay UNDIMMED, so the `#903f16` dim is
+  not applied. Keep the bar a single line.
 - [ ] **4.6 Live verification (user).** Confirm the tabline group count, the bar contents,
   and the git segment in a real repo and outside one.
 
