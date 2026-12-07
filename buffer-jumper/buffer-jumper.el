@@ -375,15 +375,62 @@ LABELS is accepted for the spec's shape; the tab strings already carry them."
 ;; All reads are immediately copy-tree'd to eliminate any chance
 ;; of cons-cell sharing between windows.
 
-(defun my/ct--get-data (&optional window)
-  "Return the tab-data plist for WINDOW."
-  (or (copy-tree (window-parameter (or window (selected-window)) 'my/tabline-data))
+(defvar my/ct--mru-store nil
+  "The single shared tab data plist (MRU, groups, selection).
+One list for the whole session, as in nvim: every window reads and writes it.
+Only the tabline DISPLAY is per window (see `my/ct--install-window-header').")
+
+(defun my/ct--mru-store-get ()
+  "Return a copy of the shared tab data plist, or an empty one."
+  (or (copy-tree my/ct--mru-store)
       (list :groups nil :selected nil :mru nil :scroll nil)))
 
-(defun my/ct--put-data (plist &optional window)
-  "Store PLIST as tab data for WINDOW."
-  (set-window-parameter (or window (selected-window)) 'my/tabline-data
-                        (copy-tree plist)))
+;; ── Shared MRU helpers (one list for the whole session) ─────────────────────
+(defun my/ct--mru-list ()
+  "Return the one shared MRU as a flat list of live buffers, most recent first.
+Built from the shared `:mru' groups, so it is the same for every window."
+  (let ((out '()))
+    (dolist (cell (plist-get my/ct--mru-store :mru))
+      (dolist (b (cdr cell))
+        (when (and (buffer-live-p b) (not (memq b out)))
+          (push b out))))
+    (nreverse out)))
+
+(defun my/ct--rank-of-buffer (buffer)
+  "Return BUFFER's 1-based global MRU rank, or nil if it is not in the shared MRU."
+  (let ((i 0) (rank nil))
+    (dolist (b (my/ct--mru-list))
+      (setq i (1+ i))
+      (when (and (null rank) (eq b buffer)) (setq rank i)))
+    rank))
+
+(defun my/ct--rank-of-name (name)
+  "Return the global MRU rank of the buffer named NAME, or nil."
+  (let ((b (get-buffer name)))
+    (and b (my/ct--rank-of-buffer b))))
+
+(defun my/ct--run-mru-hook ()
+  "Cross-window refresh: the shared MRU changed, so every window re-renders.
+Only the SELECTED window's buffer promotes in the shared MRU (as nvim's BufEnter
+does).  Other windows must not re-promote their own buffers, or they undo the
+switch.  Then every live window is redrawn, so the other windows' labels shift
+(the aa->ss change)."
+  (let ((sel (selected-window)))
+    (when (window-live-p sel)
+      (my/ct--update-window sel)))
+  (dolist (win (window-list))
+    (when (window-live-p win)
+      (unless (window-parameter win 'my/tabline-header)
+        (my/ct--install-window-header win))
+      (force-window-update win))))
+
+(defun my/ct--get-data (&optional _window)
+  "Return the shared tab-data plist.  WINDOW is accepted for callers but ignored."
+  (my/ct--mru-store-get))
+
+(defun my/ct--put-data (plist &optional _window)
+  "Store PLIST as the shared tab data.  WINDOW is accepted but ignored."
+  (setq my/ct--mru-store (copy-tree plist)))
 
 (defun my/ct--groups (&optional window)
   (plist-get (my/ct--get-data window) :groups))
@@ -458,10 +505,12 @@ LABELS is accepted for the spec's shape; the tab strings already carry them."
                 (buffer-list))))                                         ; CLOSE 1 (mapcar) CLOSE 1 (delq)
 
 (defun my/ct--update-all-windows ()
-  "Refresh tab data for every live window."
+  "Refresh tab data for every live window, and give each its own tabline header."
   (dolist (win (window-list))                                           ; OPEN 1 (dolist)
     (when (window-live-p win)                                           ; OPEN 1 (when)
-      (my/ct--update-window win))))                                     ; CLOSE 2 (when, dolist)
+      (my/ct--update-window win)
+      (unless (window-parameter win 'my/tabline-header)
+        (my/ct--install-window-header win)))))                          ; CLOSE 2 (when, dolist)
 
 ;; ╔══════════════════════════════════════════════════════════════╗
 ;; ║  SECTION 5 — Tab rendering (completely self-built)         ║
@@ -498,8 +547,11 @@ The count glyph is the number of live buffers in the window's current group."
          (cur-buf (window-buffer window))
          (cur-group (car (my/tab-group-for-buffer cur-buf)))
          (groups (my/ct--render-groups window))
-         (bufs (cl-remove-if-not #'buffer-live-p
-                                 (cdr (assoc cur-group groups))))
+         (members (cl-remove-if-not #'buffer-live-p
+                                    (cdr (assoc cur-group groups))))
+         ;; This window's own buffer is leftmost (rank 1 on this bar); the rest keep
+         ;; their GLOBAL MRU order.  A local copy: the shared list is never reordered.
+         (bufs (cons cur-buf (remq cur-buf members)))
          (count-glyph (string-trim-left (my/ct--count-str (length bufs))))
          (tabs (let ((rank 0))
                  (mapcar (lambda (b)
@@ -623,13 +675,25 @@ With BACKWARD non-nil, cycle to the previous tab."
 ;; ── Enable tabline minor mode (for keybindings) ────────
 (buffer-jumper-apply-tabline-setting)
 
-;; ── Set our custom header-line-format ──────────────────────
-(let ((fmt-var (or (and (boundp 'tabline-display-line-format)           ; OPEN 2 (let, or)
-                        (symbol-value 'tabline-display-line-format))
-                   'header-line-format)))
-  ;; The spec bar (my/ct--render-spec-string) carries the group marker and count,
-  ;; so the header is that one element.  The old separate group icon is not used.
-  (set-default fmt-var (list '(:eval (my/ct--eval-tabbar)))))
+(defun my/ct--install-window-header (window)
+  "Give WINDOW its own tabline header, built from WINDOW itself.
+Each window gets a distinct header form (its own copy, not a shared global), so the
+bar never has to guess which window it is drawing.  The form is also stored as the
+window parameter `my/tabline-header' so it can be inspected and replaced per window."
+  (let* ((form (list (list :eval (list 'my/ct--render-tabbar-for-window
+                                       (list 'quote window)))))
+         (fmt-var (or (and (boundp 'tabline-display-line-format)
+                           (symbol-value 'tabline-display-line-format))
+                      'header-line-format)))
+    (set-window-parameter window 'my/tabline-header form)
+    (with-selected-window window
+      (set (make-local-variable fmt-var) form))
+    form))
+
+(defun my/ct--render-tabbar-for-window (window)
+  "Header :eval target: render the spec bar for WINDOW (not a guessed window)."
+  (when (window-live-p window)
+    (my/ct--render-tabbar window)))
 
 ;; ── Window deletion cleanup ─────────────────────────────────
 (add-hook 'window-deletions-functions
@@ -638,12 +702,14 @@ With BACKWARD non-nil, cycle to the previous tab."
 
 ;; ── Post-command live update ────────────────────────────────
 (defun my/ct--force-update ()
-  "Refresh tab data, force redisplay on post-command-hook."
+  "Refresh tab data and redraw every window when the shared MRU changes."
   (when (and tabline-mode (not (minibufferp)))
-    (my/ct--update-window (selected-window))
-    (force-window-update (selected-window))))
+    (my/ct--run-mru-hook)))
 
 (add-hook 'post-command-hook #'my/ct--force-update)
+
+;; ── Per-window headers on layout change (each new window gets its own copy) ──
+(add-hook 'window-configuration-change-hook #'my/ct--update-all-windows)
 
 ;; ── Initial update ──────────────────────────────────────────
 (my/ct--update-all-windows)

@@ -106,18 +106,18 @@
 ;; ---------------------------------------------------------------------------
 
 (ert-deftest tabline/header-line-is-spec-bar-only ()
-  "The header line has one :eval element, the spec bar, and no old group-icon element."
-  (let ((elems (default-value 'header-line-format)))
-    (should-not (cl-some (lambda (e) (and (consp e) (eq (car e) :eval)
-                                         (equal (cadr e) '(my/ct--eval-group-icon))))
-                         elems))
-    (should (cl-some (lambda (e) (and (consp e) (eq (car e) :eval)
-                                      (equal (cadr e) '(my/ct--eval-tabbar))))
-                     elems))))
+  "Each window's header is the spec bar alone: it renders the window's own bar, no group icon."
+  (let* ((win (selected-window))
+         (form (my/ct--install-window-header win)))
+    ;; The window's header is the single per-window :eval form, and it is the spec bar
+    ;; (my/ct--render-tabbar-for-window), not the old group-icon element.
+    (should (window-parameter win 'my/tabline-header))
+    (should (equal form (window-parameter win 'my/tabline-header)))
+    (should (string-match-p "my/ct--render-tabbar-for-window"
+                            (prin1-to-string form)))
+    (should-not (string-match-p "my/ct--eval-group-icon"
+                                (prin1-to-string form)))))
 
-;; ---------------------------------------------------------------------------
-;;  Filetype icon after each tab (nvim: R.filetype_icon, placed after the name).
-;; ---------------------------------------------------------------------------
 
 (ert-deftest tabline/tab-text-ends-with-filetype-icon ()
   "Each tab ends with the buffer's filetype icon, separated by two spaces (tabs.lua)."
