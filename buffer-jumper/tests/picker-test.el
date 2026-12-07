@@ -246,3 +246,16 @@ C-c C-k stays the global buffer kill everywhere."
 
 (provide 'picker-test)
 ;;; picker-test.el ends here
+
+;; ---------------------------------------------------------------------------
+;;  Picker header line ("1/4    Buffer:"): #2b2b2b background, #1bfd9c foreground.
+;;  Set by the faces the minibuffer prompt and the minibuffer draw with.
+;; ---------------------------------------------------------------------------
+
+(ert-deftest picker/header-line-background-is-dark ()
+  "The picker's input line (prompt + count) sits on #2b2b2b."
+  (should (equal (face-attribute 'minibuffer-prompt :background nil t) "#2b2b2b")))
+
+(ert-deftest picker/header-line-foreground-is-accent ()
+  "The picker's input line text is #1bfd9c (the nvim accent; #1bfd9 is not a valid colour)."
+  (should (equal (face-attribute 'minibuffer-prompt :foreground nil t) "#1bfd9c")))
