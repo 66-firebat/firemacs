@@ -137,10 +137,9 @@ switch windows.  Always asks first.  Killing a terminal also ends its process."
             items))
 
 ;; The picker's input line ("1/4    Buffer:") is the minibuffer prompt, drawn with
-;; `minibuffer-prompt'.  Give it the picker palette: #2b2b2b background and the
-;; #1bfd9c accent (the nvim accent colour) as the text.
+;; `minibuffer-prompt'.  Dark #2b2b2b background with the #ff4400 orange text.
 (set-face-attribute 'minibuffer-prompt nil
-                    :background "#2b2b2b" :foreground "#1bfd9c")
+                    :background "#2b2b2b" :foreground "#ff4400")
 
 (defvar buffer-jumper-picker-map
   (let ((map (make-sparse-keymap)))
