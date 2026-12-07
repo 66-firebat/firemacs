@@ -275,6 +275,86 @@ Design decisions (user sign-off):
   `C-c C-m` and confirm `󰃀` appears on that line (focused and unfocused); put a
   second bookmark on the same line and confirm `󰸕`; jump with `C-c m`; confirm the
   icon follows edits and clears when the bookmark is deleted.
+- [ ] **5.1 Minor-mode indicator in place of the scroll thumb.** Remove the
+  scrollbar-thumb icon entirely (`sc--slice-icon`, and the dead
+  `sc--line-slice-icon`) and put a MINOR-MODE INDICATOR in that same glyph slot
+  on the current line (`sc--current-str`). The indicator is minor-mode specific:
+  a map from the most common Emacs minor modes to Nerd Font glyphs, implemented
+  as a FUNCTION (not a static variable), with a fallback glyph used when the
+  active mode is not in the map.
+  - Fallback glyph: PLACEHOLDER Nerd Font glyph for now; the user will hand-edit
+    the final codepoints later. ALL glyphs in the map are placeholders too --
+    each must be a DISTINCT codepoint so they are visually distinguishable while
+    the user swaps them in.
+  - Mode set is EXACTLY these six; anything not in the map (including buffers
+    with NO mapped minor mode active) falls back to the fallback glyph:
+    `ghostel-char-mode`, `ghostel-comint-mode`, `ghostel-emacs-mode`,
+    `ghostel-line-mode`, `shift-select-mode`, `rectangle-mark-mode`.
+    (`transient-mark-mode` was dropped -- too noisy, it is on in every buffer.)
+    No other modes are mapped (no "common modes" list, no ignore list needed).
+  - PRIORITY RANKING lives IN the map (position in the ordered list = priority,
+    first match wins). When multiple mapped minor modes are active, the single
+    highest-priority active mode decides the glyph. Confirmed priority order:
+    1. `ghostel-emacs-mode`  (ranked highest of the ghostel family by request)
+    2. `ghostel-char-mode`
+    3. `ghostel-comint-mode`
+    4. `ghostel-line-mode`
+    5. `rectangle-mark-mode`
+    6. `shift-select-mode`   (last: on by default globally, must not outrank
+                              the ghostel modes)
+  - `sc--jump-active` and its bolt glyph `󰠠` are to be REMOVED, provided the
+    removal breaks nothing (user no longer wants jump indicators in the
+    statuscolumn; jumps are done with `C-c C-j` -> `avy-goto-char-timer`).
+    Audit result: the flag is referenced only inside `statuscolumn.el` --
+    `sc--current-str` (glyph override), the `defvar-local` at 213, and the two
+    jump commands.  BUT it is NOT purely cosmetic and NOT unbound:
+      * `C-c M-j` is still bound in `keybinds.el` (global + ghostel-semi-char
+        map) to `sc-avy-goto-line`, which `let`-binds / sets `sc--jump-active`
+        and calls `sc--init` around the jump (the flag drives redraws there).
+      * `sc-avy-goto-char-2` is defined but bound NOWHERE (dead already).
+    So removal needed a decision: (a) delete the bolt glyph only and keep the
+    flag for the redraw contract, or (b) also delete the jump commands and their
+    bindings.
+  - DECIDED (option c): remove the bolt glyph AND delete both jump commands
+    (`sc-avy-goto-line`, `sc-avy-goto-char-2`) plus the `C-c M-j` bindings in
+    `keybinds.el` (global + `ghostel-semi-char-mode-map`, including the raw
+    `(vector 3 (+ ?j (ash 1 27)))` ghostel entry).  With the commands gone,
+    `sc--jump-active` and its `defvar-local` are deleted too.  statuscolumn
+    becomes label-rendering + indicator only; all jumping goes through
+    `C-c C-j` -> `avy-goto-char-timer`.  Tests referencing `C-c M-j` /
+    `sc-avy-goto-line` must be updated, and `emacsification.md` regenerated.
+  - Face: keep `sc-current-face` (`#ff4400` on `#2b2b2b`) for the indicator
+    glyph.  Single colour for all mapped modes -- only the glyph SHAPE
+    distinguishes them; no per-mode faces.  Confirmed by user.
+  - Only ONE glyph is ever shown: the highest-priority active mapped mode, or
+    the fallback.  Never a concatenation of multiple mode glyphs.  Confirmed.
+    The slot is 1 cell wide; the glyph must be width 1 to preserve the 8-cell
+    prefix alignment -- a test must assert `string-width` of every mapped glyph
+    (and the fallback) is exactly 1, failing loudly otherwise, so a bad
+    hand-swapped codepoint cannot silently break alignment.
+  - There are SIX mapped minor modes plus the fallback, so SEVEN placeholder
+    codepoints in total, all distinct.
+  - Implementation shape (confirmed): one place holds everything -- an ordered
+    `defconst sc--minor-mode-icons` (alist, `(MODE . CODEPOINT)`, position IS
+    priority) plus a `defconst sc--minor-mode-fallback` (codepoint) immediately
+    below it, with a short comment header.  The LOOKUP is the function
+    `sc--minor-mode-glyph` (zero-arg, reads the current buffer's modes, returns
+    the width-1 glyph string; falls back when nothing matches).  The table stays
+    a `defconst`, not a function.
+  - Placeholder codepoints: arbitrary but DISTINCT, chosen by the implementer.
+    The plan records the exact line numbers/locations once implemented so the
+    user can hand-edit them in one spot.
+  - TIE-BREAK: when two modes have the SAME priority, break the tie in
+    ALPHABETICAL order by mode name (`string<` on `symbol-name`).
+  - Test-first: a new `statuscolumn/tests/` case must pin the mapping function
+    (known mode -> expected glyph, unknown mode -> fallback) and the
+    multiple-modes-active precedence rule.
+- [x] **5.11 (superseded) Scroll-thumb character-offset bug.** Originally logged
+  as a defect: `sc--slice-icon` derived its band from the CHARACTER offset
+  (`(1- (point)) / (1- (point-max))`) instead of line position, so a single very
+  long line pinned the thumb to the bottom band for every following line. Moot
+  now: the thumb is removed outright in 5.1 above and replaced by the minor-mode
+  indicator.
 
 
 ## Major 6 — Statusline (modeline) in the lualine style

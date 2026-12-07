@@ -99,10 +99,43 @@ each with a hardcoded leading space)."
 ;;  Thumb segment
 ;; ---------------------------------------------------------------------------
 
-(ert-deftest fireline/thumb-uses-statuscolumn-slice-icon ()
-  "The thumb icon is the statuscolumn's slice icon, so the two always match."
-  (cl-letf (((symbol-function 'sc--slice-icon) (lambda () "THUMB")))
-    (should (equal (fireline-thumb-string) "THUMB"))))
+(ert-deftest fireline/scroll-thumb-icon-is-owned-here ()
+  "fireline owns the scroll thumb; it no longer borrows statuscolumn's icon."
+  (should (fboundp 'fireline-scroll-thumb-icon))
+  (should-not (fboundp 'fireline-thumb-string)))
+
+(ert-deftest fireline/scroll-thumb-icon-has-eight-distinct-bands ()
+  "The thumb uses circle-slice_1..8 (U+F0A9E..U+F0AA5), one per eighth."
+  (let ((glyphs nil))
+    (dotimes (k 8)
+      (with-temp-buffer
+        (insert (make-string 800 ?x))
+        (let ((max (1- (point-max))))
+          ;; Land in the middle of band K: (point-1)/max == (k+0.5)/8.
+          (goto-char (+ 1 (round (* (/ (float (+ k 0.5)) 8) max))))
+          (let ((g (fireline-scroll-thumb-icon)))
+            (should (= (string-width g) 1))
+            (push g glyphs)))))
+    (should (= (length glyphs) 8))
+    (should (= (length (delete-dups (copy-sequence glyphs))) 8))
+    ;; The glyphs are exactly the circle-slice_1..8 codepoint range.
+    (should (equal (sort (mapcar (lambda (g) (aref g 0)) glyphs) #'<)
+                   (number-sequence #xF0A9E #xF0AA5)))))
+
+(ert-deftest fireline/scroll-thumb-icon-at-start-and-end ()
+  "The first position yields the top-band glyph and the last the bottom one."
+  (let (top bottom)
+    (with-temp-buffer
+      (insert (make-string 10 ?x))
+      (goto-char (point-min))
+      (setq top (fireline-scroll-thumb-icon)))
+    (with-temp-buffer
+      (insert (make-string 10 ?x))
+      (goto-char (point-max))
+      (setq bottom (fireline-scroll-thumb-icon)))
+    (should-not (equal top bottom))
+    (should (= (string-width top) 1))
+    (should (= (string-width bottom) 1))))
 
 ;; ---------------------------------------------------------------------------
 ;;  Assembled bar
@@ -115,24 +148,23 @@ each with a hardcoded leading space)."
       (setq default-directory (file-name-as-directory dir))
       (insert "alpha\n")
       (goto-char (point-min))
-      (cl-letf (((symbol-function 'sc--slice-icon) (lambda () "THUMB")))
-        (let* ((bar (fireline-bar-string))
-               (t-pos (string-match "THUMB" bar))
+      (let* ((thumb (fireline-scroll-thumb-icon))
+             (bar (fireline-bar-string))
+             (t-pos (string-match (regexp-quote thumb) bar))
                (p-pos (string-match "   1:   1" bar))
                (g-pos (string-match "main :" bar)))
           (should (and t-pos p-pos g-pos))
           (should (< t-pos p-pos))
-          (should (< p-pos g-pos)))))))
+          (should (< p-pos g-pos))))))
 
 (ert-deftest fireline/bar-uses-fallback-outside-git ()
   "Outside a repo the git slot shows the fallback icon, not a branch name."
   (fireline-test--with-plain-dir
     (with-temp-buffer
       (setq default-directory (file-name-as-directory dir))
-      (cl-letf (((symbol-function 'sc--slice-icon) (lambda () "THUMB")))
-        (let ((bar (fireline-bar-string)))
-          (should (string-match-p (regexp-quote fireline-no-git-icon) bar))
-          (should-not (string-match-p "main :" bar)))))))
+      (let ((bar (fireline-bar-string)))
+        (should (string-match-p (regexp-quote fireline-no-git-icon) bar))
+        (should-not (string-match-p "main :" bar))))))
 
 (ert-deftest fireline/is-the-active-mode-line ()
   "fireline-mode-line must be in the global mode-line-format, so every buffer shows the bar."
@@ -188,7 +220,7 @@ each with a hardcoded leading space)."
   "Section A (the thumb) is #ff4400 on #2b2b2b, bold.
 Loads the real statuscolumn so the thumb glyph exists, then checks ITS face."
   (load (expand-file-name "../statuscolumn/statuscolumn.el" fireline-test--root) nil 'nomessage)
-  (let ((thumb (fireline-thumb-string)))
+  (let ((thumb (fireline-scroll-thumb-icon)))
     (should (> (length thumb) 0))
     ;; The bar starts with one padding space, so the thumb is at index 1.
     (let* ((s (fireline-bar-string))
@@ -258,15 +290,15 @@ Plain cells are #2b2b2b; the orange block (section B) is #ff4400, as in lualine.
   (let ((s (substring-no-properties (fireline-bar-string))))
     (should (string-prefix-p " " s))
     (should-not (string-prefix-p "  " s))
-    (should (string-prefix-p (concat " " (fireline-thumb-string) " ") s))))
+    (should (string-prefix-p (concat " " (fireline-scroll-thumb-icon) " ") s))))
 
 (ert-deftest fireline/one-space-between-thumb-and-position ()
   "After the thumb there is one space, then the start cap and the position (no double gap).
 Loads the real statuscolumn so the thumb is present and the check is meaningful."
   (load (expand-file-name "../statuscolumn/statuscolumn.el" fireline-test--root) nil 'nomessage)
-  (should (> (length (fireline-thumb-string)) 0))
+  (should (> (length (fireline-scroll-thumb-icon)) 0))
   (let* ((s (substring-no-properties (fireline-bar-string)))
-         (thumb (fireline-thumb-string)))
+         (thumb (fireline-scroll-thumb-icon)))
     (should (string-prefix-p (concat " " thumb " ") s))
     (should-not (string-prefix-p (concat " " thumb "  ") s))))
 

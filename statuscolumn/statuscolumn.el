@@ -15,6 +15,8 @@
 
 ;; Dependency: vai supplies the squared label glyphs.  Soft-require it so the
 ;; gutter still renders (with plain ASCII labels) if vai is missing.
+(require 'cl-lib)
+(require 'subr-x)
 (unless (require 'vai nil t)
   (display-warning 'statuscolumn
                    "vai.el is not installed; statuscolumn labels stay plain ASCII.
@@ -36,9 +38,9 @@ Install it (vai/vai.el) and reload statuscolumn."
 (defface sc-bump '((t (:foreground "#ff4400" :weight bold)))
   "Face for ┣ separator on current line.")
 (defface sc-wrap-icon '((t (:foreground "#ff4400" :background "#2b2b2b")))
-  "Face for  icon on wrapped CURRENT-line continuation lines.")
+  "Face for blank pad on wrapped CURRENT-line continuation lines.")
 (defface sc-wrap-icon-dim '((t (:foreground "#ff4400" :background "#2b2b2b")))
-  "Face for  icon on wrapped NON-CURRENT continuation lines.")
+  "Face for blank pad on wrapped NON-CURRENT continuation lines.")
 ;; ═════════════════════════════════════════════════════════════════════════════
 ;;  Helpers
 ;; ═════════════════════════════════════════════════════════════════════════════
@@ -93,45 +95,73 @@ the result as-is.  Padding is measured in display width, so a squared glyph
                 (cl-incf i)))
             positions)))
 
-(defun sc--slice-icon ()
-  "Return a Nerd Font scrollbar-thumb icon based on point's position."
-  (let* ((total (max 1 (1- (point-max))))
-         (pct (/ (float (1- (point))) total))
-         (band (floor (* 8 pct))))
-    (cond
-     ((>= pct 1.0)  "󰪥")
-     ((= band 0)    "󰄰")
-     ((= band 1)    "󰪞")
-     ((= band 2)    "󰪟")
-     ((= band 3)    "󰪠")
-     ((= band 4)    "󰪡")
-     ((= band 5)    "󰪢")
-     ((= band 6)    "󰪣")
-     ((= band 7)    "󰪤")
-     (t             "󰪤"))))
+;; ── Minor-mode indicator ──────────────────────────────────────────
+;; The old scrollbar-thumb (slice) icon is gone.  The current line's glyph slot
+;; now shows an indicator for the highest-priority active minor mode, or a
+;; fallback glyph.  HAND-EDIT THE CODEPOINTS BELOW to swap in real Nerd Font
+;; glyphs.  Each must stay ONE cell wide (a test enforces this) and distinct.
+;; Priority is POSITION: earlier in the list = higher priority.
 
-(defun sc--line-slice-icon ()
-  "Return a Nerd Font scrollbar-thumb icon based on the cursor's
-position within the current line (character offset from BOL).
-Uses the same 8-band mapping as `sc--slice-icon'.
+(defconst sc--minor-mode-icons
+  ;; (MODE RANK . CODEPOINT).  LOWER RANK = HIGHER PRIORITY.  Ties in RANK are
+  ;; broken alphabetically by mode name.  HAND-EDIT the codepoints below.
+  '((ghostel-emacs-mode  1 . #xF14C)
+    (ghostel-char-mode   2 . #xF09A3)
+    (ghostel-comint-mode 3 . #xF0002)
+    (ghostel-line-mode   4 . #xF0003)
+    (rectangle-mark-mode 5 . #xF0004))
+  "Minor-mode -> (RANK . GLYPH-CODEPOINT) map for the statuscolumn indicator.
+Lower RANK wins; equal RANK is broken alphabetically by mode name.  Only these
+modes are mapped; anything else falls back to `sc--minor-mode-fallback'.")
 
-On empty lines (0 characters) returns 󰄰."
-  (let* ((bol (line-beginning-position))
-         (eol (line-end-position))
-         (total (max 1 (- eol bol)))
-         (pct (/ (float (- (point) bol)) total))
-         (band (floor (* 8 pct))))
-    (cond
-     ((>= pct 1.0)  "󰪥")
-     ((= band 0)    "󰄰")
-     ((= band 1)    "󰪞")
-     ((= band 2)    "󰪟")
-     ((= band 3)    "󰪠")
-     ((= band 4)    "󰪡")
-     ((= band 5)    "󰪢")
-     ((= band 6)    "󰪣")
-     ((= band 7)    "󰪤")
-     (t             "󰪤"))))
+(defconst sc--minor-mode-fallback #xF14B
+  "Glyph codepoint shown when no mapped minor mode is active.
+HAND-EDIT this to swap in a real Nerd Font glyph (must be one cell wide).")
+
+(defun sc--minor-mode-rank-tiebreak (modes)
+  "Return the winning mode among MODES, breaking equal ranks alphabetically.
+MODES is a list of mode symbols from `sc--minor-mode-icons'.  The winner is the
+one with the lowest RANK; when several share that RANK the alphabetically first
+mode name wins, so the result never depends on `minor-mode-list' ordering."
+  (when-let* ((ranked (cl-loop for mode in modes
+                               for entry = (assq mode sc--minor-mode-icons)
+                               when entry collect (cons (nth 1 entry) mode)))
+              (best (apply #'min (mapcar #'car ranked))))
+    (car (sort (mapcar #'cdr (cl-remove-if-not (lambda (r) (= (car r) best)) ranked))
+               (lambda (a b) (string< (symbol-name a) (symbol-name b)))))))
+
+(defconst sc--ghostel-input-mode-alist
+  '((char  . ghostel-char-mode)
+    (emacs . ghostel-emacs-mode)
+    (line  . ghostel-line-mode))
+  "Ghostel input-mode symbol -> the mode symbol used in `sc--minor-mode-icons'.
+Ghostel does NOT use boolean minor-mode variables for these: it keeps a single
+`ghostel--input-mode' value (\='semi-char, \='char, \='copy, \='emacs, \='line) and
+exposes the switches as commands.  A plain `boundp' test would therefore never
+see them, so they are translated here before the map lookup.")
+
+(defun sc--minor-mode-active-p (mode)
+  "Return non-nil when MODE should count as active in the current buffer.
+Handles ghostel's `ghostel--input-mode' indirection and ordinary minor-mode
+flag variables alike."
+  (or (and (boundp 'ghostel--input-mode)
+           (eq (cdr (assq ghostel--input-mode sc--ghostel-input-mode-alist)) mode))
+      ;; Ordinary minor-mode flag: a bound VARIABLE holding non-nil.  Real minor
+      ;; modes are both fbound and bound, so the flag check must not exclude
+      ;; functions.
+      (and (boundp mode) (symbol-value mode) t)))
+
+(defun sc--minor-mode-glyph ()
+  "Return the glyph for the highest-priority active minor mode.
+Uses `sc--minor-mode-icons' (lower RANK wins) against the current buffer's
+modes; falls back to `sc--minor-mode-fallback' when nothing matches.
+Ghostel input modes are resolved through `sc--ghostel-input-mode-alist'."
+  (let* ((active (cl-loop for entry in sc--minor-mode-icons
+                          for mode = (car entry)
+                          when (sc--minor-mode-active-p mode) collect mode))
+         (winner (and active (sc--minor-mode-rank-tiebreak active))))
+    (string (or (cddr (assq winner sc--minor-mode-icons))
+                sc--minor-mode-fallback))))
 
 ;; ── Bookmark icon slot ──────────────────────────────────────────────
 ;; The old mark subsystem (marks a-zA-Z, a `?' stub) is removed.  The slot
@@ -148,44 +178,47 @@ Delegates to the bookmarks plugin; nil while that plugin is not loaded."
       (bookmarks-line-glyph (gethash line map 0)))))
 
 (defun sc--current-str (&optional bookmark)
-  "Prefix for the current line: sp + sp + (BOOKMARK or sp) + sp + icon + sp + ┃ + sp.
+  "Prefix for the current line: sp + sp + (BOOKMARK or sp) + icon + sp + ┃ + sp.
 BOOKMARK is the bookmark icon glyph (see `sc--bookmark-glyph'), or nil for a
-blank slot."
-  (let ((icon (if sc--jump-active "󰠠" (sc--slice-icon))))
-    (concat (propertize "  " 'face 'sc-current-face)
-            (if bookmark (propertize bookmark 'face 'sc-current-face)
+blank slot.  ICON is the minor-mode indicator (see `sc--minor-mode-glyph')."
+  (let ((icon (sc--minor-mode-glyph)))
+    (concat (propertize (if bookmark " " "  ") 'face 'sc-current-face)
+            (if bookmark
+                (concat (propertize bookmark 'face 'sc-current-face)
+                        (propertize " " 'face 'sc-current-face))
               (propertize " " 'face 'sc-current-face))
-            (propertize " " 'face 'sc-current-face)
             (propertize icon 'face 'sc-current-face)
             (propertize " " 'face 'sc-current-face)
             (propertize "┣ " 'face 'sc-bump))))
 
 (defun sc--lab-str (label &optional bookmark)
-  "Prefix: sp + (BOOKMARK or sp) + sp + label + │ + sp.  8 cells.
+  "Prefix: sp + sp + (BOOKMARK or sp) + label + │ + sp.  7 cells.
 BOOKMARK is the bookmark icon glyph (see `sc--bookmark-glyph'), or nil for a
 blank slot.  The label is squared for display only (sc--encircle), so a glyph
 occupies 1 cell like the ASCII letter it replaces.  LABEL is already padded to
-two cells by `sc--label-pad', so it is rendered exactly as given."
+two cells by `sc--label-pad', so it is rendered exactly as given -- that padding
+IS the spacing before the separator, so no extra gap cell is added.
+The gap between the bookmark slot and the label was removed, so the bookmark
+glyph abuts the label."
   (let ((glyph (sc--encircle label)))
-    (concat (propertize "  " 'face 'sc-label-face)
-            (if bookmark (propertize bookmark 'face 'sc-label-face)
+    (concat (propertize (if bookmark " " "  ") 'face 'sc-label-face)
+            (if bookmark
+                (concat (propertize bookmark 'face 'sc-label-face)
+                        (propertize " " 'face 'sc-label-face))
               (propertize " " 'face 'sc-label-face))
-            (propertize " " 'face 'sc-label-face)
             (propertize glyph 'face 'sc-label-face)
             (propertize "│ " 'face 'sc-sep))))
 
 (defun sc--sep-str ()
-  "Wrap prefix for non-current continuation lines —  ┃.  8 chars."
+  "Wrap prefix for non-current continuation lines — │.  7 chars."
   (concat (propertize "    " 'face 'sc-sep)
-          (propertize "" 'face 'sc-wrap-icon-dim)
-          (propertize " " 'face 'sc-sep)
+          (propertize " " 'face 'sc-wrap-icon-dim)
           (propertize "│ " 'face 'sc-sep)))
 
 (defun sc--bump-str ()
-  "Wrap prefix for current continuation lines —  ┣.  8 chars."
+  "Wrap prefix for current continuation lines — ┣.  7 chars."
   (concat (propertize "    " 'face 'sc-bump)
-          (propertize "" 'face 'sc-wrap-icon)
-          (propertize " " 'face 'sc-bump)
+          (propertize " " 'face 'sc-wrap-icon)
           (propertize "┣ " 'face 'sc-bump)))
 
 (defun sc--make-ov (pos)
@@ -210,8 +243,6 @@ two cells by `sc--label-pad', so it is rendered exactly as given."
   "window-start at last check, for scroll detection.")
 (defvar-local sc--last-tick nil
   "buffer-chars-modified-tick at last check, for edit detection.")
-(defvar-local sc--jump-active nil
-  "Non-nil while ; jump is active — replaces slice icon with 󰠠.")
 
 ;; ═════════════════════════════════════════════════════════════════════════════
 ;;  Init — delete all overlays, create fresh for every visible line
@@ -320,52 +351,6 @@ so we catch both scroll events and non-scrolling output."
 ;; ═════════════════════════════════════════════════════════════════════════════
 
 (defun sc--on-after-change (&rest _) )
-
-;; ═════════════════════════════════════════════════════════════════════════════
-;;  Jump commands
-;; ═════════════════════════════════════════════════════════════════════════════
-
-(defun sc-avy-goto-line ()
-  "Jump to a visible line by typing its label (a-z, punctuation)."
-  (interactive)
-  (let ((sc--jump-active t))
-    (unwind-protect
-        (progn
-          (sc--init)
-          (let* ((candidates (copy-sequence sc--pairs)) (input ""))
-            (when (null candidates) (user-error "No visible lines"))
-            (while (cdr candidates)
-              (condition-case nil
-                  (let ((char (read-key input)))
-                    (cond ((= char ?\e) (user-error "Quit"))
-                          ((= char ?\C-g) (keyboard-quit))
-                          (t (setq input (concat input (string char)))
-                             (setq candidates
-                                   (cl-remove-if-not
-                                    (lambda (c)
-                                      (string-prefix-p input (string-trim (car c)) t))
-                                    candidates))
-                             (when (null candidates) (user-error "No match")))))
-                (quit () (user-error "Quit"))))
-            (when candidates
-              (let ((target (cdar candidates)))
-                (push-mark)
-                (goto-char target)))))
-      (setq sc--jump-active nil)
-      (sc--init))))
-
-;;;###autoload
-(defun sc-avy-goto-char-2 ()
-  "Like `avy-goto-char-2' but shows bolt icon (󰠠) in statuscolumn.
-Saves the current position on the mark ring before jumping."
-  (interactive)
-  (push-mark)
-  (setq sc--jump-active t)
-  (sc--init)
-  (unwind-protect
-      (call-interactively 'avy-goto-char-2)
-    (setq sc--jump-active nil)
-    (sc--init)))
 
 ;; ═════════════════════════════════════════════════════════════════════════════
 ;;  sc-mode

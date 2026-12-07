@@ -4,12 +4,13 @@
 ;;
 ;;     󰄰  1:1  main : f7f7e27
 ;;
-;;   thumb     the statuscolumn scroll-thumb icon (`sc--slice-icon')
+;;   thumb     fireline's own scroll-thumb icon (`fireline-scroll-thumb-icon'):
+;;             nine 8-band Nerd Font glyphs tracking point's buffer position
 ;;   position  LINE:COLUMN of point
 ;;   git       BRANCH : SHORT-COMMIT of the buffer's repo, or `fireline-no-git-icon'
 ;;
 ;; The pure functions (`fireline-git-info', `fireline-position-string',
-;; `fireline-thumb-string', `fireline-bar-string') carry the logic and are tested in
+;; `fireline-scroll-thumb-icon', `fireline-bar-string') carry the logic and are tested in
 ;; fireline/tests/.  `fireline-mode-line' is the `mode-line-format' entry that uses them.
 ;; No key bindings live here; bindings go in keybinds.el.
 
@@ -61,15 +62,17 @@ wide, so the bar keeps a stable shape (e.g. `   1:   1', ` 2774:   5').  Wider
 numbers are not truncated."
   (format " %3d: %3d" (line-number-at-pos) (1+ (current-column))))
 
-(defun fireline-thumb-string ()
-  "Return the scroll-thumb icon from the statuscolumn, or \"\" if it is not loaded."
-  (if (fboundp 'sc--slice-icon)
-      (or (sc--slice-icon) "")
-    (progn
-      (display-warning 'fireline
-                       "sc--slice-icon not loaded (statuscolumn/statuscolumn.el); thumb is blank."
-                       :warning)
-      "")))
+(defun fireline-scroll-thumb-icon ()
+  "Return the scroll-thumb glyph for point's position in the buffer.
+Uses Nerd Font Material Design `circle-slice_1' through `circle-slice_8'
+(U+F0A9E..U+F0AA5), one per eighth of the buffer, each exactly one cell wide.
+Written as codepoints, never pasted characters, so they cannot be corrupted in
+transit.  fireline owns this (statuscolumn's gutter thumb was replaced by a
+minor-mode glyph)."
+  (let* ((total (max 1 (1- (point-max))))
+         (pct (min 1.0 (/ (float (1- (point))) total)))
+         (band (min 7 (floor (* 8 pct)))))
+    (string (+ #xF0A9E band))))
 
 ;; Glyphs are written as codepoints (not pasted characters) so they cannot be
 ;; corrupted in transit.  They match nvim/lua/plugins/lualine.lua exactly.
@@ -101,7 +104,7 @@ the last character (e.g. the commit hash) straight into the end cap with no gap.
   (let* ((dir (or (and buffer-file-name (file-name-directory buffer-file-name))
                   default-directory))
          (git (or (fireline-git-info dir) fireline-no-git-icon))
-         (thumb (propertize (fireline-thumb-string)
+         (thumb (propertize (fireline-scroll-thumb-icon)
                             'face (fireline--face fireline-orange fireline-dark t)))
          (start (propertize fireline-cap-start
                             'face (fireline--face fireline-dark fireline-orange t)))

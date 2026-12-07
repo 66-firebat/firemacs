@@ -88,8 +88,8 @@
   :demand t)
 
 ;; statuscolumn: gutter with letter jump labels, drawn as squared glyphs from
-;; vai.  Loaded before fireline, which reuses sc--slice-icon for the bar's
-;; scroll thumb.
+;; vai, plus the minor-mode indicator on the current line.  fireline (the bottom
+;; bar) owns its own scroll-thumb icon; it no longer borrows from here.
 (use-package statuscolumn
   :ensure nil
   :load-path (lambda () (expand-file-name "statuscolumn" my/init-dir))

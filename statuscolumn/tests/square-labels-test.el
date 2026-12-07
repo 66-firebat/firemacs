@@ -27,11 +27,11 @@
     (should-not (string-match-p (regexp-quote (vai-encircle-char "a")) s))))
 
 (ert-deftest sc/label-prefix-stays-eight-cells-wide ()
-  "Squaring the label does not change the prefix width: still 8 cells, so
+  "Squaring the label does not change the prefix width: still 7 cells, so
 the separator aligns on every row.  Width is measured in display cells, not
 bytes, because a glyph is 1 cell but several bytes."
   (dolist (raw '("a " "z " "m " ". " "1 "))
-    (should (= (string-width (sc--lab-str raw)) 8))))
+    (should (= (string-width (sc--lab-str raw)) 7))))
 
 (ert-deftest sc/label-punctuation-is-not-squared ()
   "Punctuation labels pass through unchanged; only letters are squared."
@@ -50,10 +50,10 @@ squaring.  Typing `a' must still match the line labelled `a'."
       (should (equal labels '("a" "b" "c"))))))
 
 (ert-deftest sc/current-line-prefix-is-unaffected ()
-  "The current line shows the slice icon and bump, with no label glyph."
+  "The current line shows the indicator and bump, with no label glyph."
   (let ((s (sc--current-str)))
     (should-not (string-match-p (regexp-quote (vai-encircle-char "a")) s))
-    (should (= (string-width s) 8))))
+    (should (= (string-width s) 7))))
 
 (provide 'square-labels-test)
 ;;; square-labels-test.el ends here
