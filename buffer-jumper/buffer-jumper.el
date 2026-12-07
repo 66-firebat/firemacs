@@ -232,6 +232,11 @@ tab bar with icons.  All rendering is self-built in raw Emacs Lisp."
 ;; ║  SECTION 1 — Custom faces                                  ║
 ;; ╚══════════════════════════════════════════════════════════════╝
 
+;; The tabline's gaps and bare text use the stock `header-line' face.  Its default
+;; background is the grey #BFBFBF, which showed around the tabs.  Set it to the
+;; dark palette colour so the whole bar sits on #2b2b2b.
+(set-face-attribute 'header-line nil :background "#2b2b2b" :foreground "#ff4400")
+
 (defface my/ct-tab-selected
   '((t (:background "#8C8C8C" :foreground "#2b2b2b")))
   "Face for the selected tab."

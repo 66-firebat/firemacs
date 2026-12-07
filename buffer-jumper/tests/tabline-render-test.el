@@ -105,6 +105,11 @@
 ;;  The header line is the spec bar alone (no separate old `line:' group block).
 ;; ---------------------------------------------------------------------------
 
+(ert-deftest tabline/header-line-face-uses-dark-background ()
+  "The tabline's default header-line background is #2b2b2b, not the stock grey.
+Gaps between and after tabs use the bare `header-line' face, so it must be dark too."
+  (should (equal (face-attribute 'header-line :background nil t) "#2b2b2b")))
+
 (ert-deftest tabline/header-line-is-spec-bar-only ()
   "Each window's header is the spec bar alone: it renders the window's own bar, no group icon."
   (let* ((win (selected-window))
