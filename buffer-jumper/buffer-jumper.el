@@ -583,8 +583,15 @@ The count glyph is the number of live buffers in the window's current group."
                          bufs))))
     (when bufs
       (let* ((head  (concat "█" (string-trim-left (my/ct--count-str (length bufs))) "  "))
-             (fit   (my/ct--fit-tabs head tabs (window-width window))))
-        (my/ct--join-bar head fit)))))
+             (fit   (my/ct--fit-tabs head tabs (window-width window)))
+             (bar   (my/ct--join-bar head fit)))
+        ;; 1) Give the WHOLE bar the tabline background first, so no character
+        ;;    (text or gap) falls through to the stock grey.
+        ;; 2) Glyph segments keep their own faces on top of it.
+        (add-face-text-property 0 (length bar)
+                                '(:background "#2b2b2b" :foreground "#ff4400")
+                                nil bar)
+        bar))))
 
 (defun my/ct--render-groups (window)
   "Return the group list for WINDOW in the shape `((GROUP BUFFERS...) ...)'.

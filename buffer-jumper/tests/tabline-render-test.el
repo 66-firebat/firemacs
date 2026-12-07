@@ -110,6 +110,18 @@
 Gaps between and after tabs use the bare `header-line' face, so it must be dark too."
   (should (equal (face-attribute 'header-line :background nil t) "#2b2b2b")))
 
+(ert-deftest tabline/every-character-has-dark-background ()
+  "Every character of the rendered tabline carries a #2b2b2b background.
+Plain text and gaps must not fall through to the stock grey: the whole bar gets an
+explicit base background first, then the glyph segments are laid over it."
+  (let* ((s (my/ct--render-spec-string (selected-window)))
+         (missing nil))
+    (dotimes (i (length s))
+      (let ((bg (plist-get (get-text-property i 'face s) :background)))
+        (unless (equal bg "#2b2b2b")
+          (push (cons i (aref s i)) missing))))
+    (should-not missing)))
+
 (ert-deftest tabline/header-line-is-spec-bar-only ()
   "Each window's header is the spec bar alone: it renders the window's own bar, no group icon."
   (let* ((win (selected-window))
