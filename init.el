@@ -79,21 +79,25 @@
   "Load the module NAME relative to this config directory."
   (load (expand-file-name name my/init-dir) nil 'nomessage))
 
-;; statuscolumn: gutter with letter jump labels.  Loaded before fireline, which
-;; reuses sc--slice-icon for the bar's scroll thumb.
-(use-package statuscolumn
-  :ensure nil
-  :load-path (lambda () (expand-file-name "statuscolumn" my/init-dir))
-  :demand t
-  :config
-  (global-sc-mode 1))
-(my/load-module "neoscroll.el")      ;; smooth animated scrolling
-;; vai: two-letter home-row jump labels.  buffer-jumper depends on it.
+;; vai: two-letter home-row jump labels, plus the squared glyphs the
+;; statuscolumn draws its labels with (vai-encircle-*).  Loaded first so both
+;; statuscolumn and buffer-jumper can use it.
 (use-package vai
   :ensure nil
   :load-path (lambda () (expand-file-name "vai" my/init-dir))
   :demand t)
 
+;; statuscolumn: gutter with letter jump labels, drawn as squared glyphs from
+;; vai.  Loaded before fireline, which reuses sc--slice-icon for the bar's
+;; scroll thumb.
+(use-package statuscolumn
+  :ensure nil
+  :load-path (lambda () (expand-file-name "statuscolumn" my/init-dir))
+  :after vai
+  :demand t
+  :config
+  (global-sc-mode 1))
+(my/load-module "neoscroll.el")      ;; smooth animated scrolling
 ;; buffer-jumper: buffer picker + tab bar.  Options are set explicitly here.
 ;; :after vai orders the load; buffer-jumper also checks for vai at runtime
 ;; and warns if it is missing.

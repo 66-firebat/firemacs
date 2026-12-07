@@ -54,5 +54,32 @@ A nil or non-positive RANK returns \"?\"."
           (nth (1- rem) vai-labels)
         (format "%s%d" (nth (1- rem) vai-labels) cycle))))))
 
+;; ── Squared (encircled) glyphs ─────────────────────────────────────────────
+;; Port of `encircle' in the nvim statuscolumn (lua/config/statuscolumn.lua):
+;; each lowercase letter a-z becomes its MDI "alpha-<letter>-box" glyph,
+;; codepoint #xF0B08 + (letter - ?a).  Non-letters pass through untouched, so
+;; spaces, punctuation and multi-character labels keep their shape.
+;;
+;; This is a DISPLAY transform.  Match against raw ASCII labels, never against
+;; the glyphs produced here.
+
+(defconst vai-encircle-base #xF0B08
+  "Codepoint of `alpha-a-box'; each following lowercase letter is one higher.")
+
+(defun vai-encircle-char (char)
+  "Return CHAR squared, or CHAR unchanged when it is not a lowercase letter.
+CHAR is a one-character string."
+  (if (and (= (length char) 1)
+           (>= (aref char 0) ?a)
+           (<= (aref char 0) ?z))
+      (string (+ vai-encircle-base (- (aref char 0) ?a)))
+    char))
+
+(defun vai-encircle-string (string)
+  "Return STRING with every lowercase letter replaced by its squared glyph."
+  (apply #'concat
+         (mapcar #'vai-encircle-char
+                 (mapcar #'char-to-string (string-to-list string)))))
+
 (provide 'vai)
 ;;; vai.el ends here

@@ -13,6 +13,20 @@
 ;;    conditional fast-paths.  Every command gets a clean slate.
 ;; =============================================================================
 
+;; Dependency: vai supplies the squared label glyphs.  Soft-require it so the
+;; gutter still renders (with plain ASCII labels) if vai is missing.
+(unless (require 'vai nil t)
+  (display-warning 'statuscolumn
+                   "vai.el is not installed; statuscolumn labels stay plain ASCII.
+Install it (vai/vai.el) and reload statuscolumn."
+                   :warning))
+
+(defun sc--encircle (string)
+  "Return STRING with lowercase letters squared, or plain when vai is absent."
+  (if (fboundp 'vai-encircle-string)
+      (vai-encircle-string string)
+    string))
+
 (defface sc-label-face '((t (:foreground "#8C8C8C" :background "#2b2b2b")))
   "Face for jump labels on non-current lines.")
 (defface sc-current-face '((t (:foreground "#ff4400" :background "#2b2b2b")))
@@ -160,14 +174,19 @@ is empty and the statuscolumn renders `?' only where a store reports a mark."
             (propertize "┣ " 'face 'sc-bump))))
 
 (defun sc--lab-str (label &optional mark)
-  "Prefix: sp + (mark or sp) + sp + label + ┃ + sp.  8 chars."
-  (let ((trimmed (string-trim-right label)))
+  "Prefix: sp + (mark or sp) + sp + label + │ + sp.  8 cells.
+The label is squared for display only (vai-encircle-string), so a glyph
+occupies 1 cell like the ASCII letter it replaces.  Padding is measured in
+display width, not bytes, because a glyph is several bytes."
+  (let* ((trimmed (string-trim-right label))
+         (glyph (sc--encircle trimmed))
+         (pad (- 2 (string-width glyph))))
     (concat (propertize "  " 'face 'sc-label-face)
             (if mark (propertize mark 'face 'sc-label-face)
               (propertize " " 'face 'sc-label-face))
             (propertize " " 'face 'sc-label-face)
-            (propertize trimmed 'face 'sc-label-face)
-            (propertize (if (= 1 (length trimmed)) " " "") 'face 'sc-label-face)
+            (propertize glyph 'face 'sc-label-face)
+            (propertize (if (> pad 0) (make-string pad ?\s) "") 'face 'sc-label-face)
             (propertize "│ " 'face 'sc-sep))))
 
 (defun sc--sep-str ()
