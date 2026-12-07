@@ -137,9 +137,11 @@ filter)."
 (global-set-key (kbd "C-c C-m") #'consult-bookmark)
 ;; avy text movement: C-c C-j jumps point to any visible text by typing a few characters.
 ;; Works inside terminals too.
-;; C-c C-n: open a recently used file (recentf).  Not a passthrough key, so it works in
-;; terminals too only once ghostel no longer claims it (its default was next-hyperlink).
-(global-set-key (kbd "C-c C-n") #'recentf-open)
+;; C-c C-n: open a recently used file.  Uses consult's native `consult-recent-file'
+;; (file preview + Marginalia annotations), not the plain `recentf-open'.  Not a
+;; passthrough key, so it works in terminals too once ghostel no longer claims it
+;; (its default is next-hyperlink).
+(global-set-key (kbd "C-c C-n") #'consult-recent-file)
 ;; ghostel binds C-c C-n to ghostel-next-hyperlink in its own maps, which shadow the global
 ;; binding in a terminal.  Clear it there so recentf opens from terminals too.  ghostel
 ;; rebuilds `ghostel-semi-char-mode-map' from scratch, so re-clear after every rebuild
@@ -161,12 +163,8 @@ filter)."
   (define-key ghostel-mode-map (kbd "C-c C-j") nil)
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
 
-;; Statuscolumn jump: C-c M-j arms sc-avy-goto-line; type a label to move point to its line.
-;; (Ghostty's M-j/C-j CSI-u sequences are decoded in my/install-csi-u-decoders above.)
-(global-set-key (kbd "C-c M-j") #'sc-avy-goto-line)
-(with-eval-after-load 'ghostel
-  (define-key ghostel-semi-char-mode-map (kbd "C-c M-j") #'sc-avy-goto-line)
-  (define-key ghostel-semi-char-mode-map (vector 3 (+ ?j (ash 1 27))) #'sc-avy-goto-line))
+;; The old statuscolumn jump (C-c M-j -> sc-avy-goto-line) is gone: jumping is
+;; done with C-c C-j above (avy-goto-char-timer).  Do not re-add it here.
 
 ;; Inside the buffer picker (C-c C-l): C-c C-d deletes the HIGHLIGHTED row, not the
 ;; current buffer.  Bound on the picker's own map, which is live only in the picker.

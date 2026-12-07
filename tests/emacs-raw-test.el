@@ -195,14 +195,14 @@ shadowed the global my/ghostel-new binding."
   (should (eq (key-binding (kbd "C-c o")) 'smart-close-window)))
 
 (ert-deftest emacs-raw/chord-c-c-control-n-opens-recentf-in-ghostel ()
-  "In a live ghostel buffer, C-c C-n resolves to recentf-open, not ghostel's hyperlink key.
+  "In a live ghostel buffer, C-c C-n resolves to consult-recent-file, not ghostel's hyperlink key.
 Ghostel binds C-c C-n in its own semi-char map, which shadows the global binding, so the
 explicit ghostel binding must be cleared (the exception list does not remove it)."
   (require 'ghostel nil t)
   (with-temp-buffer
     (ghostel-mode)
     (setq ghostel--input-mode 'semi-char)
-    (should (eq (key-binding (kbd "C-c C-n")) 'recentf-open))))
+    (should (eq (key-binding (kbd "C-c C-n")) 'consult-recent-file))))
 
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
@@ -214,7 +214,7 @@ ghostel is `:defer t', so load it first; the variable only exists after that."
     (should (member key ghostel-keymap-exceptions)))
   ;; C-c C-i is deliberately NOT a passthrough: broot runs inside the terminal.
   (should-not (member "C-c C-i" ghostel-keymap-exceptions))
-  ;; C-c C-n is bound to recentf-open, so it is no longer a passthrough key.
+  ;; C-c C-n is bound to consult-recent-file, so it is no longer a passthrough key.
   (should-not (member "C-c C-n" ghostel-keymap-exceptions)))
 
 (ert-deftest emacs-raw/no-unintended-override ()

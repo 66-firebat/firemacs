@@ -19,6 +19,7 @@ over the files that `init.el` loads.
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
 | `cl-lib` | built-in | `neoscroll.el:19` | require |
+| `cl-lib` | built-in | `statuscolumn/statuscolumn.el:18` | require |
 | `consult` | plugin | `completion.el:33` | use-package |
 | `diff-hl` | plugin | `diff-hl.el:14` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
@@ -33,11 +34,12 @@ over the files that `init.el` loads.
 | `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
 | `statuscolumn` | plugin | `init.el:93` | use-package |
 | `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
-| `subr-x` | built-in | `fireline/fireline.el:16` | require |
+| `subr-x` | built-in | `fireline/fireline.el:17` | require |
+| `subr-x` | built-in | `statuscolumn/statuscolumn.el:19` | require |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:33` | require |
 | `vai` | plugin | `init.el:85` | use-package |
-| `vai` | plugin | `statuscolumn/statuscolumn.el:18` | require |
+| `vai` | plugin | `statuscolumn/statuscolumn.el:20` | require |
 | `vertico` | plugin | `completion.el:17` | use-package |
 
 ## Keybindings
@@ -84,16 +86,13 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-i` | `my/broot-default-directory` | `global` | `keybinds.el:128` | free | - |
 | `C-c m` | `bookmark-set` | `global` | `keybinds.el:136` | free | - |
 | `C-c C-m` | `consult-bookmark` | `global` | `keybinds.el:137` | free | - |
-| `C-c C-n` | `recentf-open` | `global` | `keybinds.el:142` | free | - |
-| `C-c C-n` | `nil` | `ghostel-mode-map` | `keybinds.el:147` | free | - |
-| `C-c C-n` | `nil` | `ghostel-semi-char-mode-map` | `keybinds.el:147` | free | - |
-| `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:157` | free | - |
-| `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:160` | free | - |
-| `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:160` | free | - |
-| `C-c M-j` | `sc-avy-goto-line` | `global` | `keybinds.el:166` | free | - |
-| `C-c M-j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:167` | free | - |
-| `?` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:167` | overrides | self-insert-command |
-| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:173` | free | - |
-| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:182` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:182` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:182` | free | - |
+| `C-c C-n` | `consult-recent-file` | `global` | `keybinds.el:144` | free | - |
+| `C-c C-n` | `nil` | `ghostel-mode-map` | `keybinds.el:149` | free | - |
+| `C-c C-n` | `nil` | `ghostel-semi-char-mode-map` | `keybinds.el:149` | free | - |
+| `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:159` | free | - |
+| `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:162` | free | - |
+| `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:162` | free | - |
+| `C-c C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:171` | free | - |
+| `C-c C-k` | `buffer-jumper-kill` | `(anonymous keymap)` | `keybinds.el:180` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:180` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:180` | free | - |

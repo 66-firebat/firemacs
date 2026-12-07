@@ -250,9 +250,9 @@ so a single binding suffices."
     (should (eq (key-binding (vector 3 9)) 'my/broot-default-directory))))
 
 (ert-deftest keys/c-c-c-n-opens-recentf ()
-  "C-c C-n must run recentf-open in a plain buffer (no terminal passthrough for it)."
+  "C-c C-n must run consult-recent-file in a plain buffer (no terminal passthrough for it)."
   (with-temp-buffer
-    (should (eq (key-binding (kbd "C-c C-n")) 'recentf-open))))
+    (should (eq (key-binding (kbd "C-c C-n")) 'consult-recent-file))))
 
 (ert-deftest keys/clipboard-read-uses-wl-paste ()
   "The clipboard read must come from wl-paste, not gui-selection-value.  In a terminal
