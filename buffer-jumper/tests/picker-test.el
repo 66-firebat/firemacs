@@ -103,6 +103,73 @@ A buffer that the tab bar would put in a non-Buffers group still appears."
                         (buffer-jumper--picker-items))))
       (should (= (length strs) (length (delete-dups (copy-sequence strs))))))))
 
+;; ── Candidate strings ARE buffer names; labels are an affixation ──────────
+;; A completion candidate for a buffer must BE the buffer name.  Prefixing the
+;; vai label into the string made it an invalid buffer name, so consumers that
+;; resolve candidates (Embark's kill-buffer among them) could not find the
+;; buffer.  The label is now rendered by an `affixation-function' instead, so
+;; the row still reads "label  name" while the underlying string is the name.
+
+(ert-deftest picker/candidate-string-is-the-buffer-name ()
+  "The completion string is exactly the buffer name, with no label prefix."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-name-only")
+    (let ((item (seq-find (lambda (it)
+                            (equal (buffer-name (plist-get it :buffer))
+                                   "pk-name-only"))
+                          (buffer-jumper--picker-items))))
+      (should item)
+      (should (equal (buffer-jumper--picker-candidate-string item) "pk-name-only")))))
+
+(ert-deftest picker/candidate-string-resolves-to-a-live-buffer ()
+  "Every candidate string names a live buffer, so `kill-buffer' works on it."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-res-1" "pk-res-2")
+    (dolist (it (buffer-jumper--picker-items))
+      (let ((str (buffer-jumper--picker-candidate-string it)))
+        (should (get-buffer str))
+        (should (eq (get-buffer str) (plist-get it :buffer)))))))
+
+(ert-deftest picker/label-affixation-keeps-the-visual-layout ()
+  "The affixation function renders the label to the left, padded as before.
+The row still reads \"a    name\": label padded to 3 cells plus one space."
+  (picker-test--load)
+  (buffer-jumper-check-vai)          ; labels need vai enabled
+  (picker-test--with-buffers '("pk-affix")
+    (let* ((item (seq-find (lambda (it)
+                             (equal (buffer-name (plist-get it :buffer))
+                                    "pk-affix"))
+                           (buffer-jumper--picker-items)))
+           (name (buffer-jumper--picker-candidate-string item))
+           ;; The picker uses :annotate, so pin the annotation's shape too.
+           (affixed (list (buffer-jumper--picker-annotation name (list item)))))
+      (should (= (length affixed) 1))
+      (let ((row (car affixed)))
+        ;; affixation-function returns (CANDIDATE PREFIX SUFFIX)
+        (should (equal (nth 0 row) name))
+        (should (equal (nth 2 row) ""))
+        (should (equal (substring-no-properties (nth 1 row))
+                       (format "%-3s " (plist-get item :label))))
+        ;; The visible row is label + space + name, exactly as before.
+        (should (equal (concat (substring-no-properties (nth 1 row)) (nth 0 row))
+                       (format "%-3s %s" (plist-get item :label) name)))))))
+
+(ert-deftest picker/affixation-pads-every-label-to-the-same-width ()
+  "Labels of different widths still align the buffer names."
+  (picker-test--load)
+  (buffer-jumper-check-vai)
+  (let ((b1 (generate-new-buffer "pk-aff1"))
+        (b2 (generate-new-buffer "pk-aff2")))
+    (unwind-protect
+        (let* ((items (list (list :buffer b1 :rank 1 :label "a")
+                            (list :buffer b2 :rank 2 :label "ss")))
+               (rows (buffer-jumper--picker-affixation
+                      (list (buffer-name b1) (buffer-name b2)) items)))
+          ;; "a" padded to 3 + 1 space = 4; "ss" padded to 3 + 1 space = 4.
+          (should (equal (mapcar (lambda (r) (string-width (nth 1 r))) rows) '(4 4))))
+      (kill-buffer b1)
+      (kill-buffer b2))))
+
 
 ;; ── buffer-jumper-pick: the consult front end ───────────────────────────────
 ;; consult--read is stubbed, so these run headless (no minibuffer).  The stub
@@ -244,6 +311,25 @@ The C-c C-d binding itself is in keybinds.el and is asserted by the root suite
            (second (nth 1 items))
            (str (buffer-jumper--picker-candidate-string second)))
       (should (eq (buffer-jumper--picker-item-for-string items str) second)))))
+
+(ert-deftest picker/label-goes-left-not-right ()
+  "The annotation returns an affixation ROW so the label is a PREFIX.
+consult--read-affixate turns a plain string into a right-aligned SUFFIX; only a
+(CAND PREFIX SUFFIX) list keeps the label on the left where the picker shows it."
+  (picker-test--load)
+  (buffer-jumper-check-vai)
+  (picker-test--with-buffers '("pk-left")
+    (let* ((items (buffer-jumper--picker-items))
+           (item (seq-find (lambda (it)
+                             (equal (buffer-name (plist-get it :buffer)) "pk-left"))
+                           items))
+           (name (buffer-jumper--picker-candidate-string item))
+           (ann (buffer-jumper--picker-annotation name items)))
+      (should (listp ann))
+      (should (= (length ann) 3))
+      (should (equal (nth 0 ann) name))       ; candidate unchanged
+      (should-not (string-empty-p (nth 1 ann))) ; prefix carries the label
+      (should (equal (nth 2 ann) "")))))      ; nothing on the right
 
 (provide 'picker-test)
 ;;; picker-test.el ends here

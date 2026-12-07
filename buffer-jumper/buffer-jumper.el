@@ -21,6 +21,12 @@ so 2 (the default) selects the previous buffer."
   :type 'integer
   :group 'buffer-jumper)
 
+(defcustom buffer-jumper-picker-label-width 3
+  "Cell width the vai jump label is padded to in the picker.
+Labels are rendered as an affixation prefix; the completion candidate itself
+stays the plain buffer name."
+  :type 'integer)
+
 (defcustom buffer-jumper-exclude-buffers '("*scratch*" "*Messages*")
   "Buffer names never shown in the tab bar or the picker.
 Buffers whose names start with a space are always excluded."
@@ -86,13 +92,49 @@ default).  Falls back to the first item when there is no such rank."
       (car items)))
 
 (defun buffer-jumper--picker-candidate-string (item)
-  "Return the completion string for ITEM: label, then buffer name.
-Unique per buffer, so consult can select by it."
-  (let ((label (plist-get item :label))
-        (name (buffer-name (plist-get item :buffer))))
+  "Return the completion string for ITEM: the buffer name.
+The string IS the buffer name so every consumer resolves it directly:
+`switch-to-buffer', `kill-buffer', and Embark's buffer actions all work on a
+candidate without a lookup table.  The vai jump label is drawn separately by
+`buffer-jumper--picker-affixation', so the row still reads \"label  name\"."
+  (buffer-name (plist-get item :buffer)))
+
+(defun buffer-jumper--picker-affixation (cands items)
+  "Return affixation rows for CANDS taken from ITEMS.
+Each row is (CANDIDATE PREFIX SUFFIX), the form an `affixation-function'
+returns.  PREFIX is the item's vai jump label padded to
+`buffer-jumper-picker-label-width' cells plus one space, so buffer names stay
+aligned while the completion string itself remains the bare buffer name."
+  (let ((by-string (mapcar (lambda (item)
+                             (cons (buffer-jumper--picker-candidate-string item) item))
+                           items)))
+    (mapcar (lambda (cand)
+              (list cand (buffer-jumper--picker-label-prefix cand by-string) ""))
+            cands)))
+
+(defun buffer-jumper--picker-label-prefix (cand by-string)
+  "Return the padded jump-label prefix for CAND from BY-STRING.
+BY-STRING maps candidate strings to picker items.  Empty when the item has no
+label, so an unlabeled row simply aligns on the buffer name."
+  (let* ((item (cdr (assoc cand by-string)))
+         (label (and item (plist-get item :label))))
     (if (and label (not (string-empty-p label)))
-        (format "%-3s %s" label name)
-      name)))
+        (format (format "%%-%ds " buffer-jumper-picker-label-width) label)
+      "")))
+
+(defun buffer-jumper--picker-annotation (cand items)
+  "Return an affixation row putting the jump label LEFT of CAND.
+ITEMS is the picker's item list.  The row is (CAND PREFIX SUFFIX): consult's
+`consult--read-affixate' passes a cons through unchanged, whereas a plain string
+would become a RIGHT-aligned suffix.  Returning the row keeps the label on the
+left, so the picker still reads \"label  name\"."
+  (list cand
+        (buffer-jumper--picker-label-prefix
+         cand
+         (mapcar (lambda (item)
+                   (cons (buffer-jumper--picker-candidate-string item) item))
+                 items))
+        ""))
 
 ;; ── Buffer picker: consult front end ───────────────────────────────────
 ;; One flat list in global MRU order, every buffer, no groups.  The selection
@@ -169,6 +211,11 @@ nvim's `dd' in the Snacks picker."
                       :keymap buffer-jumper-picker-map
                       :default (and default
                                     (buffer-jumper--picker-candidate-string default))
+                      ;; The label is an annotation, so the candidate string
+                      ;; stays the bare buffer name (see
+                      ;; `buffer-jumper--picker-candidate-string').
+                      :annotate (lambda (cand)
+                                  (buffer-jumper--picker-annotation cand items))
                       :category 'buffer)
                    (setq buffer-jumper--picker-items-cache nil)))
          (item (and chosen

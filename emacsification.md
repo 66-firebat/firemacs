@@ -40,7 +40,7 @@ over the files that `init.el` loads.
 | `subr-x` | built-in | `titlebar/titlebar.el:21` | require |
 | `titlebar` | plugin | `init.el:134` | use-package |
 | `use-package` | built-in | `init.el:31` | require |
-| `vai` | plugin | `buffer-jumper/buffer-jumper.el:33` | require |
+| `vai` | plugin | `buffer-jumper/buffer-jumper.el:39` | require |
 | `vai` | plugin | `init.el:85` | use-package |
 | `vai` | plugin | `statuscolumn/statuscolumn.el:20` | require |
 | `vertico` | plugin | `completion.el:17` | use-package |
