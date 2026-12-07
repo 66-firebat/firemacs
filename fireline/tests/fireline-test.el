@@ -85,7 +85,8 @@
 ;; ---------------------------------------------------------------------------
 
 (ert-deftest fireline/position-is-line-colon-column ()
-  "The position segment reads LINE:COLUMN, 1-based, each right-aligned (line >= 4, column >= 2)."
+  "The position segment reads LINE:COLUMN, 1-based, each right-aligned (line >= 3, column >= 3,
+each with a hardcoded leading space)."
   (with-temp-buffer
     (insert "one\ntwo\nthree")
     (goto-char (point-min))
@@ -274,15 +275,15 @@ Loads the real statuscolumn so the thumb is present and the check is meaningful.
 ;;  column number right-aligned in >= 2 cells.
 ;; ---------------------------------------------------------------------------
 
-(ert-deftest fireline/position-line-field-is-at-least-four-wide ()
-  "The line number is right-aligned in at least 4 characters."
+(ert-deftest fireline/position-line-field-is-at-least-three-wide ()
+  "The line number is right-aligned in at least 3 characters, with a leading space."
   (with-temp-buffer
     (insert "x\n")
     (goto-char (point-min))
     (should (equal (fireline-position-string) "   1:   1"))))
 
-(ert-deftest fireline/position-column-field-is-at-least-two-wide ()
-  "The column number is right-aligned in at least 2 characters."
+(ert-deftest fireline/position-column-field-is-at-least-three-wide ()
+  "The column number is right-aligned in at least 3 characters, with a leading space."
   (with-temp-buffer
     (insert "abc")
     (goto-char (point-min))
@@ -290,8 +291,9 @@ Loads the real statuscolumn so the thumb is present and the check is meaningful.
     (should (equal (fireline-position-string) "   1:   3"))))
 
 (ert-deftest fireline/position-wide-numbers-are-not-truncated ()
-  "Numbers wider than the minimum are shown in full (no truncation)."
+  "Numbers wider than the minimum are shown in full (no truncation), with the
+hardcoded leading space."
   (with-temp-buffer
     (dotimes (_ 12345) (insert "\n"))
     (insert "x")
-    (should (equal (fireline-position-string) "12346:   2"))))
+    (should (equal (fireline-position-string) " 12346:   2"))))

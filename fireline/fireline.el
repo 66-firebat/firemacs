@@ -56,9 +56,10 @@ The result is cached per directory, so the mode line never runs git on redisplay
 
 (defun fireline-position-string ()
   "Return the point position as LINE:COLUMN (1-based), each right-aligned.
-The line number is at least 4 characters wide and the column at least 4, so the
-bar keeps a stable shape (e.g. `   1:   1').  Wider numbers are not truncated."
-  (format "%4d:%4d" (line-number-at-pos) (1+ (current-column))))
+A hardcoded space is prepended to each number, and each is at least 3 characters
+wide, so the bar keeps a stable shape (e.g. `   1:   1', ` 2774:   5').  Wider
+numbers are not truncated."
+  (format " %3d: %3d" (line-number-at-pos) (1+ (current-column))))
 
 (defun fireline-thumb-string ()
   "Return the scroll-thumb icon from the statuscolumn, or \"\" if it is not loaded."
@@ -78,6 +79,10 @@ bar keeps a stable shape (e.g. `   1:   1').  Wider numbers are not truncated."
   "End cap of the orange block (lualine `cap_glyph_end', U+E0B0).")
 (defconst fireline-divider (string #xe0bb)
   "Thin divider drawn after the LINE:COL position (lualine `location', U+E0BB).")
+(defconst fireline-block-fill (string #x2588)
+  "Full block (U+2588) that fills the orange block up to the end cap.
+Drawn #ff4400 on #2b2b2b (matching the end cap), so the fill runs solid from
+the last character (e.g. the commit hash) straight into the end cap with no gap.")
 
 (defconst fireline-orange "#ff4400" "Accent / block background.")
 (defconst fireline-dark "#2b2b2b" "Dark background / text on the block.")
@@ -103,10 +108,12 @@ bar keeps a stable shape (e.g. `   1:   1').  Wider numbers are not truncated."
          (block (propertize (concat (fireline-position-string) " " fireline-divider
                                     " " git)
                             'face (fireline--face fireline-dark fireline-orange t)))
+         (fill  (propertize fireline-block-fill
+                            'face (fireline--face fireline-orange fireline-dark t)))
          (end   (propertize fireline-cap-end
                             'face (fireline--face fireline-orange fireline-dark t))))
     ;; One leading space, then the thumb, one space, then the orange block.
-    (fireline--base-cells (concat " " thumb " " start block " " end))))
+    (fireline--base-cells (concat " " thumb " " start block fill end))))
 
 (defun fireline--base-cells (bar)
   "Give every cell of BAR the dark base, then keep each segment's own face on top.
