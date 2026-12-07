@@ -230,7 +230,7 @@ mode glyph on the current line.
   recency as tiebreaker, `:delmarks` equivalent clears it immediately. Test first.
 - [ ] **5.5 Search counter.** Re-derive the count from isearch (the sole search
   backend). Shown only while a search is active. Test first.
-- [x] **5.9 Gitsign (diff-hl re-integration).** Render git-change indicators in
+- [x] **5.6 Gitsign (diff-hl re-integration).** Render git-change indicators in
   the left margin, next to the jump labels. The working pre-emacs-raw approach
   is `diff-hl-margin-mode` (NOT hand-rolled statuscolumn glyphs): diff-hl draws
   the change glyph into the 2-cell left margin via `display (margin left-margin)`,
@@ -241,12 +241,12 @@ mode glyph on the current line.
   (#ff4400 on #2b2b2b), and `left-margin-width 2`.
   Tests: `emacs-raw/diff-hl-margin-integration` in root `tests/` (margin/global
   modes on, symbols alist, width, themed faces). 27/27 root.
-- [ ] **5.6 Slice icon and mode glyph.** Scrollbar-thumb slice icon on the current
+- [ ] **5.7 Slice icon and mode glyph.** Scrollbar-thumb slice icon on the current
   line, and a mode glyph for the current state. Test first.
-- [ ] **5.7 Colours.** Apply the nvim palette (accent `#ff4400`, background
+- [ ] **5.8 Colours.** Apply the nvim palette (accent `#ff4400`, background
   `#2b2b2b`, muted `#8c8c8c`, `#903f16`). Verify live only (rendering is not testable
   headlessly).
-- [ ] **5.8 Live verification (user).** Confirm the gutter in a real session.
+- [ ] **5.9 Live verification (user).** Confirm the gutter in a real session.
 
 ## Major 6 — Statusline (modeline) in the lualine style
 
@@ -301,6 +301,15 @@ the statuscolumn moves point to the line it labels.
 
 ## Next
 
-Major 3 (avy) is complete. Next is **Major 4 — Tabline UI and bottom bar**, starting with
-4.1 (tabline group count). Then Major 5 (statuscolumn audit against nvim), Major 6
-(statusline), Major 7 (housekeeping), and Major 8 (statuscolumn jump, `C-c M-j`).
+Majors 1 (smartwindow), 2 (broot), and 3 (avy) are complete. Major 4 (tabline and
+bottom bar) is built through 4.5; only **4.6 live verification** remains and needs a
+real session.
+
+The active major is **Major 5 — Statuscolumn matches the nvim column**. Its gitsign
+(5.6, diff-hl) is done; the open work is 5.1 (audit against nvim), 5.2 (static
+labels), 5.3 (mark store), 5.4 (mark glyph), 5.5 (search counter), 5.7 (slice/mode
+glyph), 5.8 (colours), and 5.9 (live verification). Start with 5.1 (audit) to record
+the gaps, then 5.3 (mark store, replacing the `?` stub).
+
+After Major 5 come Major 6 (statusline), Major 7 (housekeeping), and Major 8
+(statuscolumn jump, `C-c M-j`; 8.2 is done, 8.1 and 8.3–8.5 remain).
