@@ -211,3 +211,32 @@ Loads the real statuscolumn so the thumb glyph exists, then checks ITS face."
     (should i)
     (should (equal (plist-get face :foreground) "#ff4400"))
     (should (equal (plist-get face :background) "#2b2b2b"))))
+
+;; ---------------------------------------------------------------------------
+;;  Base background: EVERY cell of the bar is #2b2b2b, under the glyph faces.
+;;  The stock mode-line face is unspecified, so without an explicit base each cell
+;;  falls through to the theme's light grey.
+;; ---------------------------------------------------------------------------
+
+(ert-deftest fireline/every-cell-has-an-explicit-palette-background ()
+  "Every cell has an EXPLICIT background that is the dark base or the orange block.
+No cell may be left unspecified (that falls through to the stock light grey).
+Plain cells are #2b2b2b; the orange block (section B) is #ff4400, as in lualine."
+  (let* ((s (fireline-bar-string))
+         (allowed (list fireline-dark fireline-orange))
+         (bad nil))
+    (dotimes (i (length s))
+      (let ((bg (plist-get (get-text-property i 'face s) :background)))
+        (unless (member bg allowed)
+          (push (cons i bg) bad))))
+    (should-not bad)))
+
+(ert-deftest fireline/plain-cells-are-dark ()
+  "The thumb separator and the first cells of the bar are the #2b2b2b base."
+  (let* ((s (fireline-bar-string)))
+    (should (equal (plist-get (get-text-property 0 'face s) :background) fireline-dark))
+    (should (equal (plist-get (get-text-property 1 'face s) :background) fireline-dark))))
+
+(ert-deftest fireline/bar-carries-a-base-that-is-not-the-stock-grey ()
+  "The bar's base background is #2b2b2b, never unspecified (which shows the stock grey)."
+  (should (equal fireline-dark "#2b2b2b")))

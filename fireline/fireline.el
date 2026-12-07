@@ -103,7 +103,27 @@ The result is cached per directory, so the mode line never runs git on redisplay
                             'face (fireline--face fireline-dark fireline-orange t)))
          (end   (propertize fireline-cap-end
                             'face (fireline--face fireline-orange fireline-dark t))))
-    (concat thumb "  " start block " " end)))
+    (fireline--base-cells (concat thumb "  " start block " " end))))
+
+(defun fireline--base-cells (bar)
+  "Give every cell of BAR the dark base, then keep each segment's own face on top.
+The stock mode-line face is unspecified, so an un-faced cell shows the theme's light
+grey.  Step 1 covers the whole bar with #2b2b2b.  Step 2 leaves the glyph segments
+(which already carry their own faces) as they are, so they draw over the base."
+  (let ((base (copy-sequence bar)))
+    ;; Step 1: the base, over every cell, as one plist.
+    (add-text-properties 0 (length base)
+                         (list 'face (list :background fireline-dark
+                                           :foreground fireline-orange))
+                         base)
+    ;; Step 2: re-lay each segment's own face where BAR had one.
+    (let ((pos 0) (len (length bar)))
+      (while (< pos len)
+        (let* ((next (or (next-single-property-change pos 'face bar) len))
+               (face (get-text-property pos 'face bar)))
+          (when face (put-text-property pos next 'face face base))
+          (setq pos next))))
+    base))
 
 (defun fireline-mode-line ()
   "The `mode-line-format' entry for the bar.  Evaluated on each redisplay."
