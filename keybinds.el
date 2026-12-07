@@ -56,17 +56,53 @@
   "Keys under the C-c C-o window prefix.")
 (global-set-key (kbd "C-c C-o") my/smartwindow-map)
 
+;; ── Ghostty CSI-u decoders ───────────────────────────────────────────────────
+;; Ghostty (TERM=xterm-ghostty) sends modified keys as kitty CSI-u sequences.
+;; Emacs has no built-in decoder for them, so the bytes leak into the buffer as
+;; text (e.g. "5;5u") and no binding fires.  These decoders translate each
+;; sequence into the same event its chord produces:
+;;   C-i \e[105;5u -> ?\C-i (TAB, byte 9)      — matches (kbd "C-c C-i") => [3 9]
+;;   C-j \e[106;5u -> ?\C-j (newline, byte 10) — matches (kbd "C-c C-j") => [3 10]
+;;   M-j \e[106;3u -> M-j (meta modifier)       — matches (kbd "C-c M-j")
+;;
+;; CRITICAL: `input-decode-map' is TERMINAL-LOCAL.  The daemon loads this file with
+;; no -nw TTY yet, so a plain define-key only lands on the daemon's own terminal.
+;; Each later `emacsclient -nw' (or -t) connection creates a fresh terminal with a
+;; fresh `input-decode-map' (4 default entries) that never sees these decoders —
+;; which is why "5;5u" appeared in every buffer.  Install the decoders on the
+;; CURRENT frame's terminal, and re-install on every new frame so each TTY client
+;; gets them too (the same terminal-local pattern ghostel uses for its ESC filter).
+;;
+;; The hook MUST be `server-after-make-frame-hook', not `after-make-frame-functions':
+;; the latter does not fire reliably for `emacsclient -nw' TTY frames, and it is
+;; not guaranteed to have the new frame selected.  `server-after-make-frame-hook'
+;; runs exactly when a client frame (incl. a TTY) is created AND selects it first,
+;; so `input-decode-map' there is the client's own terminal-local map.
+(defun my/install-csi-u-decoders (&optional frame)
+  "Install the Ghostty CSI-u decoders on FRAME's terminal.
+FRAME defaults to the selected frame.
+`input-decode-map' is terminal-local, so the frame must be selected while the
+keys are defined (the same terminal-local pattern ghostel uses for its ESC
+filter)."
+  (with-selected-frame (or frame (selected-frame))
+    (define-key input-decode-map "\e[105;5u" (vector ?\C-i))
+    (define-key input-decode-map "\e[106;5u" (vector ?\C-j))
+    (define-key input-decode-map "\e[106;3u" (vector (+ ?j (ash 1 27))))))
+
+;; Install on the current terminal now (covers the daemon's own frame and any
+;; frame present at load), and on every future client frame.
+(my/install-csi-u-decoders)
+(with-eval-after-load 'server
+  (add-hook 'server-after-make-frame-hook #'my/install-csi-u-decoders))
+;; Fallback for non-server GUI frames (e.g. a direct `emacs` without --daemon).
+(add-hook 'after-make-frame-functions #'my/install-csi-u-decoders)
+
 ;; control+i inside a ghostel terminal sends a plain TAB, not CSI-u.  Emacs reports
-;; C-i as control+i in some cases, and ghostel's own workaround misses that form.
-;; ghostel rebuilds `ghostel-semi-char-mode-map' from scratch (a fresh keymap, filled
-;; from ghostel-keymap-exceptions), so a one-time define-key is wiped on the next
-;; rebuild.  Re-apply the binding after every rebuild instead.  This depends on the
-;; function name `ghostel--rebuild-semi-char-keymap'; the test in broot/tests fails
-;; loudly if that changes.
-;; Ghostty sends C-i as the kitty CSI-u sequence \e[105;5u.  Emacs has no decoder for
-;; it, so the bytes leak into the buffer as the text "5;5u" and no binding fires.
-;; Decode it into the control+i event, which my/ghostel-send-tab then handles.
-(define-key input-decode-map "\e[105;5u" (vector (+ ?i (ash 1 26))))
+;; C-i as control+i in some cases (a GUI frame, or a non-Ghostty terminal), and
+;; ghostel's own workaround misses that form.  ghostel rebuilds
+;; `ghostel-semi-char-mode-map' from scratch, so re-apply the binding after every
+;; rebuild.  This depends on the function name `ghostel--rebuild-semi-char-keymap';
+;; the test in broot/tests fails loudly if that changes.
 
 ;; M-y pastes the system clipboard in terminals too.  ghostel's own semi-char binding for M-y
 ;; is ghostel-yank-pop; rebind it, and re-apply after every map rebuild (same as C-i).
@@ -90,10 +126,6 @@
 ;; C-c C-i: broot file manager toggle (broot/broot.el).  Not a passthrough key, so
 ;; it works inside a terminal too: it opens broot, or closes it and cds the terminal.
 (global-set-key (kbd "C-c C-i") #'my/broot-default-directory)
-;; The same chord, when ghostty's C-i has been decoded to control+i (see the input-decode-map
-;; line above).  Without this, C-c C-i resolves to nothing once the decoder is active.
-(global-set-key (vector 3 (+ ?i (ash 1 26))) #'my/broot-default-directory)
-
 ;; avy text movement: C-c C-j jumps point to any visible text by typing a few characters.
 ;; Works inside terminals too.
 ;; C-c C-n: open a recently used file (recentf).  Not a passthrough key, so it works in
@@ -121,12 +153,7 @@
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
 
 ;; Statuscolumn jump: C-c M-j arms sc-avy-goto-line; type a label to move point to its line.
-;; Ghostty sends M-j as CSI-u \e[106;3u, which Emacs does not decode, so the decoder maps it
-;; to the M-j event first (same fix as C-i).
-(define-key input-decode-map "\e[106;3u" (vector (+ ?j (ash 1 27))))
-;; Ghostty sends C-j as CSI-u \e[106;5u.  Without a decoder the sequence leaks into the buffer as
-;; text, so C-c C-j never reaches avy in a terminal.  Decode it to control+j.
-(define-key input-decode-map "\e[106;5u" (vector ?\C-j))
+;; (Ghostty's M-j/C-j CSI-u sequences are decoded in my/install-csi-u-decoders above.)
 (global-set-key (kbd "C-c M-j") #'sc-avy-goto-line)
 (with-eval-after-load 'ghostel
   (define-key ghostel-semi-char-mode-map (kbd "C-c M-j") #'sc-avy-goto-line)

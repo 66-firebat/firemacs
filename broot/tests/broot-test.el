@@ -21,6 +21,10 @@
 
 (load (expand-file-name "broot.el" broot-test--root) nil 'nomessage)
 
+;; server must be loaded before keybinds.el so its `server-after-make-frame-hook'
+;; exists and keybinds.el's with-eval-after-load 'server takes effect here.
+(require 'server)
+
 ;; keybinds.el holds the C-c C-i binding and the passthrough list.  Load it here so
 ;; key tests check the real bindings in every run order, not only after another test
 ;; happened to load it.  It needs ghostel's exception list, so it loads after ghostel.
@@ -222,20 +226,27 @@ silently reverting to CSI-u."
 
 (ert-deftest broot/ctrl-i-csi-u-decodes-to-control-i ()
   "Ghostty sends C-i as the CSI-u sequence \\e[105;5u.  Emacs must decode it into the
-control+i event, or the sequence leaks into the buffer as the text \"5;5u\" and no
-binding fires.  input-decode-map is the decoder."
-  (should (equal (lookup-key input-decode-map "\e[105;5u")
-                 (vector (+ ?i (ash 1 26))))))
+TAB byte (9), the same event (kbd \"C-c C-i\") produces — not the synthetic control+i
+modifier event.  Consistent with the C-j decoder (\\e[106;5u -> ?\\C-j).  Without any
+decoder the sequence leaks into the buffer as the text \"5;5u\"."
+  (should (equal (lookup-key input-decode-map "\e[105;5u") (vector ?\C-i))))
+
+(ert-deftest broot/ctrl-i-csi-u-decoder-is-terminal-aware ()
+  "The CSI-u decoder is installed on every new client frame via
+server-after-make-frame-hook, so an emacsclient -nw terminal (a fresh
+terminal-local input-decode-map) still decodes C-i.  Without this, the sequence
+leaks as \"5;5u\" in every buffer on a TTY client."
+  (require 'server)
+  (should (memq 'my/install-csi-u-decoders server-after-make-frame-hook)))
 
 (ert-deftest broot/chord-c-c-control-i-opens-broot ()
-  "C-c followed by the decoded control+i event must open broot, not be undefined.
-The decoder (keybinds.el) turns ghostty's CSI-u C-i into control+i, so the chord
-C-c C-i arrives as (C-c control+i).  The chord is also bound to the raw TAB byte, so
-both forms must resolve to the same toggle."
+  "C-c followed by the decoded C-i (TAB byte 9) must open broot.  The decoder turns
+ghostty's CSI-u C-i into ?\\C-i, which is exactly the second key of (kbd \"C-c C-i\"),
+so a single binding suffices."
   (require 'ghostel nil t)
   (with-temp-buffer
     (ghostel-mode)
-    (should (eq (key-binding (vector 3 (+ ?i (ash 1 26)))) 'my/broot-default-directory))
+    (should (eq (key-binding (vector 3 ?\C-i)) 'my/broot-default-directory))
     (should (eq (key-binding (vector 3 9)) 'my/broot-default-directory))))
 
 (ert-deftest keys/c-c-c-n-opens-recentf ()
