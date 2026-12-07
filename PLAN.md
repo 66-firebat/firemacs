@@ -204,8 +204,14 @@ stock `mode-line-format`, not doom-modeline (see the decision recorded below).
   set to `#2b2b2b`. Picker: input line `#ff4400` on `#2b2b2b`; selected row `#2b2b2b` on
   `#1bfd9c`. Decision (user): inactive windows stay UNDIMMED, so the `#903f16` dim is
   not applied. Keep the bar a single line.
-- [ ] **4.6 Live verification (user).** Confirm the tabline group count, the bar contents,
-  and the git segment in a real repo and outside one.
+- [x] **4.6 Live verification (user).** Confirmed live (reloaded via `load` in the running
+daemon): the fireline bar renders thumb (U+F0130), start/end caps (U+E0B4/U+E0B0),
+`LINE:COL`, divider (U+E0BB), the git segment `main : 58a5b32`, and the `█` block
+fill (U+2588); outside a repo the git slot shows the `∅` (U+2205) fallback. The new
+position format is `" %3d: %3d"` (verified on a 4-digit line: `" 1234:   2"`).
+NOTE: the "tabline group count" half of this item is OBSOLETE — the tab bar was
+removed entirely in `b657fb7`; there is no tabline, `header-line-format` is nil, and
+no group-count code remains. Only the bottom bar (fireline) survives from Major 4.
 
 Decision record (doom-modeline): reviewed. Its HUD thumb is graphical-only (`display-graphic-p`),
 and this Emacs runs in a terminal, so it would not render. Its position segment shows `L1`/`%p`,
@@ -301,9 +307,9 @@ the statuscolumn moves point to the line it labels.
 
 ## Next
 
-Majors 1 (smartwindow), 2 (broot), and 3 (avy) are complete. Major 4 (tabline and
-bottom bar) is built through 4.5; only **4.6 live verification** remains and needs a
-real session.
+Majors 1 (smartwindow), 2 (broot), 3 (avy), and 4 (bottom bar) are complete.
+Major 4's tabline sub-goals are obsolete (the tab bar was removed in `b657fb7`);
+only the fireline bottom bar remains, and it is live-verified (4.6).
 
 The active major is **Major 5 — Statuscolumn matches the nvim column**. Its gitsign
 (5.6, diff-hl) is done; the open work is 5.1 (audit against nvim), 5.2 (static
