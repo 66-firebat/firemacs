@@ -143,13 +143,21 @@ left, so the picker still reads \"label  name\"."
 ;; and the chosen buffer replaces the current one in the window.
 
 (defun buffer-jumper--picker-delete (item)
-  "Kill the buffer of picker ITEM after confirmation.
-Acts on the highlighted candidate, not on `current-buffer', and does not
-switch windows.  Always asks first.  Killing a terminal also ends its process."
+  "Kill the buffer of picker ITEM without asking.
+Acts on the highlighted candidate, not on `current-buffer', and does not switch
+windows.  Forced: a modified buffer is discarded and a terminal's process ends
+with it.  Deliberately no confirmation -- the picker is a repeated, deliberate
+action and a prompt per row is noise (and would leave text in the echo area)."
   (let ((buf (plist-get item :buffer)))
-    (when (and (buffer-live-p buf)
-               (y-or-n-p (format "Kill buffer %s? " (buffer-name buf))))
-      (kill-buffer buf))))
+    (when (buffer-live-p buf)
+      ;; `kill-buffer' only prompts for modified buffers on its INTERACTIVE
+      ;; path, so calling it directly is already a force kill.  The modified
+      ;; flag is deliberately left alone: clearing it would suppress the
+      ;; auto-save on kill and lose the user's chance to recover the text.
+      ;; Only the process query function is disabled, so a terminal dies with
+      ;; its buffer instead of asking.
+      (let ((kill-buffer-query-functions nil))
+        (kill-buffer buf)))))
 
 (defun buffer-jumper--picker-item-for-string (items string)
   "Return the item in ITEMS whose candidate string is STRING, or nil."

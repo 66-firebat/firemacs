@@ -245,36 +245,68 @@ Inside BODY, `picker-test--seen' holds (CANDIDATES . DEFAULT)."
            (target (seq-find (lambda (it)
                                (equal (buffer-name (plist-get it :buffer)) "pk-x2"))
                              items)))
-      (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) t)))
-        (buffer-jumper--picker-delete target))
+      (buffer-jumper--picker-delete target)
       (should-not (get-buffer "pk-x2"))
       (should (get-buffer "pk-x3"))
       (should (equal (buffer-name (current-buffer)) "pk-x3")))))
 
-(ert-deftest picker/delete-declined-keeps-buffer ()
-  "Answering no to the confirmation keeps the buffer."
+(ert-deftest picker/delete-does-not-prompt ()
+  "Delete kills immediately: no yes/no question is asked.
+The picker is a deliberate, repeated action, so confirming every row is noise;
+any prompt here would also leave text in the echo area."
   (picker-test--load)
-  (picker-test--with-buffers '("pk-y1" "pk-y2")
-    (let* ((items (buffer-jumper--picker-items))
-           (target (seq-find (lambda (it)
-                               (equal (buffer-name (plist-get it :buffer)) "pk-y1"))
-                             items)))
-      (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) nil)))
+  (picker-test--with-buffers '("pk-q1" "pk-q2")
+    (let ((target (seq-find (lambda (it)
+                              (equal (buffer-name (plist-get it :buffer)) "pk-q1"))
+                            (buffer-jumper--picker-items)))
+          (asked nil))
+      (cl-letf (((symbol-function 'y-or-n-p) (lambda (&rest _) (setq asked t) t))
+                ((symbol-function 'yes-or-no-p) (lambda (&rest _) (setq asked t) t)))
         (buffer-jumper--picker-delete target))
-      (should (get-buffer "pk-y1")))))
+      (should-not asked)
+      (should-not (get-buffer "pk-q1")))))
 
-(ert-deftest picker/delete-asks-even-for-unmodified-buffer ()
-  "Confirmation is asked every time, not only for modified buffers."
+(ert-deftest picker/delete-forces-a-modified-buffer ()
+  "A modified buffer is killed without asking, as requested.
+Forcing must not save: the buffer is gone and unsaved edits are discarded."
   (picker-test--load)
-  (picker-test--with-buffers '("pk-z1" "pk-z2")
-    (let ((asked nil)
-          (target (seq-find (lambda (it)
-                              (equal (buffer-name (plist-get it :buffer)) "pk-z1"))
-                            (buffer-jumper--picker-items))))
-      (cl-letf (((symbol-function 'y-or-n-p)
-                 (lambda (_) (setq asked t) t)))
+  (picker-test--with-buffers '("pk-m1" "pk-m2")
+    (let* ((buf (get-buffer "pk-m1"))
+           (target (seq-find (lambda (it) (eq (plist-get it :buffer) buf))
+                             (buffer-jumper--picker-items))))
+      (with-current-buffer buf
+        (insert "unsaved text")
+        (set-buffer-modified-p t))
+      (let ((asked nil))
+        (cl-letf (((symbol-function 'y-or-n-p) (lambda (&rest _) (setq asked t) t))
+                  ((symbol-function 'yes-or-no-p) (lambda (&rest _) (setq asked t) t)))
+          (buffer-jumper--picker-delete target)))
+      (should-not (get-buffer "pk-m1")))))
+
+(ert-deftest picker/delete-keeps-the-modified-flag-for-recovery ()
+  "The force kill does not clear `buffer-modified-p' before killing.
+Clearing it would suppress `kill-buffer''s auto-save, losing the user's chance
+to recover unsaved text from the auto-save file.  Killing must be promptless
+WITHOUT also making the text unrecoverable."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-recover")
+    (let* ((buf (get-buffer "pk-recover"))
+           (saw-modified nil)
+           (target (seq-find (lambda (it) (eq (plist-get it :buffer) buf))
+                             (buffer-jumper--picker-items))))
+      (with-current-buffer buf
+        (insert "unsaved")
+        (set-buffer-modified-p t))
+      ;; Observe the flag at the moment kill-buffer is called.
+      (cl-letf* ((orig-kill (symbol-function 'kill-buffer))
+                 ((symbol-function 'kill-buffer)
+                  (lambda (&rest args)
+                    (setq saw-modified
+                          (buffer-modified-p (or (car args) (current-buffer))))
+                    (apply orig-kill args))))
         (buffer-jumper--picker-delete target))
-      (should asked))))
+      (should saw-modified)
+      (should-not (get-buffer "pk-recover")))))
 
 (ert-deftest picker/delete-then-list-drops-the-row ()
   "After a delete, a fresh candidate list no longer contains that buffer."
@@ -283,8 +315,7 @@ Inside BODY, `picker-test--seen' holds (CANDIDATES . DEFAULT)."
     (let ((target (seq-find (lambda (it)
                               (equal (buffer-name (plist-get it :buffer)) "pk-v2"))
                             (buffer-jumper--picker-items))))
-      (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) t)))
-        (buffer-jumper--picker-delete target))
+      (buffer-jumper--picker-delete target)
       (should-not (member "pk-v2"
                           (mapcar (lambda (it) (buffer-name (plist-get it :buffer)))
                                   (buffer-jumper--picker-items)))))))
