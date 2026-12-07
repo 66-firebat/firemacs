@@ -45,16 +45,11 @@
 ;; C-c C-l: the buffer picker (global MRU, labels, opens on the previous buffer).
 (global-set-key (kbd "C-c C-l") #'buffer-jumper-pick)
 
-;; C-c C-o: window prefix (smartwindow/smartwindow.el).
-;;   C-c C-o o  other window (splits and shows the alternate buffer when alone)
-;;   C-c C-o c  close window (the last window is kept)
-(defvar my/smartwindow-map
-  (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "o") #'smart-other-window)
-    (define-key map (kbd "c") #'smart-close-window)
-    map)
-  "Keys under the C-c C-o window prefix.")
-(global-set-key (kbd "C-c C-o") my/smartwindow-map)
+;; smartwindow (smartwindow/smartwindow.el):
+;;   C-c C-o  other window (splits and shows the alternate buffer when alone)
+;;   C-c o    close window (the last window is kept)
+(global-set-key (kbd "C-c C-o") #'smart-other-window)
+(global-set-key (kbd "C-c o")   #'smart-close-window)
 
 ;; ── Ghostty CSI-u decoders ───────────────────────────────────────────────────
 ;; Ghostty (TERM=xterm-ghostty) sends modified keys as kitty CSI-u sequences.
@@ -133,13 +128,13 @@ filter)."
 (global-set-key (kbd "C-c C-i") #'my/broot-default-directory)
 
 ;; ── Bookmarks ──────────────────────────────────────────────────
-;; C-c m: jump to a bookmark (consult-bookmark).
-;; C-c C-m: set a bookmark (bookmark-set; the old C-x r m).  Both are chords
+;; C-c m: set a bookmark (bookmark-set; the old C-x r m).
+;; C-c C-m: jump to a bookmark (consult-bookmark).  Both are chords
 ;; under the C-c prefix: `m' (109 ASCII) and `C-m' (13 / RET) are distinct keys.
 ;; The CSI-u decoder turns Ghostty's C-m into ?\C-m so C-c C-m matches in a
 ;; terminal (see my/install-csi-u-decoders).
-(global-set-key (kbd "C-c m")   #'consult-bookmark)
-(global-set-key (kbd "C-c C-m") #'bookmark-set)
+(global-set-key (kbd "C-c m")   #'bookmark-set)
+(global-set-key (kbd "C-c C-m") #'consult-bookmark)
 ;; avy text movement: C-c C-j jumps point to any visible text by typing a few characters.
 ;; Works inside terminals too.
 ;; C-c C-n: open a recently used file (recentf).  Not a passthrough key, so it works in

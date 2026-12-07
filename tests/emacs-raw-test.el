@@ -87,9 +87,9 @@ Dead EVIL-DISABLED blocks are removed, not kept as commented code."
   (should (eq (key-binding (kbd "C-;"))  'embark-act)))
 
 (ert-deftest emacs-raw/bookmark-bindings ()
-  "C-c m jumps to a bookmark; C-c C-m sets one; the C-m decoder is installed."
-  (should (eq (key-binding (kbd "C-c m"))   'consult-bookmark))
-  (should (eq (key-binding (kbd "C-c C-m")) 'bookmark-set))
+  "C-c m sets a bookmark; C-c C-m jumps to one; the C-m decoder is installed."
+  (should (eq (key-binding (kbd "C-c m"))   'bookmark-set))
+  (should (eq (key-binding (kbd "C-c C-m")) 'consult-bookmark))
   ;; Ghostty sends C-m as CSI-u \e[109;5u; it must decode to ?\C-m (byte 13).
   (should (equal (lookup-key input-decode-map "\e[109;5u") (vector ?\C-m)))
   (should (featurep 'bookmarks)))
@@ -188,12 +188,11 @@ shadowed the global my/ghostel-new binding."
               'buffer-jumper-picker-delete-highlighted)))
 
 (ert-deftest emacs-raw/smartwindow-keys ()
-  "C-c C-o is a prefix: C-c C-o o = other window, C-c C-o c = close window."
+  "C-c C-o = other window, C-c o = close window (direct bindings, no prefix)."
   (require 'smartwindow nil t)
   (emacs-raw-test--load-smartwindow)
-  (should (eq (key-binding (kbd "C-c C-o o")) 'smart-other-window))
-  (should (eq (key-binding (kbd "C-c C-o c")) 'smart-close-window))
-  (should (keymapp (lookup-key global-map (kbd "C-c C-o")))))
+  (should (eq (key-binding (kbd "C-c C-o")) 'smart-other-window))
+  (should (eq (key-binding (kbd "C-c o")) 'smart-close-window)))
 
 (ert-deftest emacs-raw/chord-c-c-control-n-opens-recentf-in-ghostel ()
   "In a live ghostel buffer, C-c C-n resolves to recentf-open, not ghostel's hyperlink key.
