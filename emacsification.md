@@ -11,12 +11,13 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:121` | use-package |
+| `avy` | plugin | `init.el:125` | use-package |
 | `buffer-jumper` | plugin | `init.el:104` | use-package |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
 | `cl-lib` | built-in | `neoscroll.el:19` | require |
 | `consult` | plugin | `completion.el:33` | use-package |
+| `diff-hl` | plugin | `diff-hl.el:14` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
 | `embark-consult` | plugin | `completion.el:45` | use-package |
 | `ghostel` | plugin | `broot/broot.el:10` | require |

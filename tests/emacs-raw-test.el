@@ -23,8 +23,25 @@
 
 (ert-deftest emacs-raw/kept-modules-load ()
   "Every module init.el loads provides its feature."
-  (dolist (feat '(statuscolumn neoscroll ghostfire completion))
+  (dolist (feat '(statuscolumn neoscroll ghostfire completion diff-hl))
     (should (featurep feat))))
+
+(ert-deftest emacs-raw/diff-hl-margin-integration ()
+  "diff-hl draws change indicators in the left margin via diff-hl-margin-mode.
+This is how the indicators show in a terminal: the fringe is graphical-only, so
+margin mode (plus the themed margin faces and a 2-cell left margin) is the
+working setup restored from the pre-emacs-raw config."
+  (should (bound-and-true-p global-diff-hl-mode))
+  (should (bound-and-true-p diff-hl-margin-mode))
+  ;; The three change types map to Nerd Font glyphs, each padded to a fixed cell.
+  (should (equal (assoc-default 'insert diff-hl-margin-symbols-alist) " + "))
+  (should (equal (assoc-default 'delete diff-hl-margin-symbols-alist) " ✕ "))
+  (should (equal (assoc-default 'change diff-hl-margin-symbols-alist) " ↯ "))
+  ;; The margin is wide enough to hold the padded glyphs.
+  (should (= left-margin-width 2))
+  ;; The margin faces are themed to the firebat accent on the dark background.
+  (should (equal (face-foreground 'diff-hl-margin-insert) "#ff4400"))
+  (should (equal (face-background 'diff-hl-margin-insert) "#2b2b2b")))
 
 (ert-deftest emacs-raw/no-evil-loaded ()
   "No Evil feature is present: Evil is removed completely."

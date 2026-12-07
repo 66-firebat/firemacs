@@ -115,6 +115,10 @@
 (my/load-module "smartwindow/smartwindow.el")
 ;; broot: file manager in a ghostel terminal (bound to C-c C-i in keybinds.el).
 (my/load-module "broot/broot.el")
+;; diff-hl: uncommitted-change markers in the left margin (Nerd Font glyphs),
+;; via diff-hl-margin-mode.  Loaded after statuscolumn (which reserves the
+;; same left margin).
+(my/load-module "diff-hl.el")
 ;; fireline: custom bottom bar (thumb, line:col, branch:commit).  Loaded after statuscolumn
 ;; so the thumb icon exists.  Not yet the active mode line; see PLAN.md Major 4.3.
 (my/load-module "fireline/fireline.el")

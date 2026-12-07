@@ -230,6 +230,17 @@ mode glyph on the current line.
   recency as tiebreaker, `:delmarks` equivalent clears it immediately. Test first.
 - [ ] **5.5 Search counter.** Re-derive the count from isearch (the sole search
   backend). Shown only while a search is active. Test first.
+- [x] **5.9 Gitsign (diff-hl re-integration).** Render git-change indicators in
+  the left margin, next to the jump labels. The working pre-emacs-raw approach
+  is `diff-hl-margin-mode` (NOT hand-rolled statuscolumn glyphs): diff-hl draws
+  the change glyph into the 2-cell left margin via `display (margin left-margin)`,
+  while statuscolumn draws its jump labels via `line-prefix` — two adjacent
+  columns, no collision. Restored as `diff-hl.el` (loaded after statuscolumn):
+  `diff-hl-margin-symbols-alist` (Nerd Font `+`/`✕`/`↯` glyphs), `global-diff-hl-mode`,
+  `diff-hl-margin-mode`, `diff-hl-flydiff-mode`, themed `diff-hl-margin-*` faces
+  (#ff4400 on #2b2b2b), and `left-margin-width 2`.
+  Tests: `emacs-raw/diff-hl-margin-integration` in root `tests/` (margin/global
+  modes on, symbols alist, width, themed faces). 27/27 root.
 - [ ] **5.6 Slice icon and mode glyph.** Scrollbar-thumb slice icon on the current
   line, and a mode glyph for the current state. Test first.
 - [ ] **5.7 Colours.** Apply the nvim palette (accent `#ff4400`, background
