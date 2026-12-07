@@ -312,6 +312,69 @@ The C-c C-d binding itself is in keybinds.el and is asserted by the root suite
            (str (buffer-jumper--picker-candidate-string second)))
       (should (eq (buffer-jumper--picker-item-for-string items str) second)))))
 
+;; ── Preview ───────────────────────────────────────────────────────────────
+;; The picker previews the highlighted buffer in the original window while you
+;; move through the list, restoring the original buffer on exit and switching
+;; only when you actually pick.  Preview must NOT perform the final switch --
+;; `buffer-jumper-pick' does that itself.
+
+(ert-deftest picker/passes-a-state-for-preview ()
+  "The picker passes :state to consult--read, which is what enables preview."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-prev-1" "pk-prev-2")
+    (let ((state-seen 'unset))
+      (cl-letf (((symbol-function 'consult--read)
+                 (lambda (_cands &rest keys)
+                   (setq state-seen (plist-get keys :state))
+                   nil)))
+        (buffer-jumper-pick))
+      (should-not (eq state-seen 'unset))
+      (should state-seen))))
+
+(ert-deftest picker/preview-shows-the-buffer-without-switching ()
+  "Previewing a candidate shows that buffer in the original window.
+`preview nil' resets to the original buffer, per consult's state contract
+(consult--with-preview calls `preview CAND' while moving and `preview nil' to
+undo).  Preview must never be the thing that switches buffers for real."
+  (picker-test--load)
+  (let ((orig (generate-new-buffer "pk-orig"))
+        (other (generate-new-buffer "pk-other")))
+    (unwind-protect
+        (progn
+          (switch-to-buffer orig)
+          (let ((state (buffer-jumper--picker-state)))
+            (funcall state 'setup nil)
+            (funcall state 'preview (buffer-name other))
+            (should (equal (buffer-name (window-buffer (selected-window)))
+                           (buffer-name other)))
+            ;; Undo the preview: back to the original buffer.
+            (funcall state 'preview nil)
+            (should (equal (buffer-name (window-buffer (selected-window)))
+                           (buffer-name orig)))
+            (funcall state 'exit nil)))
+      (kill-buffer orig)
+      (when (buffer-live-p other) (kill-buffer other)))))
+
+(ert-deftest picker/preview-never-runs-the-final-action ()
+  "The state used by the picker must not switch on `return'.
+`buffer-jumper-pick' switches itself; a state action would double-switch and
+bypass its own bookkeeping."
+  (picker-test--load)
+  (picker-test--with-buffers '("pk-ret-1" "pk-ret-2")
+    (let ((state-seen nil))
+      (cl-letf (((symbol-function 'consult--read)
+                 (lambda (_cands &rest keys)
+                   (setq state-seen (plist-get keys :state))
+                   nil)))
+        (buffer-jumper-pick))
+      (should state-seen)
+      ;; Calling the state with `return' must not change the window's buffer.
+      (let ((before (buffer-name (window-buffer (selected-window))))
+            (other (get-buffer "pk-ret-1")))
+        (when (and other (not (equal (buffer-name other) before)))
+          (funcall state-seen 'return (buffer-name other))
+          (should (equal (buffer-name (window-buffer (selected-window))) before)))))))
+
 (ert-deftest picker/label-goes-left-not-right ()
   "The annotation returns an affixation ROW so the label is a PREFIX.
 consult--read-affixate turns a plain string into a right-aligned SUFFIX; only a

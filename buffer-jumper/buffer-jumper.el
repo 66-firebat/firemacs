@@ -195,8 +195,17 @@ nvim's `dd' in the Snacks picker."
     (when (minibufferp)
       (abort-recursive-edit))))
 
+(defun buffer-jumper--picker-state ()
+  "Return the state function that previews the highlighted buffer.
+Preview uses consult's own buffer preview, so the highlight is shown in the
+original window and the original buffer is restored on exit.  The final switch
+is deliberately NOT part of the state: `buffer-jumper-pick' performs it itself,
+so wiring consult's action in would switch twice and skip our bookkeeping."
+  (consult--buffer-preview))
+
 (defun buffer-jumper-pick ()
-  "Pick a buffer from the global MRU list (consult), labels shown as prefixes."
+  "Pick a buffer from the global MRU list (consult), labels shown as prefixes.
+The highlighted buffer is previewed in the original window as you move."
   (interactive)
   (let* ((items (buffer-jumper--picker-items))
          (default (buffer-jumper--picker-default items))
@@ -216,6 +225,9 @@ nvim's `dd' in the Snacks picker."
                       ;; `buffer-jumper--picker-candidate-string').
                       :annotate (lambda (cand)
                                   (buffer-jumper--picker-annotation cand items))
+                      ;; Preview the highlighted buffer. Candidates ARE buffer
+                      ;; names, so consult's preview resolves them directly.
+                      :state (buffer-jumper--picker-state)
                       :category 'buffer)
                    (setq buffer-jumper--picker-items-cache nil)))
          (item (and chosen
