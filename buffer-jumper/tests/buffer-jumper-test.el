@@ -101,6 +101,41 @@
     (should (eq (window-buffer (selected-window)) prev))
     (kill-buffer prev)))
 
+(ert-deftest buffer-jumper/kill-clears-the-echo-area ()
+  "After a confirmed kill the echo area is cleared immediately.
+`y-or-n-p' leaves its prompt (\"Kill buffer X? (y or n) y\") in the echo area,
+and Emacs only clears it on the NEXT command's redisplay. Because the kill
+switches to the previous buffer, that stale prompt is briefly drawn over the
+buffer you land in. The kill must clear it explicitly with `message nil'."
+  (buffer-jumper-test--load)
+  (let ((buf (generate-new-buffer "bj-kill-echo"))
+        (nil-message-called nil))
+    ;; Intercept only the clearing call; stub y-or-n-p so `message' is not used
+    ;; to draw the prompt (y-or-n-p is a C primitive that would bypass us).
+    (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) t))
+              ((symbol-function 'message)
+               (lambda (fmt &rest _)
+                 (when (or (null fmt) (equal fmt ""))
+                   (setq nil-message-called t))
+                 nil)))
+      (with-current-buffer buf (buffer-jumper-kill)))
+    (should-not (buffer-live-p buf))
+    (should nil-message-called)))
+
+(ert-deftest buffer-jumper/kill-declined-does-not-clear-the-echo-area ()
+  "Answering no leaves the buffer alive; nothing to clear."
+  (buffer-jumper-test--load)
+  (let ((buf (generate-new-buffer "bj-kill-echo-no"))
+        (cleared nil))
+    (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) nil))
+              ((symbol-function 'message)
+               (lambda (fmt &rest _) (when (or (null fmt) (equal fmt ""))
+                                       (setq cleared t)) nil)))
+      (with-current-buffer buf (buffer-jumper-kill)))
+    (should-not cleared)
+    (should (buffer-live-p buf))
+    (kill-buffer buf)))
+
 (ert-deftest buffer-jumper/kill-asks-for-modified-buffer ()
   "A buffer with unsaved changes is asked about, and declining keeps it."
   (buffer-jumper-test--load)

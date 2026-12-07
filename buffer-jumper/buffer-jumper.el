@@ -184,12 +184,20 @@ nvim's `dd' in the Snacks picker."
 (defun buffer-jumper-kill ()
   "Kill the current buffer after confirmation, then show the previous buffer.
 Always asks first.  For a terminal buffer, killing it also ends its process.
-The previous buffer is the native most-recently-used choice, `other-buffer'."
+The previous buffer is the native most-recently-used choice, `other-buffer'.
+
+The echo area is cleared explicitly afterwards.  `y-or-n-p' leaves its prompt
+(\"Kill buffer X? (y or n) y\") in the echo area, and Emacs only clears that on
+the next command's redisplay -- so the stale prompt would be drawn over the
+buffer we just switched to.  `message nil' clears it now."
   (interactive)
   (let ((buf (current-buffer)))
     (when (y-or-n-p (format "Kill buffer %s? " (buffer-name buf)))
       (switch-to-buffer (other-buffer buf))
-      (kill-buffer buf))))
+      (kill-buffer buf)
+      ;; Clear the stale y-or-n-p prompt so it does not linger over the newly
+      ;; shown buffer while redisplay catches up.
+      (message nil))))
 
 (set-face-attribute 'minibuffer-prompt nil
                     :background "#2b2b2b" :foreground "#ff4400")
