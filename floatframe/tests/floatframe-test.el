@@ -103,6 +103,22 @@ Grid alignment (utftex box drawing) needs every glyph to have the same width."
       (floatframe-hide)
       (should (equal hidden (floatframe--buffer-name))))))
 
+(ert-deftest floatframe/works-on-a-tty-with-tty-child-frames ()
+  "posframe is usable on a TTY when Emacs provides `tty-child-frames'.
+Emacs 29+ merged tty child frames, and posframe-workable-p accounts for them.
+Checking `display-graphic-p' alone would wrongly disable floats in a terminal."
+  (floatframe-test--load)
+  (cl-letf (((symbol-function 'posframe-workable-p) (lambda () t))
+            ((symbol-function 'posframe-show) (lambda (&rest _) nil)))
+    (should (floatframe--available-p))))
+
+(ert-deftest floatframe/unavailable-without-posframe-workable ()
+  "Floats are unavailable when posframe itself says it cannot work."
+  (floatframe-test--load)
+  (cl-letf (((symbol-function 'posframe-workable-p) (lambda () nil))
+            ((symbol-function 'posframe-show) (lambda (&rest _) nil)))
+    (should-not (floatframe--available-p))))
+
 (ert-deftest floatframe/degrades-when-posframe-is-absent ()
   "Without posframe, showing does nothing and does not signal.
 Soft dependency: the config must still load on a bare Emacs."

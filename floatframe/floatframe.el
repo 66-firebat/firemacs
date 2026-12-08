@@ -51,8 +51,14 @@ A plist: `posframe-show' takes keyword arguments."
   floatframe-buffer-name)
 
 (defun floatframe--available-p ()
-  "Return non-nil when posframe can be used."
-  (and (fboundp 'posframe-show) (display-graphic-p)))
+  "Return non-nil when posframe can actually display here.
+Asks `posframe-workable-p', which knows about TTY child frames: Emacs 29+
+merged `tty-child-frames', so a terminal frame can host floats too.  Checking
+`display-graphic-p' alone would wrongly disable floats in a terminal."
+  (and (fboundp 'posframe-show)
+       (if (fboundp 'posframe-workable-p)
+           (posframe-workable-p)
+         (display-graphic-p))))
 
 (defun floatframe--prepare-buffer (text)
   "Return the float buffer containing TEXT in `floatframe-face'."
