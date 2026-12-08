@@ -197,16 +197,18 @@ one, so following the cursor requires calling posframe-show again with the new
 
 (ert-deftest floatframe/poshandler-uses-cell-units-on-a-tty ()
   "On a TTY a cell is one unit, so the offsets are row/column counts.
-There `:font-height' is 1 and the frame dimensions are rows/columns, not
-pixels.  The float must still sit one cell ABOVE the cursor: with the cursor on
-row 5 and a float 3 rows tall, its top is 5 - 3 = 2."
+There `:font-height' is 1 and the frame dimensions are rows/columns, not pixels.
+Cursor on row 5 of 27 has more room below (21) than above (5), so the float is
+placed one row BELOW: its top row is 6.  X is one cell right of column 6."
   (floatframe-test--load)
   (cl-letf (((symbol-function 'window-inside-pixel-edges) (lambda (_w) '(0 0 98 0)))
             ((symbol-function 'window-pixel-edges) (lambda (_w) '(0 0 98 0)))
             ((symbol-function 'window-font-width) (lambda (&optional _w) 1))
             ((symbol-function 'posn-at-point) (lambda (&optional _p _w) 'stub))
             ((symbol-function 'posn-x-y) (lambda (_p) (cons 6 5)))
-            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0))))
+            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0)))
+            ((symbol-function 'posn-col-row) (lambda (_p) (cons 6 (cdr (posn-x-y _p)))))
+            ((symbol-function 'window-body-height) (lambda (&optional _w) 27)))
     (let* ((info (list :position 1 :parent-window (selected-window)
                        :parent-frame-width 98 :parent-frame-height 27
                        :posframe-width 22 :posframe-height 3
@@ -215,7 +217,7 @@ row 5 and a float 3 rows tall, its top is 5 - 3 = 2."
       ;; One cell right of column 6.
       (should (= (car pos) 7))
       ;; One cell ABOVE the cursor row: 5 - 3 = 2.
-      (should (= (cdr pos) 2)))))
+      (should (= (cdr pos) 6)))))
 
 (ert-deftest floatframe/poshandler-tty-flips-when-no-room-above ()
   "Near the top row there is no room above, so the float goes one row BELOW.
@@ -227,7 +229,9 @@ row is the row after the cursor's, 0 + 1 = 1."
             ((symbol-function 'window-font-width) (lambda (&optional _w) 1))
             ((symbol-function 'posn-at-point) (lambda (&optional _p _w) 'stub))
             ((symbol-function 'posn-x-y) (lambda (_p) (cons 6 0)))
-            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0))))
+            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0)))
+            ((symbol-function 'posn-col-row) (lambda (_p) (cons 6 (cdr (posn-x-y _p)))))
+            ((symbol-function 'window-body-height) (lambda (&optional _w) 27)))
     (let* ((info (list :position 1 :parent-window (selected-window)
                        :parent-frame-width 98 :parent-frame-height 27
                        :posframe-width 22 :posframe-height 3
@@ -245,7 +249,9 @@ float's top row becomes the row after the cursor's, 3."
             ((symbol-function 'window-font-width) (lambda (&optional _w) 1))
             ((symbol-function 'posn-at-point) (lambda (&optional _p _w) 'stub))
             ((symbol-function 'posn-x-y) (lambda (_p) (cons 6 2)))
-            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0))))
+            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0)))
+            ((symbol-function 'posn-col-row) (lambda (_p) (cons 6 (cdr (posn-x-y _p)))))
+            ((symbol-function 'window-body-height) (lambda (&optional _w) 27)))
     (let* ((info (list :position 1 :parent-window (selected-window)
                        :parent-frame-width 98 :parent-frame-height 27
                        :posframe-width 22 :posframe-height 3
@@ -256,22 +262,55 @@ float's top row becomes the row after the cursor's, 3."
       (should (= (cdr pos) 3)))))
 
 (ert-deftest floatframe/poshandler-cursor-row-5-tall-float ()
-  "A 3-row float above a cursor on row 5 starts at row 2.
-Rows 2,3,4 hold it, so its bottom row 4 is the row above the cursor's row 5."
+  "Cursor on row 5 of 27: 5 rows above, 21 below, so the float goes BELOW.
+The float's top row is the row after the cursor's: 5 + 1 = 6."
   (floatframe-test--load)
   (cl-letf (((symbol-function 'window-inside-pixel-edges) (lambda (_w) '(0 0 98 0)))
             ((symbol-function 'window-pixel-edges) (lambda (_w) '(0 0 98 0)))
             ((symbol-function 'window-font-width) (lambda (&optional _w) 1))
             ((symbol-function 'posn-at-point) (lambda (&optional _p _w) 'stub))
             ((symbol-function 'posn-x-y) (lambda (_p) (cons 6 5)))
-            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0))))
+            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0)))
+            ((symbol-function 'posn-col-row) (lambda (_p) (cons 6 (cdr (posn-x-y _p)))))
+            ((symbol-function 'window-body-height) (lambda (&optional _w) 27)))
     (let* ((info (list :position 1 :parent-window (selected-window)
                        :parent-frame-width 98 :parent-frame-height 27
                        :posframe-width 22 :posframe-height 3
                        :font-height 1 :x-pixel-offset 0 :y-pixel-offset 0
                        :tab-line-height 0 :header-line-height 0))
            (pos (floatframe-poshandler info)))
-      (should (= (cdr pos) 2)))))
+      (should (= (cdr pos) 6)))))
+
+;; ── Placement rule: compare space above vs below ────────────────────────────
+;; The float goes ABOVE when the region above the cursor holds at least as many
+;; rows as the float needs; otherwise it goes BELOW.  Either way it is offset by
+;; one row so it never covers the cursor's own row.
+
+(ert-deftest floatframe/chooses-above-when-more-space-above ()
+  "With ample space above, the float is placed above the cursor."
+  (floatframe-test--load)
+  (should (eq (floatframe--choose-side 12 20 3) :above)))
+
+(ert-deftest floatframe/chooses-below-when-more-space-below ()
+  "Near the top of the window, the float is placed below the cursor."
+  (floatframe-test--load)
+  (should (eq (floatframe--choose-side 2 20 3) :below)))
+
+(ert-deftest floatframe/chooses-above-on-a-tie ()
+  "Equal space above and below resolves to above."
+  (floatframe-test--load)
+  (should (eq (floatframe--choose-side 10 20 3) :above)))
+
+(ert-deftest floatframe/choose-side-uses-total-window-rows ()
+  "Rows below the cursor = total rows - cursor row - 1 (the cursor's own row).
+With 20 rows and the cursor on row 12: 19 rows above, 7 below, so above wins
+even though a tall float would also fit below."
+  (floatframe-test--load)
+  (should (eq (floatframe--choose-side 12 20 5) :above))
+  ;; 15 rows, cursor on row 12: 12 above, 2 below -> above.
+  (should (eq (floatframe--choose-side 12 15 3) :above))
+  ;; 6 rows, cursor on row 4: 4 above, 1 below -> above.
+  (should (eq (floatframe--choose-side 4 6 3) :above)))
 
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here

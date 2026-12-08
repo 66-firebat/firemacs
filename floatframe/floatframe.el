@@ -45,6 +45,19 @@ The default keeps the float off the character under point; see
   :type '(choice (function-item floatframe-poshandler)
                  (function :tag "Other posframe poshandler")))
 
+(defun floatframe--choose-side (cursor-row total-rows float-height)
+  "Return :above or :below for a float beside CURSOR-ROW.
+CURSOR-ROW and TOTAL-ROWS are 0-based counts of the visible window.  The float
+is placed on whichever side has more room: rows above the cursor are
+CURSOR-ROW, rows below are TOTAL-ROWS - CURSOR-ROW - 1 (the cursor's own row is
+neither).  A tie resolves to :above.  FLOAT-HEIGHT is accepted for callers that
+want to require the float actually fit; the comparison itself is by region
+size, as specified."
+  (ignore float-height)
+  (let* ((above cursor-row)
+         (below (max 0 (- total-rows cursor-row 1))))
+    (if (>= above below) :above :below)))
+
 (defun floatframe-poshandler (info)
   "Place the float one cell up and one cell right of the cursor in INFO.
 This mirrors the nvim config's `styles.snacks_image = { relative = \"cursor\",
@@ -86,15 +99,25 @@ INFO is posframe's positioning plist (see `posframe-show')."
          (y-bottom (+ y-top font-height))
          ;; One cell right of the cursor's own cell.
          (want-x (+ x char-width))
-         ;; One cell ABOVE the cursor.  y-top is the cursor row's top edge, so
-         ;; a float of HEIGHT ending exactly there has its top at
-         ;; y-top - height: its bottom row is the row above the cursor.
+         ;; Which side has more room?  Compare with the window's row count, not
+         ;; the frame's, so headers/mode-lines and other windows do not skew it.
+         (cursor-row (or (cdr (posn-col-row position-info))
+                         (cdr (posn-x-y position-info))
+                         0))
+         (total-rows (if window
+                         (window-body-height window)
+                       (or (plist-get info :parent-frame-height) 0)))
+         (side (floatframe--choose-side cursor-row total-rows height))
+         ;; One cell ABOVE: y-top is the cursor row's top edge, so a float of
+         ;; HEIGHT ending there starts at y-top - height; its bottom row is the
+         ;; row above the cursor.
          (up-y (- y-top height))
-         ;; No room above (it would start above the window): sit one cell BELOW
-         ;; the cursor instead, i.e. its top row is the row after the cursor's.
-         (down-y y-bottom))
+         ;; One cell BELOW: the float's top row is the row after the cursor's.
+         (down-y (+ y-top font-height)))
     (cons (max 0 (min want-x (max 0 (- xmax width))))
-          (max 0 (if (>= up-y 0) up-y down-y)))))
+          (max 0 (pcase side
+                   (:above up-y)
+                   (_ down-y))))))
 
 ;; A fixed-pitch face is mandatory for character-grid content.  Deriving from
 ;; `fixed-pitch' keeps the user's colours while forcing a monospace font.
