@@ -86,10 +86,13 @@ INFO is posframe's positioning plist (see `posframe-show')."
          (y-bottom (+ y-top font-height))
          ;; One cell right of the cursor's own cell.
          (want-x (+ x char-width))
-         ;; Above the character (bottom-left corner one cell up).
+         ;; One cell ABOVE the cursor.  y-top is the cursor row's top edge, so
+         ;; a float of HEIGHT ending exactly there has its top at
+         ;; y-top - height: its bottom row is the row above the cursor.
          (up-y (- y-top height))
-         ;; Or, when that would overflow the frame, one cell below.
-         (down-y (+ y-bottom height)))
+         ;; No room above (it would start above the window): sit one cell BELOW
+         ;; the cursor instead, i.e. its top row is the row after the cursor's.
+         (down-y y-bottom))
     (cons (max 0 (min want-x (max 0 (- xmax width))))
           (max 0 (if (>= up-y 0) up-y down-y)))))
 

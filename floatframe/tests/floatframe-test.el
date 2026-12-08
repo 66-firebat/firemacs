@@ -195,5 +195,83 @@ one, so following the cursor requires calling posframe-show again with the new
         (floatframe-move)
         (should-not shown)))))
 
+(ert-deftest floatframe/poshandler-uses-cell-units-on-a-tty ()
+  "On a TTY a cell is one unit, so the offsets are row/column counts.
+There `:font-height' is 1 and the frame dimensions are rows/columns, not
+pixels.  The float must still sit one cell ABOVE the cursor: with the cursor on
+row 5 and a float 3 rows tall, its top is 5 - 3 = 2."
+  (floatframe-test--load)
+  (cl-letf (((symbol-function 'window-inside-pixel-edges) (lambda (_w) '(0 0 98 0)))
+            ((symbol-function 'window-pixel-edges) (lambda (_w) '(0 0 98 0)))
+            ((symbol-function 'window-font-width) (lambda (&optional _w) 1))
+            ((symbol-function 'posn-at-point) (lambda (&optional _p _w) 'stub))
+            ((symbol-function 'posn-x-y) (lambda (_p) (cons 6 5)))
+            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0))))
+    (let* ((info (list :position 1 :parent-window (selected-window)
+                       :parent-frame-width 98 :parent-frame-height 27
+                       :posframe-width 22 :posframe-height 3
+                       :font-height 1 :x-pixel-offset 0 :y-pixel-offset 0))
+           (pos (floatframe-poshandler info)))
+      ;; One cell right of column 6.
+      (should (= (car pos) 7))
+      ;; One cell ABOVE the cursor row: 5 - 3 = 2.
+      (should (= (cdr pos) 2)))))
+
+(ert-deftest floatframe/poshandler-tty-flips-when-no-room-above ()
+  "Near the top row there is no room above, so the float goes one row BELOW.
+Cursor on row 0 with a 3-row float: above would need row -3, so the float's top
+row is the row after the cursor's, 0 + 1 = 1."
+  (floatframe-test--load)
+  (cl-letf (((symbol-function 'window-inside-pixel-edges) (lambda (_w) '(0 0 98 0)))
+            ((symbol-function 'window-pixel-edges) (lambda (_w) '(0 0 98 0)))
+            ((symbol-function 'window-font-width) (lambda (&optional _w) 1))
+            ((symbol-function 'posn-at-point) (lambda (&optional _p _w) 'stub))
+            ((symbol-function 'posn-x-y) (lambda (_p) (cons 6 0)))
+            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0))))
+    (let* ((info (list :position 1 :parent-window (selected-window)
+                       :parent-frame-width 98 :parent-frame-height 27
+                       :posframe-width 22 :posframe-height 3
+                       :font-height 1 :x-pixel-offset 0 :y-pixel-offset 0))
+           (pos (floatframe-poshandler info)))
+      (should (= (cdr pos) 1)))))
+
+(ert-deftest floatframe/poshandler-bottom-sits-one-cell-above-the-cursor ()
+  "With no room above, a tall float sits below the cursor rather than off-screen.
+Cursor on row 2 and a 3-row float would need top row -1, so it flips: the
+float's top row becomes the row after the cursor's, 3."
+  (floatframe-test--load)
+  (cl-letf (((symbol-function 'window-inside-pixel-edges) (lambda (_w) '(0 0 98 0)))
+            ((symbol-function 'window-pixel-edges) (lambda (_w) '(0 0 98 0)))
+            ((symbol-function 'window-font-width) (lambda (&optional _w) 1))
+            ((symbol-function 'posn-at-point) (lambda (&optional _p _w) 'stub))
+            ((symbol-function 'posn-x-y) (lambda (_p) (cons 6 2)))
+            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0))))
+    (let* ((info (list :position 1 :parent-window (selected-window)
+                       :parent-frame-width 98 :parent-frame-height 27
+                       :posframe-width 22 :posframe-height 3
+                       :font-height 1 :x-pixel-offset 0 :y-pixel-offset 0
+                       :tab-line-height 0 :header-line-height 0))
+           (pos (floatframe-poshandler info)))
+      (should (= (car pos) 7))
+      (should (= (cdr pos) 3)))))
+
+(ert-deftest floatframe/poshandler-cursor-row-5-tall-float ()
+  "A 3-row float above a cursor on row 5 starts at row 2.
+Rows 2,3,4 hold it, so its bottom row 4 is the row above the cursor's row 5."
+  (floatframe-test--load)
+  (cl-letf (((symbol-function 'window-inside-pixel-edges) (lambda (_w) '(0 0 98 0)))
+            ((symbol-function 'window-pixel-edges) (lambda (_w) '(0 0 98 0)))
+            ((symbol-function 'window-font-width) (lambda (&optional _w) 1))
+            ((symbol-function 'posn-at-point) (lambda (&optional _p _w) 'stub))
+            ((symbol-function 'posn-x-y) (lambda (_p) (cons 6 5)))
+            ((symbol-function 'posn-object-x-y) (lambda (_p) (cons 0 0))))
+    (let* ((info (list :position 1 :parent-window (selected-window)
+                       :parent-frame-width 98 :parent-frame-height 27
+                       :posframe-width 22 :posframe-height 3
+                       :font-height 1 :x-pixel-offset 0 :y-pixel-offset 0
+                       :tab-line-height 0 :header-line-height 0))
+           (pos (floatframe-poshandler info)))
+      (should (= (cdr pos) 2)))))
+
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here
