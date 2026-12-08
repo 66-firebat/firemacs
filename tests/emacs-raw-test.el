@@ -213,6 +213,21 @@ OSC 2 sequence that makes the terminal window title track the buffer."
     (setq default-directory "/tmp/titlecheck/")
     (should (equal (titlebar--format) "TITLE-BUF : /tmp/titlecheck/"))))
 
+(ert-deftest emacs-raw/smartwindow-keys-win-in-every-mode ()
+  "C-c C-o and C-c o always run the smartwindow commands.
+Modes bind these keys locally -- latex-mode uses C-c C-o for
+latex-insert-block, org-mode for org-open-at-point -- and a mode-local map
+shadows the global one.  Both keys are therefore in the always-on override map
+so the smartwindow binding is never lost."
+  (require 'smartwindow nil t)
+  (should (eq (key-binding (kbd "C-c C-o")) 'smart-other-window))
+  (should (eq (key-binding (kbd "C-c o")) 'smart-close-window))
+  ;; Present in the override map, which is consulted before any mode's own map.
+  (should (eq (lookup-key buffer-jumper-kill-override-map (kbd "C-c C-o"))
+              'smart-other-window))
+  (should (eq (lookup-key buffer-jumper-kill-override-map (kbd "C-c o"))
+              'smart-close-window)))
+
 (ert-deftest emacs-raw/texpreview-only-prefix-binding ()
   "C-c C-p m is the ONLY binding for the math preview.
 The quick C-c p / C-c P shortcuts were removed; C-c p is left free."

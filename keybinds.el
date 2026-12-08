@@ -204,9 +204,15 @@ filter)."
     ;; command AND its m binding here for the precedence to hold.
     (define-key map (kbd "C-c C-p") #'my/texpreview-map)
     (define-key map (kbd "C-c C-p m") #'texpreview-at-point)
+    ;; smartwindow.  Several modes claim these: latex-mode binds C-c C-o to
+    ;; latex-insert-block, org-mode to org-open-at-point, and tex-fold-mode
+    ;; makes it a prefix.  A mode-local map shadows the global one, so both
+    ;; keys live here to guarantee the smartwindow binding always wins.
+    (define-key map (kbd "C-c C-o") #'smart-other-window)
+    (define-key map (kbd "C-c o") #'smart-close-window)
     map)
-  "Keymap that gives C-c C-k, C-c C-t, C-c C-l and C-c C-p precedence over every
-mode's own binding.")
+  "Keymap giving these keys precedence over every mode's own binding:
+C-c C-k, C-c C-t, C-c C-l, C-c C-p (and its m), C-c C-o and C-c o.")
 
 (add-to-list 'emulation-mode-map-alists
              (list (cons t buffer-jumper-kill-override-map)))

@@ -112,6 +112,8 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-SPC` | `embark-select` | `buffer-jumper-picker-map` | `keybinds.el:186` | overrides | set-mark-command |
 | `C-c C-k` | `kill-buffer` | `(anonymous keymap)` | `keybinds.el:198` | free | - |
 | `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:198` | free | - |
+| `C-c C-o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:198` | free | - |
 | `C-c C-p m` | `texpreview-at-point` | `(anonymous keymap)` | `keybinds.el:198` | free | - |
 | `C-c C-p` | `my/texpreview-map` | `(anonymous keymap)` | `keybinds.el:198` | free | - |
 | `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:198` | free | - |
+| `C-c o` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:198` | free | - |
