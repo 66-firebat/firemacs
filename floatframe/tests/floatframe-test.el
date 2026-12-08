@@ -312,5 +312,21 @@ even though a tall float would also fit below."
   ;; 6 rows, cursor on row 4: 4 above, 1 below -> above.
   (should (eq (floatframe--choose-side 4 6 3) :above)))
 
+(ert-deftest floatframe/move-recreates-so-the-position-takes-effect ()
+  "Moving deletes the existing frame first.
+posframe caches the last position per frame and skips `set-frame-position'
+when it believes the position is unchanged; on a TTY child frame that cache
+goes stale and the frame sticks at its first position.  Deleting the frame
+before re-showing guarantees the new position is applied."
+  (floatframe-test--load)
+  (floatframe-test--with-posframe
+    (let (deleted)
+      (cl-letf (((symbol-function 'floatframe-visible-p) (lambda () t))
+                ((symbol-function 'posframe-delete)
+                 (lambda (buffer) (setq deleted buffer)))
+                ((symbol-function 'posframe-show) (lambda (buffer &rest _) buffer)))
+        (floatframe-move 42)
+        (should (equal deleted (floatframe--buffer-name)))))))
+
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here

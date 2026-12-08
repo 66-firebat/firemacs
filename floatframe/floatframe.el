@@ -183,13 +183,16 @@ a frame and takes no position, so it never moves one.  `posframe-show' reuses
 the existing frame and applies the new :position, and the buffer contents are
 left alone, so nothing is re-rendered."
   (when (floatframe-visible-p)
-    (let ((buffer (get-buffer (floatframe--buffer-name))))
-      (when buffer
-        (ignore-errors
-          (apply #'posframe-show buffer
-                 :position (or position (point))
-                 :poshandler floatframe-poshandler
-                 floatframe-parameters))))))
+    ;; posframe caches the last position per frame and skips
+    ;; `set-frame-position' when it thinks nothing changed; on a TTY child
+    ;; frame that cache goes stale and the frame sticks where it first
+    ;; appeared.  Deleting the frame first guarantees the new position applies.
+    (ignore-errors (posframe-delete (floatframe--buffer-name)))
+    (ignore-errors
+      (apply #'posframe-show (get-buffer-create (floatframe--buffer-name))
+             :position (or position (point))
+             :poshandler floatframe-poshandler
+             floatframe-parameters))))
 
 (defun floatframe-hide ()
   "Hide the float, if it is showing."
