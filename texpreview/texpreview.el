@@ -81,32 +81,47 @@ Uses AUCTeX's `texmathp' when available, else a simple delimiter scan."
           (unless (bolp) (setq count (1+ count))))
         (and (= 1 (% (if (looking-at "\\$") (1+ count) count) 2)) t)))))
 
-(defun texpreview--delimiter-bounds ()
-  "Return (BEG . END) of the math source around point, delimiters included.
-Returns nil when the delimiters cannot be found."
+(defun texpreview--last-before (string)
+  "Return the position just AFTER the last occurrence of STRING before point.
+Nil when STRING does not occur before point."
   (save-excursion
-    (let (beg end)
-      (cond
-       ;; \[ ... \]
-       ((and (setq beg (save-excursion
-                         (and (search-backward "\\[" nil t) (match-beginning 0))))
-             (setq end (save-excursion
-                         (and (search-forward "\\]" nil t) (match-end 0))))
-             (<= beg (point) end)))
-       ;; \( ... \)
-       ((and (setq beg (save-excursion
-                         (and (search-backward "\\(" nil t) (match-beginning 0))))
-             (setq end (save-excursion
-                         (and (search-forward "\\)" nil t) (match-end 0))))
-             (<= beg (point) end)))
-       ;; $ ... $  (single dollars only)
-       ((and (setq beg (save-excursion
-                         (and (search-backward "$" nil t) (match-beginning 0))))
-             (setq end (save-excursion
-                         (and (search-forward "$" nil t) (match-end 0))))
-             (<= beg (point) end)
-             (> (- end beg) 2))))
-      (and beg end (cons beg end)))))
+    (when (search-backward string nil t)
+      (match-end 0))))
+
+(defun texpreview--next-after (string)
+  "Return the position just after the next occurrence of STRING at/after point.
+Nil when there is none."
+  (save-excursion
+    (when (search-forward string nil t)
+      (match-end 0))))
+
+(defun texpreview--pair (open close)
+  "Return (BEG . END) for the OPEN/CLOSE math pair around point, or nil.
+BEG is just after OPEN, END is the start of CLOSE.  Returns nil when the
+candidate pair is not really closed around point: a CLOSE must not appear
+between the opening delimiter and point, and OPEN must not appear between
+point and the closing delimiter.  This is what keeps a closed \\[...\\] block
+earlier in the buffer from being mistaken for the math around point."
+  (let* ((open-pos (texpreview--last-before open))
+         (close-pos (texpreview--next-after close)))
+    (when (and open-pos close-pos (< open-pos close-pos)
+               ;; No premature close between the opening delimiter and point.
+               (not (save-excursion
+                      (goto-char open-pos)
+                      (search-forward close (1- close-pos) t)))
+               ;; No nested open between point and the closing delimiter.
+               (not (save-excursion
+                      (goto-char open-pos)
+                      (search-forward open (1- close-pos) t))))
+      (cons open-pos (- close-pos (length close))))))
+
+(defun texpreview--delimiter-bounds ()
+  "Return (BEG . END) of the math source around point, delimiters excluded.
+Chooses the INNERMOST pair whose delimiters actually surround point, so a
+display block that closed earlier in the buffer cannot be picked up instead."
+  (or (texpreview--pair "\\(" "\\)")
+      (texpreview--pair "\\[" "\\]")
+      (texpreview--pair "$" "$")))
 
 (defun texpreview--strip-delimiters (text)
   "Remove one layer of math delimiters from TEXT."

@@ -49,7 +49,7 @@
     (insert "\\[ \\frac{a}{b} \\]")
     (goto-char (point-min))
     (search-forward "frac")
-    (should (equal (texpreview--math-at-point) " \\frac{a}{b} "))))
+    (should (equal (texpreview--math-at-point) "\\frac{a}{b}"))))
 
 (ert-deftest texpreview/returns-nil-outside-math ()
   "Plain text outside math yields nil, so nothing is previewed."
@@ -57,6 +57,31 @@
     (insert "just prose, no math here")
     (goto-char (point-min))
     (should-not (texpreview--math-at-point))))
+
+(ert-deftest texpreview/closed-display-block-does-not-capture-later-math ()
+  "Math after a closed \\[...\\] block resolves to its own delimiters.
+Regression: the display block's \\[ earlier in the buffer used to be paired
+with a \\] further down, so every later expression returned the display
+block's source followed by a stray \\]."
+  (with-temp-buffer
+    (insert "Display: \\[\\sum_{i=0}^{n} \\frac{x_i}{2}\\]\n\n"
+            "Inline: $\\sqrt{x^2 + y^2}$ and $\\sqrt[3]{x}$\n")
+    (goto-char (point-min))
+    (search-forward "sqrt{x^2")
+    (goto-char (match-beginning 0))
+    (should (equal (texpreview--math-at-point) "\\sqrt{x^2 + y^2}"))))
+
+(ert-deftest texpreview/display-math-resolves-to-itself ()
+  "Point inside a \\[...\\] block returns exactly that block's contents."
+  (with-temp-buffer
+    (insert "Before $a$\n"
+            "\\[\\sum_{i=0}^{n} \\frac{x_i}{2}\\]\n"
+            "After $b$\n")
+    (goto-char (point-min))
+    (search-forward "sum_{i=0}")
+    (goto-char (match-beginning 0))
+    (should (equal (texpreview--math-at-point)
+                   "\\sum_{i=0}^{n} \\frac{x_i}{2}"))))
 
 ;; ── Building the command ────────────────────────────────────────────────────
 
