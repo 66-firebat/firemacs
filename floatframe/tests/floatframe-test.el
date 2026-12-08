@@ -1,0 +1,114 @@
+;;; floatframe-test.el --- floatframe plugin tests -*- lexical-binding: t; -*-
+;;
+;; floatframe wraps posframe so any plugin can show a styled floating buffer at
+;; point without depending on posframe directly.
+;;
+;; Tested headlessly (posframe's entry points stubbed, since a child frame needs
+;; a real graphic display): buffer reuse, text replacement, styling, theming
+;; arguments, hiding, and graceful degradation. The actual child-frame rendering
+;; is not testable in batch.
+
+;;; Code:
+
+(require 'ert)
+(require 'cl-lib)
+
+(defvar floatframe-test--plugin-dir
+  (file-name-directory
+   (directory-file-name
+    (file-name-directory (or load-file-name buffer-file-name)))))
+
+(defun floatframe-test--load ()
+  (load (expand-file-name "floatframe.el" floatframe-test--plugin-dir)
+        nil 'nomessage))
+
+(defmacro floatframe-test--with-posframe (&rest body)
+  "Run BODY pretending posframe and a graphical display are available.
+Batch Emacs has no display, so `floatframe--available-p' must be forced."
+  (declare (indent 0))
+  `(cl-letf (((symbol-function 'floatframe--available-p) (lambda () t)))
+     ,@body))
+
+;; ── Buffer handling ─────────────────────────────────────────────────────────
+
+(ert-deftest floatframe/buffer-name-is-stable ()
+  "The float buffer name is fixed, so repeated previews reuse one buffer."
+  (floatframe-test--load)
+  (should (equal (floatframe--buffer-name) floatframe-buffer-name))
+  (should (stringp (floatframe--buffer-name))))
+
+(ert-deftest floatframe/shows-text-in-the-float-buffer ()
+  "Showing puts the text in the buffer and displays it."
+  (floatframe-test--load)
+  (floatframe-test--with-posframe
+    (let ((shown nil))
+      (cl-letf (((symbol-function 'posframe-show)
+                 (lambda (buffer &rest args) (setq shown (cons buffer args)) buffer)))
+        (floatframe-show "  α\n ───\n β+x")
+        (should shown)
+        (should (equal (with-current-buffer (car shown)
+                         (buffer-substring-no-properties (point-min) (point-max)))
+                       "  α\n ───\n β+x"))))))
+
+(ert-deftest floatframe/text-replaces-previous-content ()
+  "A second show replaces the old text instead of appending."
+  (floatframe-test--load)
+  (floatframe-test--with-posframe
+    (cl-letf (((symbol-function 'posframe-show) (lambda (buffer &rest _) buffer)))
+      (floatframe-show "first")
+      (floatframe-show "second")
+      (should (equal (with-current-buffer (floatframe--buffer-name) (buffer-string))
+                     "second")))))
+
+;; ── Styling ─────────────────────────────────────────────────────────────────
+
+(ert-deftest floatframe/uses-a-monospace-face ()
+  "The float buffer's text carries `floatframe-face', which inherits fixed-pitch.
+Grid alignment (utftex box drawing) needs every glyph to have the same width."
+  (floatframe-test--load)
+  (floatframe-test--with-posframe
+    (let (shown-face)
+      (cl-letf (((symbol-function 'posframe-show)
+                 (lambda (buffer &rest _)
+                   (with-current-buffer buffer
+                     (setq shown-face (get-text-property (point-min) 'face)))
+                   buffer)))
+        (floatframe-show "x")
+        (should shown-face)
+        (should (eq shown-face 'floatframe-face))))))
+
+(ert-deftest floatframe/face-inherits-fixed-pitch ()
+  "`floatframe-face' inherits fixed-pitch, so a monospace font is used."
+  (floatframe-test--load)
+  (should (memq 'fixed-pitch (face-attribute 'floatframe-face :inherit))))
+
+(ert-deftest floatframe/passes-theming-arguments ()
+  "Theming arguments reach posframe-show, plus a :position."
+  (floatframe-test--load)
+  (floatframe-test--with-posframe
+    (let (args-seen)
+      (cl-letf (((symbol-function 'posframe-show)
+                 (lambda (_buffer &rest args) (setq args-seen args) nil)))
+        (floatframe-show "x")
+        (should (plist-member args-seen :position))
+        (should (plist-member args-seen :internal-border-width))))))
+
+;; ── Hiding and availability ─────────────────────────────────────────────────
+
+(ert-deftest floatframe/hide-hides-the-buffer ()
+  "Hiding calls posframe-hide on our buffer."
+  (floatframe-test--load)
+  (let (hidden)
+    (cl-letf (((symbol-function 'posframe-hide) (lambda (buffer) (setq hidden buffer))))
+      (floatframe-hide)
+      (should (equal hidden (floatframe--buffer-name))))))
+
+(ert-deftest floatframe/degrades-when-posframe-is-absent ()
+  "Without posframe, showing does nothing and does not signal.
+Soft dependency: the config must still load on a bare Emacs."
+  (floatframe-test--load)
+  (cl-letf (((symbol-function 'floatframe--available-p) (lambda () nil)))
+    (should-not (floatframe-show "x"))))
+
+(provide 'floatframe-test)
+;;; floatframe-test.el ends here

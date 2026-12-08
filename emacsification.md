@@ -11,12 +11,13 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:151` | use-package |
+| `avy` | plugin | `init.el:164` | use-package |
 | `bookmark` | plugin | `bookmarks/bookmarks.el:33` | require |
 | `bookmarks` | plugin | `init.el:106` | use-package |
 | `buffer-jumper` | plugin | `init.el:114` | use-package |
 | `cl-lib` | built-in | `bookmarks/bookmarks.el:34` | require |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
+| `cl-lib` | built-in | `floatframe/floatframe.el:16` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
 | `cl-lib` | built-in | `neoscroll.el:19` | require |
 | `cl-lib` | built-in | `statuscolumn/statuscolumn.el:18` | require |
@@ -26,14 +27,17 @@ over the files that `init.el` loads.
 | `diff-hl` | plugin | `diff-hl.el:14` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
 | `embark-consult` | plugin | `completion.el:45` | use-package |
+| `floatframe` | plugin | `init.el:140` | use-package |
 | `ghostel` | plugin | `broot/broot.el:10` | require |
 | `ghostel` | plugin | `broot/broot.el:28` | require |
 | `ghostel` | plugin | `ghostel/ghostfire.el:97` | use-package |
 | `marginalia` | plugin | `completion.el:23` | use-package |
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
+| `posframe` | plugin | `init.el:138` | use-package |
 | `rx` | built-in | `ghostel/ghostfire.el:743` | require |
 | `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
+| `seq` | built-in | `floatframe/floatframe.el:17` | require |
 | `statuscolumn` | plugin | `init.el:97` | use-package |
 | `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
 | `subr-x` | built-in | `fireline/fireline.el:17` | require |
@@ -41,8 +45,8 @@ over the files that `init.el` loads.
 | `subr-x` | built-in | `texpreview/texpreview.el:27` | require |
 | `subr-x` | built-in | `titlebar/titlebar.el:21` | require |
 | `texmathp` | plugin | `texpreview/texpreview.el:65` | require |
-| `texpreview` | plugin | `init.el:138` | use-package |
-| `titlebar` | plugin | `init.el:145` | use-package |
+| `texpreview` | plugin | `init.el:150` | use-package |
+| `titlebar` | plugin | `init.el:158` | use-package |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:39` | require |
 | `vai` | plugin | `init.el:89` | use-package |

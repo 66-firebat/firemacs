@@ -132,12 +132,25 @@
 ;; fireline: custom bottom bar (thumb, line:col, branch:commit).  Loaded after statuscolumn
 ;; so the thumb icon exists.  Not yet the active mode line; see PLAN.md Major 4.3.
 (my/load-module "fireline/fireline.el")
+;; floatframe: show text in a floating child frame at point.  Thin wrapper over
+;; posframe (installed here from MELPA) so plugins do not depend on it directly.
+;; Soft dependency: with no posframe or no display it is a quiet no-op.
+(use-package posframe
+  :demand t)
+(use-package floatframe
+  :ensure nil
+  :load-path (lambda () (expand-file-name "floatframe" my/init-dir))
+  :after posframe
+  :demand t
+  :config
+  (floatframe-mode 1))
 ;; texpreview: render the LaTeX math at point as text with utftex
 ;; (pkgs/libtexprintf.nix).  No LaTeX run, no images.  Needs AUCTeX's `texmathp'
 ;; for math detection; degrades to a delimiter scan without it.
 (use-package texpreview
   :ensure nil
   :load-path (lambda () (expand-file-name "texpreview" my/init-dir))
+  :after floatframe
   :demand t)
 ;; titlebar: sets the terminal window title ("BUFFER : DEFAULT-DIRECTORY") via
 ;; OSC 2.  Emacs never sends a title escape for TTY frames, so without this the

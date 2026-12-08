@@ -12,7 +12,7 @@
 ;; Pipeline:
 ;;   1. `texmathp' (AUCTeX) says whether point is in math, and where it starts.
 ;;   2. The source between the delimiters is handed to `utftex' as one argument.
-;;   3. The returned text is shown in a child frame.
+;;   3. The returned text is shown in a child frame by the floatframe plugin.
 ;;
 ;; No TeX distribution, dvipng or images are involved. The tradeoff is that your
 ;; own \newcommand macros and less common packages are not understood, and that
@@ -48,10 +48,10 @@ Resolved at call time so a later install (or a PATH change) is picked up."
 A stuck renderer must never block the editor."
   :type 'number)
 
-(defcustom texpreview-display-function #'texpreview--display-posframe
+(defcustom texpreview-display-function #'texpreview--display-floatframe
   "Function that shows the rendered text.
-Called with the rendered string.  The default uses `posframe' when it is
-available and silently does nothing otherwise."
+Called with the rendered string.  The default hands it to the floatframe
+plugin (posframe), which silently does nothing when posframe is unavailable."
   :type 'function)
 
 ;; ── Locating the math region ────────────────────────────────────────────────
@@ -178,17 +178,13 @@ rather than a partial equation, and nothing is shown to the user."
 
 ;; ── Displaying the result ───────────────────────────────────────────────────
 
-(defun texpreview--display-posframe (rendered)
-  "Show RENDERED in a child frame at point.
-Does nothing when `posframe' is unavailable, so the plugin degrades quietly on
-a terminal or a bare Emacs."
-  (if (fboundp 'posframe-show)
-      (posframe-show (generate-new-buffer " *texpreview-frame*")
-                     :string rendered
-                     :position (point)
-                     :internal-border-width 1
-                     :min-width 20)
-    nil))
+(defun texpreview--display-floatframe (rendered)
+  "Show RENDERED in a floating frame at point.
+Goes through the floatframe plugin, which owns the posframe dependency, the
+fixed-pitch face (grid alignment needs it) and the buffer reuse.  Quietly does
+nothing when posframe is unavailable."
+  (when (fboundp 'floatframe-show)
+    (floatframe-show rendered)))
 
 ;; ── Entry point ─────────────────────────────────────────────────────────────
 
