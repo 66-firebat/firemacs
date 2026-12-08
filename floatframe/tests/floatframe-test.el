@@ -160,5 +160,30 @@ Soft dependency: the config must still load on a bare Emacs."
   (cl-letf (((symbol-function 'floatframe--available-p) (lambda () nil)))
     (should-not (floatframe-show "x"))))
 
+(ert-deftest floatframe/move-repositions-without-re-rendering ()
+  "`floatframe-move' repositions the visible float at point.
+Hover mode calls this on every cursor move where the math is unchanged, so it
+must not rebuild the buffer or re-render anything."
+  (floatframe-test--load)
+  (floatframe-test--with-posframe
+    (let (refreshed)
+      (cl-letf (((symbol-function 'floatframe-visible-p) (lambda () t))
+                ((symbol-function 'posframe-refresh)
+                 (lambda (buffer &rest args) (setq refreshed (cons buffer args)))))
+        (floatframe-move)
+        (should refreshed)
+        (should (equal (car refreshed) (floatframe--buffer-name)))))))
+
+(ert-deftest floatframe/move-is-a-no-op-when-hidden ()
+  "Moving a hidden float does nothing."
+  (floatframe-test--load)
+  (floatframe-test--with-posframe
+    (let (refreshed)
+      (cl-letf (((symbol-function 'floatframe-visible-p) (lambda () nil))
+                ((symbol-function 'posframe-refresh)
+                 (lambda (&rest _) (setq refreshed t))))
+        (floatframe-move)
+        (should-not refreshed)))))
+
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here

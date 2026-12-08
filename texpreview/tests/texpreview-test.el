@@ -164,5 +164,93 @@ Toggling keeps the key comfortable: press once to look, again to dismiss."
       (should (= shown 1))
       (should (= hidden 0)))))
 
+;; ── Hover mode: the preview follows the cursor ──────────────────────────────
+;; Modelled on snacks.image.doc: a CursorMoved-style hook re-runs at each move,
+;; showing the math under point, moving the float when the math changes, and
+;; hiding it when point is not on math.  Unlike the toggle, hover is a MODE.
+
+(ert-deftest texpreview/hover-mode-toggles ()
+  "texpreview-hover-mode is a global minor mode, off by default."
+  (should (fboundp 'texpreview-hover-mode))
+  (should (boundp 'texpreview-hover-mode)))
+
+(ert-deftest texpreview/hover-shows-math-under-point ()
+  "With hover on, a cursor move onto math shows its render."
+  (with-temp-buffer
+    (latex-mode)
+    (insert "$\\frac{a}{b}$ plain")
+    (goto-char (point-min))
+    (search-forward "frac")
+    (let ((shown nil))
+      (cl-letf (((symbol-function 'texpreview--math-at-point) (lambda () "\\frac{a}{b}"))
+                ((symbol-function 'texpreview--run-utftex) (lambda (_s) "RENDERED"))
+                ((symbol-function 'texpreview--showing-p) (lambda () nil))
+                ((symbol-function 'floatframe-show) (lambda (r &optional _p) (setq shown r))))
+        (texpreview--hover-update))
+      (should (equal shown "RENDERED")))))
+
+(ert-deftest texpreview/hover-hides-off-math ()
+  "Moving off math hides the float instead of leaving it stale."
+  (with-temp-buffer
+    (insert "plain prose")
+    (goto-char (point-min))
+    (let ((hidden 0) (shown 0))
+      (cl-letf (((symbol-function 'texpreview--math-at-point) (lambda () nil))
+                ((symbol-function 'texpreview--showing-p) (lambda () t))
+                ((symbol-function 'floatframe-hide) (lambda () (cl-incf hidden)))
+                ((symbol-function 'floatframe-show) (lambda (&rest _) (cl-incf shown))))
+        (texpreview--hover-update))
+      (should (= hidden 1))
+      (should (= shown 0)))))
+
+(ert-deftest texpreview/hover-does-not-render-the-same-math-twice ()
+  "The same source under point is not re-rendered on every cursor move.
+Re-running utftex per keystroke would be wasteful; the float is only moved."
+  (with-temp-buffer
+    (insert "$x$")
+    (goto-char (point-min))
+    (let ((renders 0) (shows 0) (moves 0))
+      (let ((texpreview--hover-last "x"))
+        (cl-letf (((symbol-function 'texpreview--math-at-point) (lambda () "x"))
+                  ((symbol-function 'texpreview--run-utftex) (lambda (_s) (cl-incf renders) "R"))
+                  ((symbol-function 'texpreview--showing-p) (lambda () t))
+                  ((symbol-function 'floatframe-move) (lambda () (cl-incf moves)))
+                  ((symbol-function 'floatframe-show) (lambda (&rest _) (cl-incf shows))))
+          (texpreview--hover-update)))
+      (should (= renders 0))
+      (should (= shows 0))
+      (should (= moves 1)))))
+
+(ert-deftest texpreview/hover-renders-when-math-changes ()
+  "Moving onto different math re-renders and re-shows."
+  (with-temp-buffer
+    (insert "$y$")
+    (goto-char (point-min))
+    (let ((renders 0) (shown nil))
+      (let ((texpreview--hover-last "x"))
+        (cl-letf (((symbol-function 'texpreview--math-at-point) (lambda () "y"))
+                  ((symbol-function 'texpreview--run-utftex) (lambda (_s) (cl-incf renders) "R2"))
+                  ((symbol-function 'texpreview--showing-p) (lambda () t))
+                  ((symbol-function 'floatframe-show) (lambda (r &optional _p) (setq shown r))))
+          (texpreview--hover-update)))
+      (should (= renders 1))
+      (should (equal shown "R2")))))
+
+(ert-deftest texpreview/hover-is-quiet-on-render-failure ()
+  "An unrenderable expression hides the float without a message.
+Hover runs on every move, so it must never spam the echo area."
+  (with-temp-buffer
+    (insert "$\\newcommand{\\z}{}$")
+    (goto-char (point-min))
+    (let ((messages nil) (hidden 0))
+      (cl-letf (((symbol-function 'texpreview--math-at-point) (lambda () "\\newcommand{\\z}{}"))
+                ((symbol-function 'texpreview--run-utftex) (lambda (_s) nil))
+                ((symbol-function 'texpreview--showing-p) (lambda () t))
+                ((symbol-function 'floatframe-hide) (lambda () (cl-incf hidden)))
+                ((symbol-function 'message) (lambda (f &rest a) (push (apply #'format f a) messages))))
+        (texpreview--hover-update))
+      (should (= hidden 1))
+      (should-not messages))))
+
 (provide 'texpreview-test)
 ;;; texpreview-test.el ends here

@@ -213,6 +213,14 @@ OSC 2 sequence that makes the terminal window title track the buffer."
     (setq default-directory "/tmp/titlecheck/")
     (should (equal (titlebar--format) "TITLE-BUF : /tmp/titlecheck/"))))
 
+(ert-deftest emacs-raw/texpreview-hover-key ()
+  "C-c C-p h toggles hover mode, alongside C-c C-p m for the manual preview."
+  (require 'texpreview nil t)
+  (should (eq (key-binding (kbd "C-c C-p m")) 'texpreview-at-point))
+  (should (eq (key-binding (kbd "C-c C-p h")) 'texpreview-hover-mode))
+  (should (eq (lookup-key buffer-jumper-kill-override-map (kbd "C-c C-p h"))
+              'texpreview-hover-mode)))
+
 (ert-deftest emacs-raw/smartwindow-keys-win-in-every-mode ()
   "C-c C-o and C-c o always run the smartwindow commands.
 Modes bind these keys locally -- latex-mode uses C-c C-o for

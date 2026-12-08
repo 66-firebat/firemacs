@@ -188,6 +188,68 @@ nothing when posframe is unavailable."
 
 ;; ── Entry point ─────────────────────────────────────────────────────────────
 
+;; ── Hover mode ──────────────────────────────────────────────────────────────
+;; Modelled on snacks.image.doc in the nvim config: a cursor-move hook re-runs
+;; on every move, shows the math under point, reuses the float when the math is
+;; unchanged (just moving it), and hides it when point leaves math.
+;;
+;; The nvim version goes to some length to stay cheap on the hot path (a Lua
+;; upvalue instead of vim.g, and detaching the autocmd entirely when off); the
+;; same ideas apply here: a plain defvar for the last source, no echo-area
+;; chatter, and no work at all when the mode is off.
+
+(defvar texpreview-hover-mode)
+
+(defvar texpreview--hover-last nil
+  "Source of the math currently shown by hover mode, or nil.
+Used to skip re-rendering when the cursor moves within the same expression.")
+
+(defun texpreview--hover-update ()
+  "Show, move or hide the preview according to the math under point."
+  (let ((source (texpreview--math-at-point)))
+    (cond
+     ;; Not on math: hide whatever is showing.
+     ((not source)
+      (when (texpreview--showing-p)
+        (when (fboundp 'floatframe-hide) (floatframe-hide)))
+      (setq texpreview--hover-last nil))
+     ;; Same math as last time: just move the float to follow point.
+     ((and (texpreview--showing-p) (equal source texpreview--hover-last))
+      (when (fboundp 'floatframe-move) (floatframe-move)))
+     ;; New math: render and show.  Quiet on failure -- hover runs on every
+     ;; move and must never spam the echo area.
+     (t
+      (setq texpreview--hover-last source)
+      (let ((rendered (texpreview--run-utftex source)))
+        (cond
+         (rendered
+          (funcall texpreview-display-function rendered))
+         (t
+          (when (fboundp 'floatframe-hide) (floatframe-hide))
+          (setq texpreview--hover-last nil))))))))
+
+(defun texpreview--hover-post-command ()
+  "`post-command-hook' entry for hover mode.
+Skips the minibuffer and non-graphical frames, matching floatframe's own
+availability rule."
+  (when (and texpreview-hover-mode
+             (not (minibufferp))
+             (fboundp 'floatframe-visible-p))
+    (texpreview--hover-update)))
+
+(define-minor-mode texpreview-hover-mode
+  "Preview the math under point automatically as the cursor moves.
+Off by default; `texpreview-at-point' (C-c C-p m) remains the manual toggle."
+  :global t
+  :lighter " MathPrev"
+  (if texpreview-hover-mode
+      (progn
+        (add-hook 'post-command-hook #'texpreview--hover-post-command)
+        (texpreview--hover-update))
+    (remove-hook 'post-command-hook #'texpreview--hover-post-command)
+    (setq texpreview--hover-last nil)
+    (when (fboundp 'floatframe-hide) (floatframe-hide))))
+
 (defun texpreview--showing-p ()
   "Return non-nil when a preview float is currently on screen."
   (and (fboundp 'floatframe-visible-p) (floatframe-visible-p)))

@@ -92,6 +92,14 @@ which is not hidden.  This is what makes toggling possible."
                      (eq (frame-parameter frame 'visibility) t))))
             (frame-list)))
 
+(defun floatframe-move (&optional position)
+  "Move the visible float to POSITION (default: point) without re-showing it.
+Does nothing when no float is on screen.  Cheaper than `floatframe-show': the
+buffer contents are untouched, only the frame is repositioned."
+  (when (floatframe-visible-p)
+    (ignore-errors
+      (posframe-refresh (floatframe--buffer-name) :position (or position (point))))))
+
 (defun floatframe-hide ()
   "Hide the float, if it is showing."
   (when (fboundp 'posframe-hide)
