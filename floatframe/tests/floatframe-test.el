@@ -160,30 +160,6 @@ Soft dependency: the config must still load on a bare Emacs."
   (cl-letf (((symbol-function 'floatframe--available-p) (lambda () nil)))
     (should-not (floatframe-show "x"))))
 
-(ert-deftest floatframe/move-restores-at-the-new-point ()
-  "`floatframe-move' re-shows the float so it follows point.
-posframe-refresh only resizes a frame; it takes no position and never moves
-one, so following the cursor requires calling posframe-show again with the new
-:position.  The buffer contents must be left untouched, so nothing re-renders."
-  (floatframe-test--load)
-  (floatframe-test--with-posframe
-    (let (shown pos-seen contents-before contents-after)
-      (cl-letf (((symbol-function 'floatframe-visible-p) (lambda () t))
-                ((symbol-function 'posframe-show)
-                 (lambda (buffer &rest args)
-                   (setq shown buffer
-                         pos-seen (plist-get args :position)
-                         contents-after (with-current-buffer buffer (buffer-string)))
-                   buffer)))
-        (setq contents-before "RENDERED")
-        (floatframe-show contents-before)
-        (setq shown nil pos-seen nil)
-        (floatframe-move 42)
-        (should (equal (buffer-name shown) (floatframe--buffer-name)))
-        (should (= pos-seen 42))
-        ;; Text is untouched: moving must not re-render or clear the float.
-        (should (equal contents-after "RENDERED"))))))
-
 (ert-deftest floatframe/move-is-a-no-op-when-hidden ()
   "Moving a hidden float does nothing."
   (floatframe-test--load)
@@ -312,22 +288,6 @@ even though a tall float would also fit below."
   ;; 6 rows, cursor on row 4: 4 above, 1 below -> above.
   (should (eq (floatframe--choose-side 4 6 3) :above)))
 
-(ert-deftest floatframe/move-recreates-so-the-position-takes-effect ()
-  "Moving deletes the existing frame first.
-posframe caches the last position per frame and skips `set-frame-position'
-when it believes the position is unchanged; on a TTY child frame that cache
-goes stale and the frame sticks at its first position.  Deleting the frame
-before re-showing guarantees the new position is applied."
-  (floatframe-test--load)
-  (floatframe-test--with-posframe
-    (let (deleted)
-      (cl-letf (((symbol-function 'floatframe-visible-p) (lambda () t))
-                ((symbol-function 'posframe-delete)
-                 (lambda (buffer) (setq deleted buffer)))
-                ((symbol-function 'posframe-show) (lambda (buffer &rest _) buffer)))
-        (floatframe-move 42)
-        (should (equal deleted (floatframe--buffer-name)))))))
-
 (ert-deftest floatframe/hide-deletes-the-frame ()
   "Hiding DELETES the frame, it does not merely make it invisible.
 On a TTY a hidden posframe can still be drawn, leaving a stale float on screen
@@ -339,6 +299,59 @@ clears posframe's cached position so the next show starts clean."
                (lambda (buffer) (setq deleted buffer))))
       (floatframe-hide)
       (should (equal deleted (floatframe--buffer-name))))))
+
+;; ── Manual origin: compute (X . Y) and set it with set-frame-position ───────
+;; posframe's poshandler path caches a position per frame and on a TTY that
+;; cache goes stale, so the frame never actually moves.  floatframe therefore
+;; owns the geometry: it computes the origin itself and calls
+;; `set-frame-position' directly, which always takes effect.
+
+(ert-deftest floatframe/origin-puts-float-one-cell-right-of-the-cursor ()
+  "X is one column right of the cursor's column."
+  (floatframe-test--load)
+  (should (= (car (floatframe--origin 16 10 25 3)) 17)))
+
+(ert-deftest floatframe/origin-goes-below-when-more-room-below ()
+  "Cursor row 10 of 25: 10 above, 14 below, so the float starts at row 11.
+Its bottom is therefore row 10 + height, one row clear of the cursor."
+  (floatframe-test--load)
+  (should (= (cdr (floatframe--origin 16 10 25 3)) 11)))
+
+(ert-deftest floatframe/origin-goes-above-when-more-room-above ()
+  "Cursor row 20 of 25: 20 above, 4 below, so the float sits ABOVE.
+Its top is row 20 - height, putting its bottom at row 19, one row clear."
+  (floatframe-test--load)
+  (should (= (cdr (floatframe--origin 16 20 25 3)) 17)))
+
+(ert-deftest floatframe/origin-clamps-at-the-bottom-edge ()
+  "Never place the float past the last row of the window."
+  (floatframe-test--load)
+  (let ((y (cdr (floatframe--origin 0 23 25 3))))
+    (should (<= (+ y 3) 25))))
+
+(ert-deftest floatframe/origin-clamps-at-the-left-edge ()
+  "Never place the float past the right edge."
+  (floatframe-test--load)
+  (let ((x (car (floatframe--origin 95 10 25 3 98 22))))
+    (should (<= (+ x 22) 98))))
+
+(ert-deftest floatframe/move-calls-set-frame-position ()
+  "Moving sets the frame origin directly, not through posframe's poshandler."
+  (floatframe-test--load)
+  (floatframe-test--with-posframe
+    (let (position-called)
+      (cl-letf (((symbol-function 'floatframe-visible-p) (lambda () t))
+                ((symbol-function 'floatframe--frame)
+                 (lambda () 'fake-frame))
+                ((symbol-function 'floatframe--origin)
+                 (lambda (&rest _) (cons 5 6)))
+                ((symbol-function 'frame-height) (lambda (&optional _f) 3))
+                ((symbol-function 'frame-width) (lambda (&optional _f) 22))
+                ((symbol-function 'window-body-height) (lambda (&optional _w) 25))
+                ((symbol-function 'set-frame-position)
+                 (lambda (_f x y) (setq position-called (cons x y)))))
+        (floatframe-move)
+        (should (equal position-called '(5 . 6)))))))
 
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here

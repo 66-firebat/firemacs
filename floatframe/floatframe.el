@@ -141,6 +141,56 @@ merged `tty-child-frames', so a terminal frame can host floats too.  Checking
            (posframe-workable-p)
          (display-graphic-p))))
 
+(defun floatframe--frame ()
+  "Return the live float frame, or nil."
+  (let ((name (floatframe--buffer-name)))
+    (seq-find (lambda (frame)
+                (and (frame-live-p frame)
+                     (let ((info (frame-parameter frame 'posframe-buffer)))
+                       (and info (equal (car info) name)))))
+              (frame-list))))
+
+(defun floatframe--origin (x y window-rows height &optional frame-cols width)
+  "Return the (X . Y) origin for a float of HEIGHT rows.
+X and Y are the cursor's column and row (0-based) in the window.
+WINDOW-ROWS is how many text rows the window has.
+
+Placement: one column right of the cursor, and one ROW off the cursor on
+whichever side has more room -- above when there are at least as many rows
+above as below, else below.  The result is clamped so the float stays inside
+the window (FRAME-COLS / WIDTH are optional, for the horizontal clamp)."
+  (let* ((above y)
+         (below (max 0 (- window-rows y 1)))
+         (go-above (>= above below))
+         (want-y (if go-above (- y height) (+ y 1)))
+         (want-x (+ x 1)))
+    (setq want-y (max 0 (min want-y (max 0 (- window-rows height)))))
+    (when (and frame-cols width)
+      (setq want-x (max 0 (min want-x (max 0 (- frame-cols width))))))
+    (cons want-x want-y)))
+
+(defun floatframe--place (frame x y window-rows height)
+  "Move FRAME to the origin floatframe--origin computes for (X, Y)."
+  (let* ((cols (frame-width frame))
+         (width (frame-width frame))
+         (origin (floatframe--origin x y window-rows height cols width)))
+    (ignore-errors (set-frame-position frame (car origin) (cdr origin)))
+    origin))
+
+(defun floatframe--cursor-cell (&optional window)
+  "Return (COL . ROW) of point in WINDOW, in cells."
+  (let* ((win (or window (selected-window)))
+         (posn (posn-at-point (point) win)))
+    (if posn
+        (cons (car (posn-col-row posn)) (cdr (posn-col-row posn)))
+      (cons 0 0))))
+
+(defun floatframe--row-count (&optional window)
+  "Return how many text rows WINDOW has."
+  (or (and window (window-body-height window))
+      (window-body-height (selected-window))
+      1))
+
 (defun floatframe--prepare-buffer (text)
   "Return the float buffer containing TEXT in `floatframe-face'."
   (let ((buffer (get-buffer-create (floatframe--buffer-name))))
@@ -157,9 +207,17 @@ not graphical."
   (when (floatframe--available-p)
     (let ((buffer (floatframe--prepare-buffer text)))
       (apply #'posframe-show buffer
+             ;; posframe creates and shows the frame; floatframe then sets the
+             ;; origin itself (see floatframe--place), because posframe's
+             ;; poshandler caches the position and never moves the frame again.
              :position (or position (point))
-             :poshandler floatframe-poshandler
+             :poshandler (lambda (_info) (cons 0 0))
              floatframe-parameters)
+      (let ((frame (floatframe--frame)))
+        (when frame
+          (let ((cell (floatframe--cursor-cell)))
+            (floatframe--place frame (car cell) (cdr cell)
+                               (floatframe--row-count) (frame-height frame)))))
       buffer)))
 
 (defun floatframe-visible-p ()
@@ -182,17 +240,14 @@ Re-shows the frame rather than calling `posframe-refresh': refresh only resizes
 a frame and takes no position, so it never moves one.  `posframe-show' reuses
 the existing frame and applies the new :position, and the buffer contents are
 left alone, so nothing is re-rendered."
-  (when (floatframe-visible-p)
-    ;; posframe caches the last position per frame and skips
-    ;; `set-frame-position' when it thinks nothing changed; on a TTY child
-    ;; frame that cache goes stale and the frame sticks where it first
-    ;; appeared.  Deleting the frame first guarantees the new position applies.
-    (ignore-errors (posframe-delete (floatframe--buffer-name)))
-    (ignore-errors
-      (apply #'posframe-show (get-buffer-create (floatframe--buffer-name))
-             :position (or position (point))
-             :poshandler floatframe-poshandler
-             floatframe-parameters))))
+  (let ((frame (floatframe--frame)))
+    (when frame
+      (let* ((cell (if position
+                       (cons (car (posn-col-row (posn-at-point position)))  
+                             (cdr (posn-col-row (posn-at-point position))))
+                     (floatframe--cursor-cell))))
+        (floatframe--place frame (car cell) (cdr cell)
+                           (floatframe--row-count) (frame-height frame))))))
 
 (defun floatframe-hide ()
   "Remove the float from the screen.
