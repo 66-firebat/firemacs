@@ -238,8 +238,12 @@ availability rule."
     (texpreview--hover-update)))
 
 (define-minor-mode texpreview-hover-mode
-  "Preview the math under point automatically as the cursor moves.
-Off by default; `texpreview-at-point' (C-c C-p m) remains the manual toggle."
+  "Show the math the cursor is inside, updating as it moves.
+Bound to C-c C-p m: turning it on is how you enable the math viewer.  While on,
+each command checks whether point is inside a properly delimited math string
+and shows its render; moving into prose hides the float.  Nothing is shown when
+point is not in math, and nothing is reported in the echo area either, since
+this runs on every command."
   :global t
   :lighter " MathPrev"
   (if texpreview-hover-mode
@@ -255,9 +259,9 @@ Off by default; `texpreview-at-point' (C-c C-p m) remains the manual toggle."
   (and (fboundp 'floatframe-visible-p) (floatframe-visible-p)))
 
 (defun texpreview-at-point ()
-  "Preview the math at point as text, or hide the preview if it is showing.
-Toggles, so one key both shows and dismisses.  Hiding does not depend on point
-still being in math: the float is dismissed wherever point is."
+  "Show (or hide) the preview for the math at point, once.
+One-shot companion to `texpreview-hover-mode', which is what C-c C-p m runs.
+Prefer the mode: this only looks at point when called."
   (interactive)
   (if (texpreview--showing-p)
       (progn

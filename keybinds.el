@@ -165,15 +165,15 @@ filter)."
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
 
 ;; Math preview (texpreview), under the C-c C-p prefix:
-;;   C-c C-p m   toggle the render of the math at point (manual)
-;;   C-c C-p h   hover mode: preview follows the cursor (toggle)
+;;   C-c C-p m   turn the math viewer ON/OFF.  While on, it shows the render of
+;;               whatever bounded math string the cursor is inside, following
+;;               the cursor with no further keypresses.
 ;; These are the ONLY bindings for it -- C-c p is deliberately left free.
 ;; C-c C-p is `tex-print' in latex-mode, so the prefix is also placed in the
 ;; always-on override map below, which wins over every mode's own binding.
 (define-prefix-command 'my/texpreview-map)
 (global-set-key (kbd "C-c C-p") #'my/texpreview-map)
-(define-key my/texpreview-map (kbd "m") #'texpreview-at-point)
-(define-key my/texpreview-map (kbd "h") #'texpreview-hover-mode)
+(define-key my/texpreview-map (kbd "m") #'texpreview-hover-mode)
 
 ;; C-c j: jump to a visible line by typing its statuscolumn gutter label.  This is
 ;; the restored statuscolumn label jump (sc-avy-goto-line); C-c C-j above is the
@@ -206,8 +206,7 @@ filter)."
     ;; C-c C-p is a prefix (tex-print in latex-mode), so bind the prefix
     ;; command AND its m binding here for the precedence to hold.
     (define-key map (kbd "C-c C-p") #'my/texpreview-map)
-    (define-key map (kbd "C-c C-p m") #'texpreview-at-point)
-    (define-key map (kbd "C-c C-p h") #'texpreview-hover-mode)
+    (define-key map (kbd "C-c C-p m") #'texpreview-hover-mode)
     ;; smartwindow.  Several modes claim these: latex-mode binds C-c C-o to
     ;; latex-insert-block, org-mode to org-open-at-point, and tex-fold-mode
     ;; makes it a prefix.  A mode-local map shadows the global one, so both

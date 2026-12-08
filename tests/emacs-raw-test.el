@@ -213,14 +213,6 @@ OSC 2 sequence that makes the terminal window title track the buffer."
     (setq default-directory "/tmp/titlecheck/")
     (should (equal (titlebar--format) "TITLE-BUF : /tmp/titlecheck/"))))
 
-(ert-deftest emacs-raw/texpreview-hover-key ()
-  "C-c C-p h toggles hover mode, alongside C-c C-p m for the manual preview."
-  (require 'texpreview nil t)
-  (should (eq (key-binding (kbd "C-c C-p m")) 'texpreview-at-point))
-  (should (eq (key-binding (kbd "C-c C-p h")) 'texpreview-hover-mode))
-  (should (eq (lookup-key buffer-jumper-kill-override-map (kbd "C-c C-p h"))
-              'texpreview-hover-mode)))
-
 (ert-deftest emacs-raw/smartwindow-keys-win-in-every-mode ()
   "C-c C-o and C-c o always run the smartwindow commands.
 Modes bind these keys locally -- latex-mode uses C-c C-o for
@@ -230,30 +222,24 @@ so the smartwindow binding is never lost."
   (require 'smartwindow nil t)
   (should (eq (key-binding (kbd "C-c C-o")) 'smart-other-window))
   (should (eq (key-binding (kbd "C-c o")) 'smart-close-window))
-  ;; Present in the override map, which is consulted before any mode's own map.
   (should (eq (lookup-key buffer-jumper-kill-override-map (kbd "C-c C-o"))
               'smart-other-window))
   (should (eq (lookup-key buffer-jumper-kill-override-map (kbd "C-c o"))
               'smart-close-window)))
 
-(ert-deftest emacs-raw/texpreview-only-prefix-binding ()
-  "C-c C-p m is the ONLY binding for the math preview.
-The quick C-c p / C-c P shortcuts were removed; C-c p is left free."
-  (require 'texpreview nil t)
-  (should (eq (key-binding (kbd "C-c C-p m")) 'texpreview-at-point))
-  (should-not (key-binding (kbd "C-c p")))
-  (should-not (key-binding (kbd "C-c P"))))
-
-(ert-deftest emacs-raw/texpreview-prefix-key ()
-  "C-c C-p is a prefix whose m binding runs the math preview.
-In latex-mode C-c C-p is `tex-print', so the prefix must also be in the
-override map to win there."
+(ert-deftest emacs-raw/texpreview-key-turns-the-viewer-on ()
+  "C-c C-p m is the only math-preview binding, and it toggles the MODE.
+Turning it on makes the viewer follow the cursor through bounded math strings,
+so no further keypresses are needed.  C-c p and C-c P stay free, and the old
+separate hover key is gone."
   (require 'texpreview nil t)
   (should (keymapp (lookup-key global-map (kbd "C-c C-p"))))
-  (should (eq (key-binding (kbd "C-c C-p m")) 'texpreview-at-point))
-  ;; The override map gives it precedence over tex-print in latex buffers.
+  (should (eq (key-binding (kbd "C-c C-p m")) 'texpreview-hover-mode))
   (should (eq (lookup-key buffer-jumper-kill-override-map (kbd "C-c C-p m"))
-              'texpreview-at-point)))
+              'texpreview-hover-mode))
+  (should-not (key-binding (kbd "C-c p")))
+  (should-not (key-binding (kbd "C-c P")))
+  (should-not (key-binding (kbd "C-c C-p h"))))
 
 (ert-deftest emacs-raw/picker-multiselect-keys ()
   "The picker offers Embark multiselect: C-SPC selects, C-c C-a acts on all.

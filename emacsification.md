@@ -103,9 +103,8 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:160` | free | - |
 | `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:163` | free | - |
 | `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:163` | free | - |
-| `C-c C-p` | `my/texpreview-map` | `global` | `keybinds.el:174` | free | - |
-| `m` | `texpreview-at-point` | `my/texpreview-map` | `keybinds.el:175` | overrides | self-insert-command |
-| `h` | `texpreview-hover-mode` | `my/texpreview-map` | `keybinds.el:176` | overrides | self-insert-command |
+| `C-c C-p` | `my/texpreview-map` | `global` | `keybinds.el:175` | free | - |
+| `m` | `texpreview-hover-mode` | `my/texpreview-map` | `keybinds.el:176` | overrides | self-insert-command |
 | `C-c j` | `sc-avy-goto-line` | `global` | `keybinds.el:181` | free | - |
 | `C-c j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:182` | free | - |
 | `C-c C-a` | `embark-act-all` | `buffer-jumper-picker-map` | `keybinds.el:189` | free | - |
@@ -114,8 +113,7 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-k` | `kill-buffer` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
 | `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
 | `C-c C-o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
-| `C-c C-p h` | `texpreview-hover-mode` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
-| `C-c C-p m` | `texpreview-at-point` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
+| `C-c C-p m` | `texpreview-hover-mode` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
 | `C-c C-p` | `my/texpreview-map` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
 | `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
 | `C-c o` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
