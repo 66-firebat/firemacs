@@ -38,6 +38,61 @@ glyph occupying the same width."
 A plist: `posframe-show' takes keyword arguments."
   :type 'plist)
 
+(defcustom floatframe-poshandler #'floatframe-poshandler
+  "Position handler used for every float.
+The default keeps the float off the character under point; see
+`floatframe-poshandler'."
+  :type '(choice (function-item floatframe-poshandler)
+                 (function :tag "Other posframe poshandler")))
+
+(defun floatframe-poshandler (info)
+  "Place the float one cell up and one cell right of the cursor in INFO.
+This mirrors the nvim config's `styles.snacks_image = { relative = \"cursor\",
+row = 1, col = 1 }': the float's bottom-left corner sits just above and to the
+right of the character under point, so the character stays readable.
+
+Boundary handling: if that position would overflow the bottom of the frame, the
+float flips to sit one cell DOWN and one cell right instead.  X is clamped to
+the frame's right edge, like posframe's own point poshandlers.
+
+INFO is posframe's positioning plist (see `posframe-show')."
+  (let* ((window (plist-get info :parent-window))
+         (xmax (plist-get info :parent-frame-width))
+         (ymax (plist-get info :parent-frame-height))
+         (width (or (plist-get info :posframe-width) 0))
+         (height (or (plist-get info :posframe-height) 0))
+         (position-info (plist-get info :position))
+         (position-info (if (integerp position-info)
+                            (posn-at-point position-info window)
+                          position-info))
+         (x-pixel-offset (or (plist-get info :x-pixel-offset) 0))
+         (y-pixel-offset (or (plist-get info :y-pixel-offset) 0))
+         (font-height (or (plist-get info :font-height) 16))
+         (char-width (or (and (fboundp 'window-font-width)
+                              (with-selected-window (or window (selected-window))
+                                (window-font-width)))
+                         8))
+         ;; Pixel origin of the character under point.
+         (x (+ (car (window-inside-pixel-edges window))
+               (- (or (car (posn-x-y position-info)) 0)
+                  (or (car (posn-object-x-y position-info)) 0))
+               x-pixel-offset))
+         (y-top (+ (cadr (window-pixel-edges window))
+                   (or (plist-get info :tab-line-height) 0)
+                   (or (plist-get info :header-line-height) 0)
+                   (- (or (cdr (posn-x-y position-info)) 0)
+                      (or (cdr (posn-object-x-y position-info)) 0))
+                   y-pixel-offset))
+         (y-bottom (+ y-top font-height))
+         ;; One cell right of the cursor's own cell.
+         (want-x (+ x char-width))
+         ;; Above the character (bottom-left corner one cell up).
+         (up-y (- y-top height))
+         ;; Or, when that would overflow the frame, one cell below.
+         (down-y (+ y-bottom height)))
+    (cons (max 0 (min want-x (max 0 (- xmax width))))
+          (max 0 (if (>= up-y 0) up-y down-y)))))
+
 ;; A fixed-pitch face is mandatory for character-grid content.  Deriving from
 ;; `fixed-pitch' keeps the user's colours while forcing a monospace font.
 (defface floatframe-face
@@ -77,6 +132,7 @@ not graphical."
     (let ((buffer (floatframe--prepare-buffer text)))
       (apply #'posframe-show buffer
              :position (or position (point))
+             :poshandler floatframe-poshandler
              floatframe-parameters)
       buffer)))
 
@@ -93,12 +149,21 @@ which is not hidden.  This is what makes toggling possible."
             (frame-list)))
 
 (defun floatframe-move (&optional position)
-  "Move the visible float to POSITION (default: point) without re-showing it.
-Does nothing when no float is on screen.  Cheaper than `floatframe-show': the
-buffer contents are untouched, only the frame is repositioned."
+  "Move the visible float to POSITION (default: point).
+Does nothing when no float is on screen.
+
+Re-shows the frame rather than calling `posframe-refresh': refresh only resizes
+a frame and takes no position, so it never moves one.  `posframe-show' reuses
+the existing frame and applies the new :position, and the buffer contents are
+left alone, so nothing is re-rendered."
   (when (floatframe-visible-p)
-    (ignore-errors
-      (posframe-refresh (floatframe--buffer-name) :position (or position (point))))))
+    (let ((buffer (get-buffer (floatframe--buffer-name))))
+      (when buffer
+        (ignore-errors
+          (apply #'posframe-show buffer
+                 :position (or position (point))
+                 :poshandler floatframe-poshandler
+                 floatframe-parameters))))))
 
 (defun floatframe-hide ()
   "Hide the float, if it is showing."

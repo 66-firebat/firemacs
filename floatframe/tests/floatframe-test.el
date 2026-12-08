@@ -160,30 +160,40 @@ Soft dependency: the config must still load on a bare Emacs."
   (cl-letf (((symbol-function 'floatframe--available-p) (lambda () nil)))
     (should-not (floatframe-show "x"))))
 
-(ert-deftest floatframe/move-repositions-without-re-rendering ()
-  "`floatframe-move' repositions the visible float at point.
-Hover mode calls this on every cursor move where the math is unchanged, so it
-must not rebuild the buffer or re-render anything."
+(ert-deftest floatframe/move-restores-at-the-new-point ()
+  "`floatframe-move' re-shows the float so it follows point.
+posframe-refresh only resizes a frame; it takes no position and never moves
+one, so following the cursor requires calling posframe-show again with the new
+:position.  The buffer contents must be left untouched, so nothing re-renders."
   (floatframe-test--load)
   (floatframe-test--with-posframe
-    (let (refreshed)
+    (let (shown pos-seen contents-before contents-after)
       (cl-letf (((symbol-function 'floatframe-visible-p) (lambda () t))
-                ((symbol-function 'posframe-refresh)
-                 (lambda (buffer &rest args) (setq refreshed (cons buffer args)))))
-        (floatframe-move)
-        (should refreshed)
-        (should (equal (car refreshed) (floatframe--buffer-name)))))))
+                ((symbol-function 'posframe-show)
+                 (lambda (buffer &rest args)
+                   (setq shown buffer
+                         pos-seen (plist-get args :position)
+                         contents-after (with-current-buffer buffer (buffer-string)))
+                   buffer)))
+        (setq contents-before "RENDERED")
+        (floatframe-show contents-before)
+        (setq shown nil pos-seen nil)
+        (floatframe-move 42)
+        (should (equal (buffer-name shown) (floatframe--buffer-name)))
+        (should (= pos-seen 42))
+        ;; Text is untouched: moving must not re-render or clear the float.
+        (should (equal contents-after "RENDERED"))))))
 
 (ert-deftest floatframe/move-is-a-no-op-when-hidden ()
   "Moving a hidden float does nothing."
   (floatframe-test--load)
   (floatframe-test--with-posframe
-    (let (refreshed)
+    (let (shown)
       (cl-letf (((symbol-function 'floatframe-visible-p) (lambda () nil))
-                ((symbol-function 'posframe-refresh)
-                 (lambda (&rest _) (setq refreshed t))))
+                ((symbol-function 'posframe-show)
+                 (lambda (&rest _) (setq shown t))))
         (floatframe-move)
-        (should-not refreshed)))))
+        (should-not shown)))))
 
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here
