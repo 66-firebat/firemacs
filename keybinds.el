@@ -164,13 +164,10 @@ filter)."
   (define-key ghostel-mode-map (kbd "C-c C-j") nil)
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
 
-;; Math preview (texpreview): toggle the utftex render of the math at point.
-;;   C-c p / C-c P     quick toggle (both free globally)
-;;   C-c C-p m         the mnemonic prefix form
+;; Math preview (texpreview): C-c C-p m toggles the utftex render of the math at
+;; point.  This is the ONLY binding for it -- C-c p is deliberately left free.
 ;; C-c C-p is `tex-print' in latex-mode, so the prefix is also placed in the
 ;; always-on override map below, which wins over every mode's own binding.
-(global-set-key (kbd "C-c p") #'texpreview-at-point)
-(global-set-key (kbd "C-c P") #'texpreview-at-point)
 (define-prefix-command 'my/texpreview-map)
 (global-set-key (kbd "C-c C-p") #'my/texpreview-map)
 (define-key my/texpreview-map (kbd "m") #'texpreview-at-point)

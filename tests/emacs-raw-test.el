@@ -213,12 +213,13 @@ OSC 2 sequence that makes the terminal window title track the buffer."
     (setq default-directory "/tmp/titlecheck/")
     (should (equal (titlebar--format) "TITLE-BUF : /tmp/titlecheck/"))))
 
-(ert-deftest emacs-raw/texpreview-keys ()
-  "C-c p (and C-c P) run the math preview.
-C-c p is free in stock Emacs, so both cases are bound for convenience."
+(ert-deftest emacs-raw/texpreview-only-prefix-binding ()
+  "C-c C-p m is the ONLY binding for the math preview.
+The quick C-c p / C-c P shortcuts were removed; C-c p is left free."
   (require 'texpreview nil t)
-  (should (eq (key-binding (kbd "C-c p")) 'texpreview-at-point))
-  (should (eq (key-binding (kbd "C-c P")) 'texpreview-at-point)))
+  (should (eq (key-binding (kbd "C-c C-p m")) 'texpreview-at-point))
+  (should-not (key-binding (kbd "C-c p")))
+  (should-not (key-binding (kbd "C-c P"))))
 
 (ert-deftest emacs-raw/texpreview-prefix-key ()
   "C-c C-p is a prefix whose m binding runs the math preview.
