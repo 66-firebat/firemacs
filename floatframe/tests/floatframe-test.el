@@ -328,5 +328,17 @@ before re-showing guarantees the new position is applied."
         (floatframe-move 42)
         (should (equal deleted (floatframe--buffer-name)))))))
 
+(ert-deftest floatframe/hide-deletes-the-frame ()
+  "Hiding DELETES the frame, it does not merely make it invisible.
+On a TTY a hidden posframe can still be drawn, leaving a stale float on screen
+that no later position update fixes.  Deleting removes it for certain, and also
+clears posframe's cached position so the next show starts clean."
+  (floatframe-test--load)
+  (let (deleted)
+    (cl-letf (((symbol-function 'posframe-delete)
+               (lambda (buffer) (setq deleted buffer))))
+      (floatframe-hide)
+      (should (equal deleted (floatframe--buffer-name))))))
+
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here

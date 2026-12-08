@@ -195,7 +195,12 @@ left alone, so nothing is re-rendered."
              floatframe-parameters))))
 
 (defun floatframe-hide ()
-  "Hide the float, if it is showing."
+  "Remove the float from the screen.
+Deletes the frame rather than hiding it: on a TTY a hidden posframe can still be
+drawn, which leaves a stale float that later position updates never fix.  Deleting
+also clears posframe's cached position, so the next show starts from scratch."
+  (when (fboundp 'posframe-delete)
+    (ignore-errors (posframe-delete (floatframe--buffer-name))))
   (when (fboundp 'posframe-hide)
     (ignore-errors (posframe-hide (floatframe--buffer-name)))))
 
