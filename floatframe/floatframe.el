@@ -162,12 +162,44 @@ the window (FRAME-COLS / WIDTH are optional, for the horizontal clamp)."
   (let* ((above y)
          (below (max 0 (- window-rows y 1)))
          (go-above (>= above below))
+         (side (if go-above :above :below))
          (want-y (if go-above (- y height) (+ y 1)))
-         (want-x (+ x 1)))
+         (want-x (if (and frame-cols width)
+                     (floatframe--origin-x x frame-cols width)
+                   (+ x 1))))
+    ;; One explicit row of separation on the side the float landed.
+    (setq want-y (floatframe--nudge-y want-y y side))
     (setq want-y (max 0 (min want-y (max 0 (- window-rows height)))))
-    (when (and frame-cols width)
-      (setq want-x (max 0 (min want-x (max 0 (- frame-cols width))))))
     (cons want-x want-y)))
+
+(defvar floatframe-separation 1
+  "Rows of separation between the cursor row and the float, on its side.")
+
+(defvar floatframe-hsepar 1
+  "Columns of separation between the cursor column and the float, on its side.")
+
+(defun floatframe--origin-x (x window-cols width)
+  "Return the float's left column for cursor column X.
+WINDOW-COLS is how many columns the window has, WIDTH the float's own width.
+The float goes on whichever side has more room: right when there are at least
+as many columns to the right as to the left, else left.  There is then
+`floatframe-hsepar' columns of clearance on that side, and the result never
+leaves the window."
+  (let* ((left x)
+         (right (max 0 (- window-cols x 1)))
+         (go-right (>= right left))
+         (want (if go-right
+                   (+ x floatframe-hsepar)
+                 (- x width floatframe-hsepar))))
+    (max 0 (min want (max 0 (- window-cols width))))))
+
+(defun floatframe--nudge-y (origin-y cursor-y side)
+  "Return ORIGIN-Y nudged away from CURSOR-Y by `floatframe-separation'.
+On the :above side the float moves up (+), on :below it moves down (-), so the
+gap to the cursor row is always that many rows.  Never returns a negative row."
+  (if (eq side :above)
+      (max 0 (- origin-y floatframe-separation))
+    (+ origin-y floatframe-separation)))
 
 (defun floatframe--place (frame x y window-rows height &optional parent-width)
   "Move FRAME to the origin floatframe--origin computes for (X, Y).

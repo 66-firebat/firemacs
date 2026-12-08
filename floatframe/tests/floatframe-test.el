@@ -312,16 +312,16 @@ clears posframe's cached position so the next show starts clean."
   (should (= (car (floatframe--origin 16 10 25 3)) 17)))
 
 (ert-deftest floatframe/origin-goes-below-when-more-room-below ()
-  "Cursor row 10 of 25: 10 above, 14 below, so the float starts at row 11.
-Its bottom is therefore row 10 + height, one row clear of the cursor."
+  "Cursor row 10 of 25: 10 above, 14 below, so the float goes below.
+Base origin is row 11, plus the one-row separation = 12."
   (floatframe-test--load)
-  (should (= (cdr (floatframe--origin 16 10 25 3)) 11)))
+  (should (= (cdr (floatframe--origin 16 10 25 3)) 12)))
 
 (ert-deftest floatframe/origin-goes-above-when-more-room-above ()
   "Cursor row 20 of 25: 20 above, 4 below, so the float sits ABOVE.
-Its top is row 20 - height, putting its bottom at row 19, one row clear."
+Base origin is row 20 - height = 17, minus the one-row separation = 16."
   (floatframe-test--load)
-  (should (= (cdr (floatframe--origin 16 20 25 3)) 17)))
+  (should (= (cdr (floatframe--origin 16 20 25 3)) 16)))
 
 (ert-deftest floatframe/origin-clamps-at-the-bottom-edge ()
   "Never place the float past the last row of the window."
@@ -334,9 +334,10 @@ Its top is row 20 - height, putting its bottom at row 19, one row clear."
 Here FRAME-COLS is the parent width and WIDTH the float's own width; passing
 the frame's own width for both would collapse x to 0."
   (floatframe-test--load)
-  (let ((x (car (floatframe--origin 95 10 25 3 98 22))))
-    (should (= x (- 98 22))))
-  ;; A float narrower than the frame keeps its normal one-column offset.
+  ;; Cursor at col 95 of 98 has more room to the LEFT, so the float goes left
+  ;; and fits exactly: 95 - 22 - 1.
+  (should (= (car (floatframe--origin 95 10 25 3 98 22)) (- 95 22 1)))
+  ;; A float with room on the right keeps the one-column offset.
   (should (= (car (floatframe--origin 29 10 25 3 98 22)) 30)))
 
 (ert-deftest floatframe/move-calls-set-frame-position ()
@@ -356,6 +357,61 @@ the frame's own width for both would collapse x to 0."
                  (lambda (_f x y) (setq position-called (cons x y)))))
         (floatframe-move)
         (should (equal position-called '(5 . 6)))))))
+
+;; ── Explicit final nudge ────────────────────────────────────────────────────
+;; Whatever the computed origin, apply exactly one row of separation on the
+;; side the float ended up on: +1 when the float is on top, -1 when it is below.
+
+(ert-deftest floatframe/nudge-above-moves-one-row-up ()
+  "A float chosen above is nudged one row further up."
+  (floatframe-test--load)
+  (should (= (floatframe--nudge-y 5 10 :above) 4)))
+
+(ert-deftest floatframe/nudge-below-moves-one-row-down ()
+  "A float chosen below is nudged one row further down."
+  (floatframe-test--load)
+  (should (= (floatframe--nudge-y 12 10 :below) 13)))
+
+(ert-deftest floatframe/nudge-never-goes-negative ()
+  "The nudge cannot push the origin above the first row."
+  (floatframe-test--load)
+  (should (= (floatframe--nudge-y 1 10 :above) 0)))
+
+;; ── Horizontal side choice, mirroring the vertical rule ─────────────────────
+;; The float aligns with the cursor's own column, on whichever side has more
+;; room: left when there are at least as many columns to the left as to the
+;; right, else right.  Then one column of separation on that side.
+
+(ert-deftest floatframe/x-goes-right-when-more-room-right ()
+  "Cursor near the left edge: more room to the right, so the float goes right.
+Origin x = cursor column + 1."
+  (floatframe-test--load)
+  (should (= (floatframe--origin-x 10 96 22) 11)))
+
+(ert-deftest floatframe/x-goes-left-when-more-room-left ()
+  "Cursor near the right edge: more room to the left, so the float goes left.
+Its right edge sits one column left of the cursor, so x = cursor - width - 1."
+  (floatframe-test--load)
+  (should (= (floatframe--origin-x 80 96 22) (- 80 22 1))))
+
+(ert-deftest floatframe/x-tie-goes-right ()
+  "Equal room either side resolves to the right, like the vertical tie.
+A 1-column float (so left == right) landing exactly in the middle."
+  (floatframe-test--load)
+  ;; cols 96, cursor col 47 -> left 47, right 48 -> right anyway; use 48/47.
+  ;; cursor col 47: left 47, right 96-47-1 = 48. Right wins either way.
+  (should (= (floatframe--origin-x 47 95 0) 48))
+  ;; A genuine tie: cols 9, cursor col 4 -> left 4, right 4 -> right.
+  (should (= (floatframe--origin-x 4 9 0) 5)))
+
+(ert-deftest floatframe/x-never-negative ()
+  "The origin never drops below column 0.
+A cursor near the left with a float wider than the space to its left still
+prefers the right side, so it is not pushed negative."
+  (floatframe-test--load)
+  (should (= (floatframe--origin-x 5 96 22) 6))
+  ;; And the clamp floor holds for a pathological wide float.
+  (should (= (floatframe--origin-x 0 96 200) 0)))
 
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here
