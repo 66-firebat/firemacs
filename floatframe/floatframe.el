@@ -167,6 +167,7 @@ the window (FRAME-COLS / WIDTH are optional, for the horizontal clamp)."
          (want-x (if (and frame-cols width)
                      (floatframe--origin-x x frame-cols width)
                    (+ x 1))))
+    (setq want-x (+ want-x floatframe-x-offset))
     ;; One explicit row of separation on the side the float landed.
     (setq want-y (floatframe--nudge-y want-y y side))
     (setq want-y (max 0 (min want-y (max 0 (- window-rows height)))))
@@ -177,6 +178,11 @@ the window (FRAME-COLS / WIDTH are optional, for the horizontal clamp)."
 
 (defvar floatframe-hsepar 1
   "Columns of separation between the cursor column and the float, on its side.")
+
+(defvar floatframe-x-offset -3
+  "Correction applied to the float's final column, in cells.
+A TTY child frame is drawn a few columns left of the column Emacs reports for
+it, so this compensates.  Adjust after looking at a real session; 0 disables it.")
 
 (defun floatframe--origin-x (x window-cols width)
   "Return the float's left column for cursor column X.

@@ -307,9 +307,11 @@ clears posframe's cached position so the next show starts clean."
 ;; `set-frame-position' directly, which always takes effect.
 
 (ert-deftest floatframe/origin-puts-float-one-cell-right-of-the-cursor ()
-  "X is one column right of the cursor's column."
+  "With no correction, X is one column right of the cursor's column.
+`floatframe-x-offset' is zeroed here so the geometry rule is what is tested."
   (floatframe-test--load)
-  (should (= (car (floatframe--origin 16 10 25 3)) 17)))
+  (let ((floatframe-x-offset 0))
+    (should (= (car (floatframe--origin 16 10 25 3)) 17))))
 
 (ert-deftest floatframe/origin-goes-below-when-more-room-below ()
   "Cursor row 10 of 25: 10 above, 14 below, so the float goes below.
@@ -334,11 +336,11 @@ Base origin is row 20 - height = 17, minus the one-row separation = 16."
 Here FRAME-COLS is the parent width and WIDTH the float's own width; passing
 the frame's own width for both would collapse x to 0."
   (floatframe-test--load)
-  ;; Cursor at col 95 of 98 has more room to the LEFT, so the float goes left
-  ;; and fits exactly: 95 - 22 - 1.
-  (should (= (car (floatframe--origin 95 10 25 3 98 22)) (- 95 22 1)))
-  ;; A float with room on the right keeps the one-column offset.
-  (should (= (car (floatframe--origin 29 10 25 3 98 22)) 30)))
+  (let ((floatframe-x-offset 0))
+    ;; Cursor at col 95 of 98 has more room to the LEFT: 95 - 22 - 1.
+    (should (= (car (floatframe--origin 95 10 25 3 98 22)) (- 95 22 1)))
+    ;; A float with room on the right keeps the one-column offset.
+    (should (= (car (floatframe--origin 29 10 25 3 98 22)) 30))))
 
 (ert-deftest floatframe/move-calls-set-frame-position ()
   "Moving sets the frame origin directly, not through posframe's poshandler."
@@ -412,6 +414,16 @@ prefers the right side, so it is not pushed negative."
   (should (= (floatframe--origin-x 5 96 22) 6))
   ;; And the clamp floor holds for a pathological wide float.
   (should (= (floatframe--origin-x 0 96 200) 0)))
+
+(ert-deftest floatframe/x-offset-is-applied ()
+  "`floatframe-x-offset' shifts the final column.
+A TTY child frame renders a few columns left of the column Emacs reports, so
+the correction has to be explicit rather than derived from frame-edges."
+  (floatframe-test--load)
+  (let ((floatframe-x-offset 0))
+    (should (= (car (floatframe--origin 29 10 25 3 96 22)) 30)))
+  (let ((floatframe-x-offset -3))
+    (should (= (car (floatframe--origin 29 10 25 3 96 22)) 27))))
 
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here
