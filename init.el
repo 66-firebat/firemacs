@@ -54,6 +54,10 @@
 (setq auto-save-file-name-transforms '((".*" "~/.emacs.d/auto-save/" t)))
 
 (setq find-file-visit-truename t)
+;; Isearch: show "current/total" match numbers in the search prompt, e.g.
+;; "I-search: foo [3/47]".  Needs lazy-highlight on too, or nothing is shown.
+(setq isearch-lazy-count t
+      isearch-lazy-highlight t)
 (show-paren-mode 1)
 (add-hook 'before-save-hook #'delete-trailing-whitespace)
 (global-auto-revert-mode 1)

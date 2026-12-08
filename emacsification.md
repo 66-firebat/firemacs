@@ -11,10 +11,10 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:140` | use-package |
+| `avy` | plugin | `init.el:144` | use-package |
 | `bookmark` | plugin | `bookmarks/bookmarks.el:33` | require |
-| `bookmarks` | plugin | `init.el:102` | use-package |
-| `buffer-jumper` | plugin | `init.el:110` | use-package |
+| `bookmarks` | plugin | `init.el:106` | use-package |
+| `buffer-jumper` | plugin | `init.el:114` | use-package |
 | `cl-lib` | built-in | `bookmarks/bookmarks.el:34` | require |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
@@ -33,15 +33,15 @@ over the files that `init.el` loads.
 | `package` | built-in | `init.el:19` | require |
 | `rx` | built-in | `ghostel/ghostfire.el:743` | require |
 | `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
-| `statuscolumn` | plugin | `init.el:93` | use-package |
+| `statuscolumn` | plugin | `init.el:97` | use-package |
 | `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
 | `subr-x` | built-in | `fireline/fireline.el:17` | require |
 | `subr-x` | built-in | `statuscolumn/statuscolumn.el:19` | require |
 | `subr-x` | built-in | `titlebar/titlebar.el:21` | require |
-| `titlebar` | plugin | `init.el:134` | use-package |
+| `titlebar` | plugin | `init.el:138` | use-package |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:39` | require |
-| `vai` | plugin | `init.el:85` | use-package |
+| `vai` | plugin | `init.el:89` | use-package |
 | `vai` | plugin | `statuscolumn/statuscolumn.el:20` | require |
 | `vertico` | plugin | `completion.el:17` | use-package |
 

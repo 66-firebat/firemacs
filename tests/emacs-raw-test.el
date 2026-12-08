@@ -17,6 +17,14 @@
 ;;  Startup
 ;; ---------------------------------------------------------------------------
 
+(ert-deftest emacs-raw/isearch-shows-match-count ()
+  "Isearch reports the current match number and the buffer's total hits.
+`isearch-lazy-count' needs `isearch-lazy-highlight' to be on as well, otherwise
+the count is not displayed."
+  (require 'isearch)
+  (should isearch-lazy-count)
+  (should isearch-lazy-highlight))
+
 (ert-deftest emacs-raw/init-loads ()
   "init.el loads without signalling an error."
   (should (file-exists-p (expand-file-name "init.el" emacs-raw-test--root))))
