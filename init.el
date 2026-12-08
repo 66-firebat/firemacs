@@ -132,6 +132,13 @@
 ;; fireline: custom bottom bar (thumb, line:col, branch:commit).  Loaded after statuscolumn
 ;; so the thumb icon exists.  Not yet the active mode line; see PLAN.md Major 4.3.
 (my/load-module "fireline/fireline.el")
+;; texpreview: render the LaTeX math at point as text with utftex
+;; (pkgs/libtexprintf.nix).  No LaTeX run, no images.  Needs AUCTeX's `texmathp'
+;; for math detection; degrades to a delimiter scan without it.
+(use-package texpreview
+  :ensure nil
+  :load-path (lambda () (expand-file-name "texpreview" my/init-dir))
+  :demand t)
 ;; titlebar: sets the terminal window title ("BUFFER : DEFAULT-DIRECTORY") via
 ;; OSC 2.  Emacs never sends a title escape for TTY frames, so without this the
 ;; terminal (Ghostty) keeps its own default title.  Loaded before keybinds.

@@ -1,0 +1,104 @@
+;;; texpreview-test.el --- texpreview plugin tests -*- lexical-binding: t; -*-
+;;
+;; The plugin renders the math at point with `utftex' (from libtexprintf) and
+;; shows the plain-text result in a float.
+;;
+;; Tested here (no display needed):
+;;   * locating the math region from a position
+;;   * stripping the delimiters before handing source to utftex
+;;   * building the utftex command line
+;;   * rejecting an unparseable expression instead of showing junk
+;;   * the end-to-end call, with utftex either real or stubbed
+;;
+;; Not tested: the posframe itself (needs a graphic display).
+
+;;; Code:
+
+(require 'ert)
+(require 'cl-lib)
+
+(defconst texpreview-test--utftex
+  (or (executable-find "utftex")
+      ;; The store path built for this system, so the suite runs before the
+      ;; package is installed system-wide.
+      (car (file-expand-wildcards "/nix/store/*-libtexprintf-*/bin/utftex")))
+  "Path to the utftex binary, or nil when it is not available.")
+
+(defmacro texpreview-test--with-utftex (&rest body)
+  "Run BODY only when utftex is available; otherwise fail loudly."
+  (declare (indent 0))
+  `(progn
+     (unless texpreview-test--utftex
+       (error "utftex not found: build pkgs/libtexprintf.nix or install it"))
+     (let ((texpreview-utftex-program texpreview-test--utftex))
+       ,@body)))
+
+;; ── Locating the math region ────────────────────────────────────────────────
+
+(ert-deftest texpreview/strips-dollar-delimiters ()
+  "Inline $...$ source is returned without the dollar signs."
+  (with-temp-buffer
+    (insert "some text $\\alpha + \\beta$ more")
+    (goto-char (point-min))
+    (search-forward "\\alpha")
+    (should (equal (texpreview--math-at-point) "\\alpha + \\beta"))))
+
+(ert-deftest texpreview/strips-display-delimiters ()
+  "\\[...\\] source is returned without the brackets."
+  (with-temp-buffer
+    (insert "\\[ \\frac{a}{b} \\]")
+    (goto-char (point-min))
+    (search-forward "frac")
+    (should (equal (texpreview--math-at-point) " \\frac{a}{b} "))))
+
+(ert-deftest texpreview/returns-nil-outside-math ()
+  "Plain text outside math yields nil, so nothing is previewed."
+  (with-temp-buffer
+    (insert "just prose, no math here")
+    (goto-char (point-min))
+    (should-not (texpreview--math-at-point))))
+
+;; ── Building the command ────────────────────────────────────────────────────
+
+(ert-deftest texpreview/command-line-uses-exec-and-args ()
+  "The subprocess is utftex with the source as its single argument.
+Using `exec' + args avoids any shell quoting, so backslashes survive intact."
+  (let ((call (texpreview--utftex-command "\\frac{a}{b}")))
+    (should (equal (car call) (texpreview--program)))
+    (should (equal (cdr call) '("\\frac{a}{b}")))))
+
+(ert-deftest texpreview/backslashes-are-not-shell-interpreted ()
+  "TeX backslashes reach utftex literally (no shell involved)."
+  (let ((call (texpreview--utftex-command "\\sum_{i=0}^{n} \\frac{x_i}{2}")))
+    (should (equal (cadr call) "\\sum_{i=0}^{n} \\frac{x_i}{2}"))))
+
+;; ── Calling utftex for real ─────────────────────────────────────────────────
+
+(ert-deftest texpreview/renders-a-fraction ()
+  "A real utftex call returns the rendered fraction with a box-drawing bar."
+  (texpreview-test--with-utftex
+    (let ((out (texpreview--run-utftex "\\frac{\\alpha}{\\beta+x}")))
+      (should (stringp out))
+      (should (string-match-p "α" out))
+      (should (string-match-p "─" out))
+      (should (string-match-p "β" out)))))
+
+(ert-deftest texpreview/error-returns-nil-not-junk ()
+  "An unparseable expression yields nil rather than a partial render.
+utftex exits non-zero and writes the reason to stderr; showing half an
+equation would be worse than showing nothing."
+  (texpreview-test--with-utftex
+    (should-not (texpreview--run-utftex "\\frac{1}{"))
+    (should-not (texpreview--run-utftex "\\definitelynotacommand"))))
+
+(ert-deftest texpreview/errors-do-not-reach-the-echo-area ()
+  "A failed render is silent: the stderr text is captured, not displayed."
+  (texpreview-test--with-utftex
+    (let ((messages nil))
+      (cl-letf (((symbol-function 'message)
+                 (lambda (fmt &rest args) (push (apply #'format fmt args) messages))))
+        (texpreview--run-utftex "\\definitelynotacommand"))
+      (should-not messages))))
+
+(provide 'texpreview-test)
+;;; texpreview-test.el ends here
