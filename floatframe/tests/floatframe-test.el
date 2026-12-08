@@ -417,13 +417,13 @@ prefers the right side, so it is not pushed negative."
 
 (ert-deftest floatframe/x-offset-is-applied ()
   "`floatframe-x-offset' shifts the final column.
-A TTY child frame renders a few columns left of the column Emacs reports, so
-the correction has to be explicit rather than derived from frame-edges."
+A TTY child frame renders displaced from the column Emacs reports, so the
+correction has to be explicit rather than derived from frame-edges."
   (floatframe-test--load)
   (let ((floatframe-x-offset 0))
     (should (= (car (floatframe--origin 29 10 25 3 96 22)) 30)))
-  (let ((floatframe-x-offset -3))
-    (should (= (car (floatframe--origin 29 10 25 3 96 22)) 27))))
+  (let ((floatframe-x-offset 3))
+    (should (= (car (floatframe--origin 29 10 25 3 96 22)) 33))))
 
 (provide 'floatframe-test)
 ;;; floatframe-test.el ends here

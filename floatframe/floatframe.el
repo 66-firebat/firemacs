@@ -150,6 +150,11 @@ merged `tty-child-frames', so a terminal frame can host floats too.  Checking
                        (and info (equal (car info) name)))))
               (frame-list))))
 
+(defvar floatframe-x-offset 3
+  "Correction applied to the float's final column, in cells.
+A TTY child frame is drawn a few columns left of the column Emacs reports for
+it, so this compensates.  Adjust after looking at a real session; 0 disables it.")
+
 (defun floatframe--origin (x y window-rows height &optional frame-cols width)
   "Return the (X . Y) origin for a float of HEIGHT rows.
 X and Y are the cursor's column and row (0-based) in the window.
@@ -179,10 +184,6 @@ the window (FRAME-COLS / WIDTH are optional, for the horizontal clamp)."
 (defvar floatframe-hsepar 1
   "Columns of separation between the cursor column and the float, on its side.")
 
-(defvar floatframe-x-offset -3
-  "Correction applied to the float's final column, in cells.
-A TTY child frame is drawn a few columns left of the column Emacs reports for
-it, so this compensates.  Adjust after looking at a real session; 0 disables it.")
 
 (defun floatframe--origin-x (x window-cols width)
   "Return the float's left column for cursor column X.
