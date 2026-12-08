@@ -60,8 +60,10 @@ since this runs from `post-command-hook' on every command."
         (setq titlebar--last-title title)
         (send-string-to-terminal (titlebar--osc-string))))))
 
-(defun titlebar--on-buffer-change ()
-  "Refresh the title when the selected window's buffer changes."
+(defun titlebar--on-buffer-change (&rest _)
+  "Refresh the title when the selected window's buffer changes.
+Accepts arguments because `window-buffer-change-functions' and
+`window-selection-change-functions' pass a FRAME."
   (when (and (boundp 'titlebar-mode) titlebar-mode)
     (titlebar-update)))
 

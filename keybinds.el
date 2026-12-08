@@ -164,8 +164,10 @@ filter)."
   (define-key ghostel-mode-map (kbd "C-c C-j") nil)
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
 
-;; C-c P: show the LaTeX math at point as text (utftex).  C-c p is the stock
-;; completion-at-point prefix, so the shifted C-c P keeps that intact.
+;; C-c p (and C-c P): show the LaTeX math at point as text (utftex).  C-c p is
+;; free in stock Emacs, so the plain key is the primary binding; the shifted
+;; form is bound too, since it was the first one tried.
+(global-set-key (kbd "C-c p") #'texpreview-at-point)
 (global-set-key (kbd "C-c P") #'texpreview-at-point)
 
 ;; C-c j: jump to a visible line by typing its statuscolumn gutter label.  This is

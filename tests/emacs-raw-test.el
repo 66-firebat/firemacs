@@ -213,6 +213,13 @@ OSC 2 sequence that makes the terminal window title track the buffer."
     (setq default-directory "/tmp/titlecheck/")
     (should (equal (titlebar--format) "TITLE-BUF : /tmp/titlecheck/"))))
 
+(ert-deftest emacs-raw/texpreview-keys ()
+  "C-c p (and C-c P) run the math preview.
+C-c p is free in stock Emacs, so both cases are bound for convenience."
+  (require 'texpreview nil t)
+  (should (eq (key-binding (kbd "C-c p")) 'texpreview-at-point))
+  (should (eq (key-binding (kbd "C-c P")) 'texpreview-at-point)))
+
 (ert-deftest emacs-raw/picker-multiselect-keys ()
   "The picker offers Embark multiselect: C-SPC selects, C-c C-a acts on all.
 Both are picker-local, so ordinary typing in the picker is unaffected."

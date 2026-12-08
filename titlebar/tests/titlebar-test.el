@@ -83,5 +83,15 @@
         (titlebar-update))
       (should (= count 2)))))
 
+(ert-deftest titlebar/hook-function-accepts-an-argument ()
+  "The change hook tolerates the argument the window hooks pass.
+`window-buffer-change-functions' and `window-selection-change-functions' call
+their functions with a FRAME argument, so a zero-arity function errors on every
+window change (seen as \"wrong-number-of-arguments\" muted by safe_call)."
+  (should (fboundp 'titlebar--on-buffer-change))
+  (should (condition-case nil
+              (progn (titlebar--on-buffer-change (selected-frame)) t)
+            (error nil))))
+
 (provide 'titlebar-test)
 ;;; titlebar-test.el ends here
