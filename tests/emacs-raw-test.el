@@ -220,6 +220,17 @@ C-c p is free in stock Emacs, so both cases are bound for convenience."
   (should (eq (key-binding (kbd "C-c p")) 'texpreview-at-point))
   (should (eq (key-binding (kbd "C-c P")) 'texpreview-at-point)))
 
+(ert-deftest emacs-raw/texpreview-prefix-key ()
+  "C-c C-p is a prefix whose m binding runs the math preview.
+In latex-mode C-c C-p is `tex-print', so the prefix must also be in the
+override map to win there."
+  (require 'texpreview nil t)
+  (should (keymapp (lookup-key global-map (kbd "C-c C-p"))))
+  (should (eq (key-binding (kbd "C-c C-p m")) 'texpreview-at-point))
+  ;; The override map gives it precedence over tex-print in latex buffers.
+  (should (eq (lookup-key buffer-jumper-kill-override-map (kbd "C-c C-p m"))
+              'texpreview-at-point)))
+
 (ert-deftest emacs-raw/picker-multiselect-keys ()
   "The picker offers Embark multiselect: C-SPC selects, C-c C-a acts on all.
 Both are picker-local, so ordinary typing in the picker is unaffected."

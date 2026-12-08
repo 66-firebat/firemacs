@@ -164,11 +164,16 @@ filter)."
   (define-key ghostel-mode-map (kbd "C-c C-j") nil)
   (define-key ghostel-semi-char-mode-map (kbd "C-c C-j") #'avy-goto-char-timer))
 
-;; C-c p (and C-c P): show the LaTeX math at point as text (utftex).  C-c p is
-;; free in stock Emacs, so the plain key is the primary binding; the shifted
-;; form is bound too, since it was the first one tried.
+;; Math preview (texpreview): toggle the utftex render of the math at point.
+;;   C-c p / C-c P     quick toggle (both free globally)
+;;   C-c C-p m         the mnemonic prefix form
+;; C-c C-p is `tex-print' in latex-mode, so the prefix is also placed in the
+;; always-on override map below, which wins over every mode's own binding.
 (global-set-key (kbd "C-c p") #'texpreview-at-point)
 (global-set-key (kbd "C-c P") #'texpreview-at-point)
+(define-prefix-command 'my/texpreview-map)
+(global-set-key (kbd "C-c C-p") #'my/texpreview-map)
+(define-key my/texpreview-map (kbd "m") #'texpreview-at-point)
 
 ;; C-c j: jump to a visible line by typing its statuscolumn gutter label.  This is
 ;; the restored statuscolumn label jump (sc-avy-goto-line); C-c C-j above is the
@@ -198,8 +203,13 @@ filter)."
     (define-key map (kbd "C-c C-k") #'kill-buffer)
     (define-key map (kbd "C-c C-t") #'my/ghostel-new)
     (define-key map (kbd "C-c C-l") #'buffer-jumper-pick)
+    ;; C-c C-p is a prefix (tex-print in latex-mode), so bind the prefix
+    ;; command AND its m binding here for the precedence to hold.
+    (define-key map (kbd "C-c C-p") #'my/texpreview-map)
+    (define-key map (kbd "C-c C-p m") #'texpreview-at-point)
     map)
-  "Keymap that gives C-c C-k, C-c C-t and C-c C-l precedence over every mode's own binding.")
+  "Keymap that gives C-c C-k, C-c C-t, C-c C-l and C-c C-p precedence over every
+mode's own binding.")
 
 (add-to-list 'emulation-mode-map-alists
              (list (cons t buffer-jumper-kill-override-map)))
