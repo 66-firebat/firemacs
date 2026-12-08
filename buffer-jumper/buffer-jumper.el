@@ -189,17 +189,21 @@ Its keys are bound in keybinds.el, not here.")
   "The item list shown by the open picker, so delete can find the highlight.")
 
 (defun buffer-jumper-picker-delete-highlighted ()
-  "Kill the highlighted picker row's buffer (after confirmation), then reopen.
+  "Kill the highlighted picker row's buffer, then reopen at the same row.
 Uses the row vertico has highlighted.  Reopening refreshes the list, like
-nvim's `dd' in the Snacks picker."
+nvim's `dd' in the Snacks picker, and restores the cursor to the position the
+deleted row occupied so repeated deletes do not jump back to the top."
   (interactive)
   (let* ((cand (and (fboundp 'vertico--candidate) (vertico--candidate)))
-         (item (and cand buffer-jumper--picker-items-cache
-                    (buffer-jumper--picker-item-for-string
-                     buffer-jumper--picker-items-cache cand))))
+         (cache buffer-jumper--picker-items-cache)
+         (item (and cand cache
+                    (buffer-jumper--picker-item-for-string cache cand)))
+         ;; Remember the row's 0-based index so reopening keeps the cursor in
+         ;; place instead of snapping back to the default row.
+         (index (and item cache (cl-position item cache :test #'equal))))
     (when item
       (buffer-jumper--picker-delete item)
-      (run-at-time 0 nil #'buffer-jumper-pick))
+      (run-at-time 0 nil (lambda () (buffer-jumper-pick index))))
     (when (minibufferp)
       (abort-recursive-edit))))
 
@@ -223,12 +227,16 @@ is deliberately NOT part of the state: `buffer-jumper-pick' performs it itself,
 so wiring consult's action in would switch twice and skip our bookkeeping."
   (consult--buffer-preview))
 
-(defun buffer-jumper-pick ()
+(defun buffer-jumper-pick (&optional index)
   "Pick a buffer from the global MRU list (consult), labels shown as prefixes.
-The highlighted buffer is previewed in the original window as you move."
+The highlighted buffer is previewed in the original window as you move.
+INDEX, when given, is the 0-based row to start on instead of the default --
+used after a delete so the cursor stays where the deleted row was.  It is
+clamped to the list, so deleting the last row lands on the new last row."
   (interactive)
   (let* ((items (buffer-jumper--picker-items))
          (default (buffer-jumper--picker-default items))
+         (start (if index (nth (max 0 (min index (1- (length items)))) items) default))
          (cands (mapcar #'buffer-jumper--picker-candidate-string items))
          (_ (setq buffer-jumper--picker-items-cache items))
          (chosen (unwind-protect
@@ -238,8 +246,8 @@ The highlighted buffer is previewed in the original window as you move."
                       :sort nil
                       :require-match t
                       :keymap buffer-jumper-picker-map
-                      :default (and default
-                                    (buffer-jumper--picker-candidate-string default))
+                      :default (and start
+                                    (buffer-jumper--picker-candidate-string start))
                       ;; The label is an annotation, so the candidate string
                       ;; stays the bare buffer name (see
                       ;; `buffer-jumper--picker-candidate-string').

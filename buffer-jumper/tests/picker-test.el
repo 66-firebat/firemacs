@@ -308,6 +308,64 @@ WITHOUT also making the text unrecoverable."
       (should saw-modified)
       (should-not (get-buffer "pk-recover")))))
 
+;; ── Keeping the cursor in place across a delete ───────────────────────────
+;; Reopening the picker must land on the row where the deleted one WAS, not jump
+;; back to the default (rank 2).  Otherwise deleting several rows in a row makes
+;; the cursor snap to the top every time.
+
+(ert-deftest picker/reopen-restores-the-row-index ()
+  "Reopening after a delete starts on the deleted row's index."
+  (picker-test--load)
+  (require 'consult nil t)
+  (picker-test--with-buffers '("pk-i1" "pk-i2" "pk-i3" "pk-i4")
+    (let ((seen nil))
+      (cl-letf (((symbol-function 'consult--read)
+                 (lambda (_cands &rest keys)
+                   (setq seen (plist-get keys :default))
+                   nil)))
+        (buffer-jumper-pick 2))        ; reopen, restoring row index 2
+      (should seen)
+      ;; Row 2 of the fresh list becomes the starting row.
+      (let* ((items (buffer-jumper--picker-items))
+             (target (nth 2 items)))
+        (should (equal seen
+                       (and target
+                            (buffer-jumper--picker-candidate-string target))))))))
+
+(ert-deftest picker/reopen-clamps-the-index ()
+  "An index past the end of the new list clamps to the last row.
+Deleting the final row must not reopen with an out-of-range position."
+  (picker-test--load)
+  (require 'consult nil t)
+  (picker-test--with-buffers '("pk-clamp-1" "pk-clamp-2")
+    (let ((seen nil))
+      (cl-letf (((symbol-function 'consult--read)
+                 (lambda (_cands &rest keys)
+                   (setq seen (plist-get keys :default))
+                   nil)))
+        (buffer-jumper-pick 999))       ; far past the end
+      (let* ((items (buffer-jumper--picker-items))
+             (last (car (last items))))
+        (should (equal seen (buffer-jumper--picker-candidate-string last)))))))
+
+(ert-deftest picker/delete-highlighted-passes-the-row-index ()
+  "Deleting the highlighted row reopens at that row's index."
+  (picker-test--load)
+  (require 'consult nil t)
+  (picker-test--with-buffers '("pk-idx-1" "pk-idx-2" "pk-idx-3")
+    (let* ((cache (buffer-jumper--picker-items))
+           (target (nth 1 cache))
+           (reopen-arg 'unset))
+      (cl-letf (((symbol-function 'vertico--candidate)
+                 (lambda () (buffer-jumper--picker-candidate-string target)))
+                ((symbol-function 'buffer-jumper-pick)
+                 (lambda (&optional index) (setq reopen-arg index) nil))
+                ((symbol-function 'run-at-time)
+                 (lambda (_s _r fn) (funcall fn))))
+        (let ((buffer-jumper--picker-items-cache cache))
+          (buffer-jumper-picker-delete-highlighted)))
+      (should (equal reopen-arg 1)))))
+
 (ert-deftest picker/delete-then-list-drops-the-row ()
   "After a delete, a fresh candidate list no longer contains that buffer."
   (picker-test--load)
