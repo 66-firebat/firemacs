@@ -80,6 +80,18 @@ not graphical."
              floatframe-parameters)
       buffer)))
 
+(defun floatframe-visible-p ()
+  "Return non-nil when a float for our buffer is currently on screen.
+Looks for a live frame whose `posframe-buffer' parameter names our buffer and
+which is not hidden.  This is what makes toggling possible."
+  (seq-some (lambda (frame)
+              (let ((info (frame-parameter frame 'posframe-buffer)))
+                (and info
+                     (equal (car info) (floatframe--buffer-name))
+                     (frame-live-p frame)
+                     (eq (frame-parameter frame 'visibility) t))))
+            (frame-list)))
+
 (defun floatframe-hide ()
   "Hide the float, if it is showing."
   (when (fboundp 'posframe-hide)

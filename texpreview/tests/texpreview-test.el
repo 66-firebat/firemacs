@@ -125,5 +125,44 @@ equation would be worse than showing nothing."
         (texpreview--run-utftex "\\definitelynotacommand"))
       (should-not messages))))
 
+;; ── Toggling ────────────────────────────────────────────────────────────────
+
+(ert-deftest texpreview/hides-when-already-showing ()
+  "A second invocation with a float on screen hides it instead of re-showing.
+Toggling keeps the key comfortable: press once to look, again to dismiss."
+  (with-temp-buffer
+    (latex-mode)
+    (insert "$\\frac{a}{b}$")
+    (goto-char (point-min))
+    (search-forward "frac")
+    (let ((shown 0) (hidden 0))
+      (let ((texpreview-display-function (lambda (_r) (cl-incf shown))))
+        (cl-letf (((symbol-function 'texpreview--math-at-point) (lambda () "\\frac{a}{b}"))
+                  ((symbol-function 'texpreview--run-utftex) (lambda (_s) " a\n───\n b"))
+                  ((symbol-function 'floatframe-visible-p) (lambda () t))
+                  ((symbol-function 'floatframe-hide) (lambda () (cl-incf hidden))))
+          (texpreview-at-point)))
+      (should (= hidden 1))
+      (should (= shown 0)))))
+
+(ert-deftest texpreview/shows-when-not-showing ()
+  "With no float on screen, the preview renders and shows."
+  (with-temp-buffer
+    (latex-mode)
+    (insert "$\\frac{a}{b}$")
+    (goto-char (point-min))
+    (search-forward "frac")
+    (let ((shown 0) (hidden 0) (rendered nil))
+      (let ((texpreview-display-function (lambda (_r) (cl-incf shown))))
+        (cl-letf (((symbol-function 'texpreview--math-at-point) (lambda () "\\frac{a}{b}"))
+                  ((symbol-function 'texpreview--run-utftex)
+                   (lambda (_s) (setq rendered t) " a\n───\n b"))
+                  ((symbol-function 'floatframe-visible-p) (lambda () nil))
+                  ((symbol-function 'floatframe-hide) (lambda () (cl-incf hidden))))
+          (texpreview-at-point)))
+      (should rendered)
+      (should (= shown 1))
+      (should (= hidden 0)))))
+
 (provide 'texpreview-test)
 ;;; texpreview-test.el ends here

@@ -188,16 +188,26 @@ nothing when posframe is unavailable."
 
 ;; ── Entry point ─────────────────────────────────────────────────────────────
 
+(defun texpreview--showing-p ()
+  "Return non-nil when a preview float is currently on screen."
+  (and (fboundp 'floatframe-visible-p) (floatframe-visible-p)))
+
 (defun texpreview-at-point ()
-  "Preview the math at point as text."
+  "Preview the math at point as text, or hide the preview if it is showing.
+Toggles, so one key both shows and dismisses.  Hiding does not depend on point
+still being in math: the float is dismissed wherever point is."
   (interactive)
-  (let ((source (texpreview--math-at-point)))
-    (if (not source)
-        (message "No math at point")
-      (let ((rendered (texpreview--run-utftex source)))
-        (if (not rendered)
-            (message "utftex could not render this expression")
-          (funcall texpreview-display-function rendered))))))
+  (if (texpreview--showing-p)
+      (progn
+        (when (fboundp 'floatframe-hide) (floatframe-hide))
+        (message "texpreview hidden"))
+    (let ((source (texpreview--math-at-point)))
+      (if (not source)
+          (message "No math at point")
+        (let ((rendered (texpreview--run-utftex source)))
+          (if (not rendered)
+              (message "utftex could not render this expression")
+            (funcall texpreview-display-function rendered)))))))
 
 (provide 'texpreview)
 ;;; texpreview.el ends here

@@ -119,6 +119,40 @@ Checking `display-graphic-p' alone would wrongly disable floats in a terminal."
             ((symbol-function 'posframe-show) (lambda (&rest _) nil)))
     (should-not (floatframe--available-p))))
 
+(ert-deftest floatframe/visible-reports-whether-it-is-showing ()
+  "`floatframe-visible-p' tells callers whether a float is on screen.
+Toggling needs this: show when hidden, hide when shown."
+  (floatframe-test--load)
+  ;; Nothing shown yet, or posframe absent.
+  (should-not (floatframe-visible-p))
+  ;; Simulate posframe's own frame bookkeeping: the frame carries a
+  ;; `posframe-buffer' parameter and is visible.
+  (cl-letf (((symbol-function 'frame-list)
+             (lambda () (list (selected-frame))))
+            ((symbol-function 'frame-live-p) (lambda (_f) t))
+            ((symbol-function 'frame-parameter)
+             (lambda (_f param)
+               (cond ((eq param 'posframe-buffer) (cons (floatframe--buffer-name) nil))
+                     ((eq param 'visibility) t)))))
+    (should (floatframe-visible-p))))
+
+(ert-deftest floatframe/hide-reports-nothing-shown ()
+  "After hiding, `floatframe-visible-p' is nil again."
+  (floatframe-test--load)
+  (let ((showing t))
+    (cl-letf (((symbol-function 'frame-list) (lambda () (list (selected-frame))))
+              ((symbol-function 'frame-live-p) (lambda (_f) t))
+              ((symbol-function 'frame-parameter)
+               (lambda (_f param)
+                 (cond ((eq param 'posframe-buffer)
+                        (and showing (cons (floatframe--buffer-name) nil)))
+                       ((eq param 'visibility) showing))))
+              ((symbol-function 'posframe-hide)
+               (lambda (_buffer) (setq showing nil))))
+      (should (floatframe-visible-p))
+      (floatframe-hide)
+      (should-not (floatframe-visible-p)))))
+
 (ert-deftest floatframe/degrades-when-posframe-is-absent ()
   "Without posframe, showing does nothing and does not signal.
 Soft dependency: the config must still load on a bare Emacs."
