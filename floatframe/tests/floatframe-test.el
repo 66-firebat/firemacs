@@ -330,10 +330,14 @@ Its top is row 20 - height, putting its bottom at row 19, one row clear."
     (should (<= (+ y 3) 25))))
 
 (ert-deftest floatframe/origin-clamps-at-the-left-edge ()
-  "Never place the float past the right edge."
+  "Never place the float past the right edge.
+Here FRAME-COLS is the parent width and WIDTH the float's own width; passing
+the frame's own width for both would collapse x to 0."
   (floatframe-test--load)
   (let ((x (car (floatframe--origin 95 10 25 3 98 22))))
-    (should (<= (+ x 22) 98))))
+    (should (= x (- 98 22))))
+  ;; A float narrower than the frame keeps its normal one-column offset.
+  (should (= (car (floatframe--origin 29 10 25 3 98 22)) 30)))
 
 (ert-deftest floatframe/move-calls-set-frame-position ()
   "Moving sets the frame origin directly, not through posframe's poshandler."

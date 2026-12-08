@@ -169,13 +169,21 @@ the window (FRAME-COLS / WIDTH are optional, for the horizontal clamp)."
       (setq want-x (max 0 (min want-x (max 0 (- frame-cols width))))))
     (cons want-x want-y)))
 
-(defun floatframe--place (frame x y window-rows height)
-  "Move FRAME to the origin floatframe--origin computes for (X, Y)."
-  (let* ((cols (frame-width frame))
+(defun floatframe--place (frame x y window-rows height &optional parent-width)
+  "Move FRAME to the origin floatframe--origin computes for (X, Y).
+PARENT-WIDTH is the width of the frame the float lives in (default: the window's
+column count); the float's own width comes from FRAME."
+  (let* ((cols (or parent-width (floatframe--row-count-width)))
          (width (frame-width frame))
          (origin (floatframe--origin x y window-rows height cols width)))
     (ignore-errors (set-frame-position frame (car origin) (cdr origin)))
     origin))
+
+(defun floatframe--row-count-width (&optional window)
+  "Return how many columns the window WINDOW has."
+  (or (and window (window-body-width window))
+      (window-body-width (selected-window))
+      80))
 
 (defun floatframe--cursor-cell (&optional window)
   "Return (COL . ROW) of point in WINDOW, in cells."
@@ -217,7 +225,8 @@ not graphical."
         (when frame
           (let ((cell (floatframe--cursor-cell)))
             (floatframe--place frame (car cell) (cdr cell)
-                               (floatframe--row-count) (frame-height frame)))))
+                               (floatframe--row-count) (frame-height frame)
+                               (floatframe--row-count-width)))))
       buffer)))
 
 (defun floatframe-visible-p ()
@@ -247,7 +256,8 @@ left alone, so nothing is re-rendered."
                              (cdr (posn-col-row (posn-at-point position))))
                      (floatframe--cursor-cell))))
         (floatframe--place frame (car cell) (cdr cell)
-                           (floatframe--row-count) (frame-height frame))))))
+                           (floatframe--row-count) (frame-height frame)
+                           (floatframe--row-count-width))))))
 
 (defun floatframe-hide ()
   "Remove the float from the screen.
