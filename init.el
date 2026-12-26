@@ -133,9 +133,19 @@
 ;; so the thumb icon exists.  Not yet the active mode line; see PLAN.md Major 4.3.
 (my/load-module "fireline/fireline.el")
 ;; floatframe: show text in a floating child frame at point.  Thin wrapper over
-;; posframe (installed here from MELPA) so plugins do not depend on it directly.
+;; posframe so plugins do not depend on it directly.
 ;; Soft dependency: with no posframe or no display it is a quiet no-op.
+;;
+;; posframe is VENDORED, not installed from MELPA: MELPA's package tarballs have
+;; been returning 404 (as does its archive-contents index), so `:ensure t`
+;; fails at startup with
+;;   "Failed to install posframe: https://melpa.org/packages/posframe-....tar: Not found".
+;; It is a single-file package, so we keep a checkout under site-lisp/ next to
+;; this file and load it from there.  `:ensure nil` stops use-package trying to
+;; reach MELPA.  See NOTES.md for the MELPA 404 investigation.
 (use-package posframe
+  :ensure nil
+  :load-path (lambda () (expand-file-name "site-lisp/posframe" my/init-dir))
   :demand t)
 (use-package floatframe
   :ensure nil
