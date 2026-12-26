@@ -42,6 +42,12 @@
 (scroll-bar-mode -1)
 (tooltip-mode -1)
 
+;; No fringe: the narrow strip Emacs draws left/right of the text area (the
+;; default `fringe` face is a light blue-grey, which read as an unwanted border
+;; around the buffer, especially with no theme loaded).  diff-hl indicators are
+;; unaffected: this config uses `diff-hl-margin-mode' (margin, not fringe).
+(set-fringe-mode 0)
+
 (setq inhibit-startup-screen t)
 (setq initial-scratch-message nil)
 (defalias 'yes-or-no-p 'y-or-n-p)
@@ -82,6 +88,19 @@
 (defun my/load-module (name)
   "Load the module NAME relative to this config directory."
   (load (expand-file-name name my/init-dir) nil 'nomessage))
+
+;; GPU cursor shader.  `gpu-cursor-animation' = 'shader' means the effect comes
+;; from the GLSL file named by `gpu-cursor-shader'.  The shader only runs for a
+;; short time after the cursor moves (see `gpu-cursor-shader-duration'), so it
+;; costs nothing while the cursor is idle.
+;;
+;; NOTE: compiling a shader needs the programs `glslang' and `spirv-cross'.
+(require 'gpu)
+(setopt gpu-cursor-shader (expand-file-name "shaders/cursor_blaze.glsl" my/init-dir)
+        gpu-cursor-animation 'shader
+        ;; Keep running the cursor effect while typing, not only when the
+        ;; cursor moves on its own.
+        gpu-cursor-effects-while-typing t)
 
 ;; vai: two-letter home-row jump labels, plus the squared glyphs the
 ;; statuscolumn draws its labels with (vai-encircle-*).  Loaded first so both
