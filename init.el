@@ -102,6 +102,11 @@
         ;; cursor moves on its own.
         gpu-cursor-effects-while-typing t)
 
+;; theme: sets the default background to #2b2b2b.  Loaded FIRST so every later
+;; module inherits it; modules that want a different background set it
+;; explicitly (diff-hl, fireline, minibuffer-prompt, vertico-current, ...).
+(my/load-module "theme/theme.el")
+
 ;; fonts: GUI font configuration — sets the default face to a Nerd Font and
 ;; registers a Nerd Font fallback fontset for the icon ranges.  Loaded EARLY,
 ;; before anything that draws Nerd Font glyphs (statuscolumn, diff-hl,
