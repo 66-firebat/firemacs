@@ -265,9 +265,18 @@ between commands, not within them — the delete+create is atomic."
              (ws (window-start win))
              positions)
         (when (> we ws)
-          ;; Collect visible line BOLs in order
+          ;; Collect visible line BOLs in order.
+          ;;
+          ;; `forward-line 0' SNAPS `window-start' TO A LINE BEGINNING: with
+          ;; pixel/sub-line scrolling (GUI `window-vscroll'), `window-start'
+          ;; can be MID-LINE.  Pushing that raw position made the first
+          ;; overlay start mid-line, so its `line-prefix' never attached to the
+          ;; line start and the top visible label was missing/misaligned —
+          ;; which looked like the gutter was scrolling.  In a TTY vscroll is
+          ;; always 0, so this never showed up there.
           (save-excursion
             (goto-char ws)
+            (forward-line 0)
             (while (and (< (point) (point-max)) (< (point) we))
               (push (point) positions)
               (forward-line 1)

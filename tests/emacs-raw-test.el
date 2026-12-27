@@ -168,11 +168,27 @@ shadowed the global my/ghostel-new binding."
 ;; ghostel is an installed package (not in this repo).  Find it through the
 ;; package store, and fail loudly when it is missing, rather than letting
 ;; `(require ... nil t)' hide the problem and fail later with void-function.
-(let ((ghostel-dir (car (file-expand-wildcards
-                         (expand-file-name "~/.emacs.d/elpa/ghostel-*")))))
+;;
+;; TWO INSTALL LAYOUTS must be handled:
+;;   * MELPA / GNU ELPA: a version-suffixed dir, `elpa/ghostel-<version>/',
+;;     with the .el files at its root;
+;;   * package-vc (how ghostel is actually installed here, see the :vc recipe
+;;     in ghostel/ghostfire.el): a dir named just `elpa/ghostel/' (NO version
+;;     suffix) whose .el files live in a `lisp/' subdirectory (`:lisp-dir`).
+;; The old code only globbed `ghostel-*', so it returned nil for the
+;; package-vc layout and aborted the whole run with the error below.
+(let* ((candidates (append
+                    (file-expand-wildcards
+                     (expand-file-name "~/.emacs.d/elpa/ghostel-*"))
+                    (file-expand-wildcards
+                     (expand-file-name "~/.emacs.d/elpa/ghostel"))))
+       (ghostel-dir (car candidates)))
   (unless ghostel-dir
     (error "emacs-raw tests: ghostel is not installed under ~/.emacs.d/elpa"))
   (add-to-list 'load-path ghostel-dir)
+  (let ((lisp-dir (expand-file-name "lisp" ghostel-dir)))
+    (when (file-directory-p lisp-dir)
+      (add-to-list 'load-path lisp-dir)))
   (require 'ghostel))
 
 (load (expand-file-name "keybinds.el" emacs-raw-test--root) nil 'nomessage)

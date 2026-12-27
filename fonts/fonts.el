@@ -6,7 +6,7 @@
 ;; --------------------
 ;; The Nerd Fonts are installed system-wide (modules/system.nix declares them
 ;; with `fonts.packages`, and fontconfig resolves them: `fc-match
-;; "JetBrainsMono Nerd Font Mono"` works).  Ghostty uses them and renders icons
+;; "JetBrainsMono Nerd Font"` works).  Ghostty uses them and renders icons
 ;; fine.
 ;;
 ;; Emacs, however, has NO font configuration of its own, so it falls back to
@@ -18,12 +18,15 @@
 ;; This was latent while Emacs ran in a terminal (the terminal's own font draws
 ;; the glyphs); it only surfaced once Emacs ran as a GUI app.
 ;;
-;; NOTE the "-Mono" suffix: the "Nerd Font Mono" variants are the properly
-;; single-width ones.  The plain "Nerd Font" variants have double-width icons
-;; which break column alignment in a monospaced buffer.
+;; NOTE on the "-Mono" suffix: the "Nerd Font Mono" variants are the
+;; single-width ones; the plain "Nerd Font" variants have double-width icons
+;; which can break column alignment in a monospaced buffer.  The primary
+;; family chosen here is the PLAIN "JetBrainsMono Nerd Font" (same as the
+;; Ghostty config, which uses `font-family = "JetBrainsMono Nerd Font"`);
+;; the fallbacks keep their "-Mono" variants.
 ;;
 ;; Other Nerd Font families installed here (modules/system.nix):
-;;   JetBrainsMono Nerd Font Mono, SpaceMono Nerd Font Mono,
+;;   JetBrainsMono Nerd Font, SpaceMono Nerd Font Mono,
 ;;   Overpass Nerd Font Mono, WumpusMono Nerd Font Mono
 
 ;;; Code:
@@ -46,7 +49,7 @@ Emacs went graphical."
     ;; Preferred families in order.  The first one Emacs can actually see wins,
     ;; so this keeps working if a font is uninstalled later.
     (let* ((candidates
-            '("JetBrainsMono Nerd Font Mono"    ; matches the Ghostty font
+            '("JetBrainsMono Nerd Font"         ; matches the Ghostty font
               "SpaceMono Nerd Font Mono"
               "Overpass Nerd Font Mono"
               "WumpusMono Nerd Font Mono"))

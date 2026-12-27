@@ -201,9 +201,23 @@
   (when config
     (cl-loop for (key . value) in config do
              (set (intern (concat "neoscroll-" (symbol-name key))) value)))
+  ;; Pixel-precise (sub-line) mouse-wheel scrolling is DISABLED.
+  ;;
+  ;; It used to be enabled here, but only for GUI frames:
+  ;;(when (and (display-graphic-p) (fboundp 'pixel-scroll-precision-mode))
+  ;;  (pixel-scroll-precision-mode 1))
+  ;;
+  ;; That is the one thing in this config that made GUI scrolling differ from
+  ;; a TTY: it scrolls by pixels, so the statuscolumn gutter — drawn with the
+  ;; `line-prefix' overlay property, i.e. as part of the line's own display
+  ;; row — slides with the text instead of snapping line by line.  A TTY can
+  ;; only scroll whole character rows, so the gutter always looked pinned.
+  ;;
+  ;; Turning it off makes GUI scroll in whole lines like the TTY.  (neoscroll's
+  ;; own animation is already line-based: `scroll-up 1' per timer step.)
   (when (and (display-graphic-p)
              (fboundp 'pixel-scroll-precision-mode))
-    (pixel-scroll-precision-mode 1)))
+    (pixel-scroll-precision-mode -1)))
 
 ;;;###autoload
 (define-minor-mode neoscroll-mode
