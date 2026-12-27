@@ -102,6 +102,12 @@
         ;; cursor moves on its own.
         gpu-cursor-effects-while-typing t)
 
+;; fonts: GUI font configuration — sets the default face to a Nerd Font and
+;; registers a Nerd Font fallback fontset for the icon ranges.  Loaded EARLY,
+;; before anything that draws Nerd Font glyphs (statuscolumn, diff-hl,
+;; fireline).  A no-op in a terminal frame.
+(my/load-module "fonts/fonts.el")
+
 ;; vai: two-letter home-row jump labels, plus the squared glyphs the
 ;; statuscolumn draws its labels with (vai-encircle-*).  Loaded first so both
 ;; statuscolumn and buffer-jumper can use it.
