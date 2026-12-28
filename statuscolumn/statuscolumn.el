@@ -248,6 +248,22 @@ glyph abuts the label."
 ;;  Init — delete all overlays, create fresh for every visible line
 ;; ═════════════════════════════════════════════════════════════════════════════
 
+(defun sc--row-fully-visible-p (pos win)
+  "Return non-nil when the display row containing POS is FULLY visible in WIN.
+
+A GUI window whose body height is NOT an exact multiple of the line height
+always shows one PARTIALLY visible row (Emacs fills the leftover pixels with
+it).  Labelling that row puts a CLIPPED statuscolumn glyph on screen, which
+reads as the gutter \"scrolling\".  Skip such rows: the gutter then only
+shows complete glyphs.
+
+`pos-visible-in-window-p' with PARTIALLY non-nil returns a 2-element list for
+a fully visible position and a 6-element list when the character is only
+partially on-screen.  (A TTY frame has no partial rows, so nothing is filtered
+there.)"
+  (let ((vis (pos-visible-in-window-p pos win t)))
+    (and (listp vis) (= (length vis) 2))))
+
 (defun sc--init ()
   "Delete all overlays and create fresh ones for the current window.
 Called on EVERY post-command.  No flicker because redisplay runs
@@ -282,7 +298,18 @@ between commands, not within them — the delete+create is atomic."
               (forward-line 1)
               (when (= (point) (car (last positions)))
                 (setq we (point)))))
+          ;; Drop rows that are only PARTIALLY visible: in a GUI frame whose
+          ;; body height is not a multiple of the line height the last row (and
+          ;; sometimes the first, after a sub-line scroll) is clipped, and a
+          ;; `line-prefix' label on it shows up cut in half.
+          ;;
+          ;; Only for GRAPHICAL frames: a TTY has no partially visible rows,
+          ;; and in batch `pos-visible-in-window-p' reports nothing as visible.
           (setq positions (nreverse positions))
+          (when (display-graphic-p (window-frame win))
+            (setq positions
+                  (cl-remove-if-not (lambda (p) (sc--row-fully-visible-p p win))
+                                    positions)))
           (setq sc--pairs (sc--make-pairs positions))
 
           ;; Create a fresh overlay for every visible line
