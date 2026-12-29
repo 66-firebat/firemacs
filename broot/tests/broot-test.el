@@ -60,20 +60,20 @@
     (ghostel-mode)
     (should-not (derived-mode-p 'broot-mode))))
 
-;; ── Key C-c C-i ────────────────────────────────────────────────
+;; ── Key C-c C-i (oil-buffer, not broot) ────────────────────────
 
-(ert-deftest broot/key-resolves-in-ordinary-buffer ()
-  "C-c C-i toggles broot from an ordinary buffer."
+(ert-deftest keymap/c-c-c-i-resolves-to-oil-buffer ()
+  "C-c C-i opens an oil buffer from an ordinary buffer."
   (with-temp-buffer
-    (should (eq (key-binding (kbd "C-c C-i")) 'my/broot-default-directory))))
+    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-open))))
 
-(ert-deftest broot/key-resolves-inside-terminal ()
+(ert-deftest keymap/c-c-c-i-resolves-inside-terminal ()
   "C-c C-i works inside a ghostel terminal (not sent to the shell)."
   (with-temp-buffer
     (ghostel-mode)
-    (should (eq (key-binding (kbd "C-c C-i")) 'my/broot-default-directory))))
+    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-open))))
 
-(ert-deftest broot/key-is-not-a-passthrough ()
+(ert-deftest keymap/c-c-c-i-is-not-a-passthrough ()
   "C-c C-i must not be in the ghostel passthrough list, so the terminal can run it.
 Checked against the REAL list: keybinds.el fills it, so load that first.  Without
 this the check passes only because the list is empty, which proves nothing."
@@ -273,12 +273,12 @@ source is wl-clipboard (gui-selection-value -> wl-paste on Wayland)."
     (ghostel-mode)
     (should (eq (key-binding (kbd "M-y")) 'my/yank-clipboard))))
 
-(ert-deftest broot/chord-still-opens-broot-after-ctrl-i-fix ()
-  "The C-c C-i chord still resolves to the broot toggle in a terminal."
+(ert-deftest keymap/chord-resolves-after-ctrl-i-fix ()
+  "The C-c C-i chord still resolves to oil-buffer in a terminal after the C-i fix."
   (require 'ghostel nil t)
   (with-temp-buffer
     (ghostel-mode)
-    (should (eq (key-binding (kbd "C-c C-i")) 'my/broot-default-directory))))
+    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-open))))
 
 (provide 'broot-test)
 ;;; broot-test.el ends here

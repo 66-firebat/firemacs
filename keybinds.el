@@ -124,9 +124,11 @@ filter)."
   (advice-add 'ghostel--rebuild-semi-char-keymap :after #'my/ghostel--bind-m-y-clipboard)
   (advice-add 'ghostel--rebuild-semi-char-keymap :after #'my/ghostel--bind-ctrl-i-tab))
 
-;; C-c C-i: broot file manager toggle (broot/broot.el).  Not a passthrough key, so
-;; it works inside a terminal too: it opens broot, or closes it and cds the terminal.
-(global-set-key (kbd "C-c C-i") #'my/broot-default-directory)
+;; C-c C-i: oil-buffer (oil-buffer/, the oil.nvim-style editable directory
+;; buffer).  Not a passthrough key, so it works inside a terminal too.  With no
+;; prefix it opens the current file's directory, else `default-directory';
+;; C-u prompts for a directory.
+(global-set-key (kbd "C-c C-i") #'oil-buffer-open)
 
 ;; ── Bookmarks ──────────────────────────────────────────────────
 ;; C-c m: set a bookmark (bookmark-set; the old C-x r m).

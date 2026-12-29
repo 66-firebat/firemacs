@@ -153,12 +153,13 @@
   (buffer-jumper-check-vai))                    ; enable jump labels, or warn
 ;; smartwindow: window other/close commands (bound in keybinds.el, C-c C-o prefix).
 (my/load-module "smartwindow/smartwindow.el")
-;; broot: file manager in a ghostel terminal (bound to C-c C-i in keybinds.el).
+;; broot: file manager in a ghostel terminal.  No keybinding: run
+;; M-x my/broot-default-directory (C-c C-i now belongs to oil-buffer).
 (my/load-module "broot/broot.el")
 ;; oil-buffer: oil.nvim-style writable directory buffer, a git submodule in
 ;; oil-buffer/ (see .gitmodules).  Edit the listing, then save (C-c C-s,
-;; C-c C-c or :w) to confirm and apply the staged plan.  No keybinding yet:
-;; run M-x oil-buffer-open.  Needs Emacs 31.1+; no runtime dependencies.
+;; C-c C-c or :w) to confirm and apply the staged plan.  Bound to C-c C-i in
+;; keybinds.el.  Needs Emacs 31.1+; no runtime dependencies.
 (use-package oil-buffer
   :ensure nil
   :load-path (lambda () (expand-file-name "oil-buffer" my/init-dir))
