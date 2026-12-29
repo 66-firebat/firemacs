@@ -277,15 +277,15 @@ arbitrary visible TEXT."
   (should (eq (key-binding (kbd "C-c j")) 'sc-avy-goto-line))
   (should (eq (key-binding (kbd "C-c C-j")) 'avy-goto-char-timer)))
 
-(ert-deftest emacs-raw/chord-c-c-control-n-opens-recentf-in-ghostel ()
-  "In a live ghostel buffer, C-c C-n resolves to consult-recent-file, not ghostel's hyperlink key.
-Ghostel binds C-c C-n in its own semi-char map, which shadows the global binding, so the
-explicit ghostel binding must be cleared (the exception list does not remove it)."
+(ert-deftest emacs-raw/chord-c-c-control-r-opens-recentf-in-ghostel ()
+  "In a live ghostel buffer, C-c C-r resolves to consult-recent-file.
+C-c C-r is a ghostel passthrough key, so the terminal lets the global binding
+show through; ghostel's own C-c C-n (ghostel-next-hyperlink) is left alone."
   (require 'ghostel nil t)
   (with-temp-buffer
     (ghostel-mode)
     (setq ghostel--input-mode 'semi-char)
-    (should (eq (key-binding (kbd "C-c C-n")) 'consult-recent-file))))
+    (should (eq (key-binding (kbd "C-c C-r")) 'consult-recent-file))))
 
 (ert-deftest emacs-raw/passthrough-keys ()
   "Every key in ghostel-keymap-exceptions is registered as a passthrough.
@@ -297,7 +297,8 @@ ghostel is `:defer t', so load it first; the variable only exists after that."
     (should (member key ghostel-keymap-exceptions)))
   ;; C-c C-i is deliberately NOT a passthrough: broot runs inside the terminal.
   (should-not (member "C-c C-i" ghostel-keymap-exceptions))
-  ;; C-c C-n is bound to consult-recent-file, so it is no longer a passthrough key.
+  ;; C-c C-r (recentf) is a passthrough key; C-c C-n is ghostel's own hyperlink
+  ;; key and is deliberately NOT a passthrough key.
   (should-not (member "C-c C-n" ghostel-keymap-exceptions)))
 
 (ert-deftest emacs-raw/no-unintended-override ()

@@ -151,25 +151,11 @@ filter)."
 (global-set-key (kbd "C-c C-m") #'consult-bookmark)
 ;; avy text movement: C-c C-j jumps point to any visible text by typing a few characters.
 ;; Works inside terminals too.
-;; C-c C-n: open a recently used file.  Uses consult's native `consult-recent-file'
-;; (file preview + Marginalia annotations), not the plain `recentf-open'.  Not a
-;; passthrough key, so it works in terminals too once ghostel no longer claims it
-;; (its default is next-hyperlink).
-(global-set-key (kbd "C-c C-n") #'consult-recent-file)
-;; ghostel binds C-c C-n to ghostel-next-hyperlink in its own maps, which shadow the global
-;; binding in a terminal.  Clear it there so recentf opens from terminals too.  ghostel
-;; rebuilds `ghostel-semi-char-mode-map' from scratch, so re-clear after every rebuild
-;; (see the control+i note above for the same pattern).
-(defun my/ghostel--clear-c-c-n ()
-  "Remove ghostel's C-c C-n binding so the global recentf binding shows through."
-  (when (boundp 'ghostel-semi-char-mode-map)
-    (define-key ghostel-semi-char-mode-map (kbd "C-c C-n") nil))
-  (when (boundp 'ghostel-mode-map)
-    (define-key ghostel-mode-map (kbd "C-c C-n") nil)))
-(with-eval-after-load 'ghostel
-  (my/ghostel--clear-c-c-n)
-  (advice-add 'ghostel--rebuild-semi-char-keymap :after
-              (lambda (&rest _) (my/ghostel--clear-c-c-n))))
+;; C-c C-r: open a recently used file.  Uses consult's native `consult-recent-file'
+;; (file preview + Marginalia annotations), not the plain `recentf-open'.  It is a
+;; ghostel passthrough key (see the exception list above), so it works inside a
+;; terminal too.  C-c C-n is left to ghostel's own next-hyperlink binding.
+(global-set-key (kbd "C-c C-r") #'consult-recent-file)
 (global-set-key (kbd "C-c C-j") #'avy-goto-char-timer)
 ;; ghostel binds C-c C-j to ghostel-semi-char-mode in its own mode map (its parent keymap).
 ;; That conflicts with avy, so clear it there and keep only the avy binding.

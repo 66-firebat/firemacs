@@ -109,26 +109,24 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-<return>` | `oil-buffer-open-external` | `oil-buffer-mode-map` | `keybinds.el:138` | free | - |
 | `C-c m` | `bookmark-set` | `global` | `keybinds.el:150` | free | - |
 | `C-c C-m` | `consult-bookmark` | `global` | `keybinds.el:151` | free | - |
-| `C-c C-n` | `consult-recent-file` | `global` | `keybinds.el:158` | free | - |
-| `C-c C-n` | `nil` | `ghostel-mode-map` | `keybinds.el:163` | free | - |
-| `C-c C-n` | `nil` | `ghostel-semi-char-mode-map` | `keybinds.el:163` | free | - |
-| `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:173` | free | - |
-| `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:176` | free | - |
-| `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:176` | free | - |
-| `C-c C-p` | `my/texpreview-map` | `global` | `keybinds.el:188` | free | - |
-| `m` | `texpreview-hover-mode` | `my/texpreview-map` | `keybinds.el:189` | overrides | self-insert-command |
-| `C-c j` | `sc-avy-goto-line` | `global` | `keybinds.el:194` | free | - |
-| `C-c j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:195` | free | - |
-| `C-c C-a` | `embark-act-all` | `buffer-jumper-picker-map` | `keybinds.el:202` | free | - |
-| `C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:202` | overrides | delete-char |
-| `C-SPC` | `embark-select` | `buffer-jumper-picker-map` | `keybinds.el:202` | overrides | set-mark-command |
-| `C-c C-k` | `kill-buffer` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
-| `C-c C-o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
-| `C-c C-p m` | `texpreview-hover-mode` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
-| `C-c C-p` | `my/texpreview-map` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
-| `C-c o` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
+| `C-c C-r` | `consult-recent-file` | `global` | `keybinds.el:158` | free | - |
+| `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:159` | free | - |
+| `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:162` | free | - |
+| `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:162` | free | - |
+| `C-c C-p` | `my/texpreview-map` | `global` | `keybinds.el:174` | free | - |
+| `m` | `texpreview-hover-mode` | `my/texpreview-map` | `keybinds.el:175` | overrides | self-insert-command |
+| `C-c j` | `sc-avy-goto-line` | `global` | `keybinds.el:180` | free | - |
+| `C-c j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:181` | free | - |
+| `C-c C-a` | `embark-act-all` | `buffer-jumper-picker-map` | `keybinds.el:188` | free | - |
+| `C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:188` | overrides | delete-char |
+| `C-SPC` | `embark-select` | `buffer-jumper-picker-map` | `keybinds.el:188` | overrides | set-mark-command |
+| `C-c C-k` | `kill-buffer` | `(anonymous keymap)` | `keybinds.el:200` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:200` | free | - |
+| `C-c C-o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:200` | free | - |
+| `C-c C-p m` | `texpreview-hover-mode` | `(anonymous keymap)` | `keybinds.el:200` | free | - |
+| `C-c C-p` | `my/texpreview-map` | `(anonymous keymap)` | `keybinds.el:200` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:200` | free | - |
+| `C-c o` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:200` | free | - |
 | `RET` | `newline` | `oil-buffer-mode-map` | `oil-buffer/oil-buffer.el:266` | same | newline |
 | `RET` | `oil-buffer-visit` | `oil-buffer-mode-map` | `oil-buffer/oil-buffer.el:266` | overrides | newline |
 | `C-c C-c` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |

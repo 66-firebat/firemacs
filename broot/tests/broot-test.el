@@ -239,20 +239,20 @@ leaks as \"5;5u\" in every buffer on a TTY client."
   (require 'server)
   (should (memq 'my/install-csi-u-decoders server-after-make-frame-hook)))
 
-(ert-deftest broot/chord-c-c-control-i-opens-broot ()
-  "C-c followed by the decoded C-i (TAB byte 9) must open broot.  The decoder turns
-ghostty's CSI-u C-i into ?\\C-i, which is exactly the second key of (kbd \"C-c C-i\"),
-so a single binding suffices."
+(ert-deftest keymap/chord-c-c-control-i-toggles-oil-buffer ()
+  "C-c followed by the decoded C-i (TAB byte 9) must run the oil-buffer toggle.
+The decoder turns ghostty's CSI-u C-i into ?\\C-i, which is exactly the second key of
+(kbd \"C-c C-i\"), so a single binding suffices."
   (require 'ghostel nil t)
   (with-temp-buffer
     (ghostel-mode)
-    (should (eq (key-binding (vector 3 ?\C-i)) 'my/broot-default-directory))
-    (should (eq (key-binding (vector 3 9)) 'my/broot-default-directory))))
+    (should (eq (key-binding (vector 3 ?\C-i)) 'oil-buffer-toggle))
+    (should (eq (key-binding (vector 3 9)) 'oil-buffer-toggle))))
 
-(ert-deftest keys/c-c-c-n-opens-recentf ()
-  "C-c C-n must run consult-recent-file in a plain buffer (no terminal passthrough for it)."
+(ert-deftest keys/c-c-c-r-opens-recentf ()
+  "C-c C-r must run consult-recent-file in a plain buffer."
   (with-temp-buffer
-    (should (eq (key-binding (kbd "C-c C-n")) 'consult-recent-file))))
+    (should (eq (key-binding (kbd "C-c C-r")) 'consult-recent-file))))
 
 (ert-deftest keys/clipboard-read-uses-wl-paste ()
   "The clipboard read must come from wl-paste, not gui-selection-value.  In a terminal
