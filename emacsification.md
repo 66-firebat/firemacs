@@ -11,7 +11,7 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:204` | use-package |
+| `avy` | plugin | `init.el:221` | use-package |
 | `bookmark` | plugin | `bookmarks/bookmarks.el:33` | require |
 | `bookmarks` | plugin | `init.el:136` | use-package |
 | `buffer-jumper` | plugin | `init.el:144` | use-package |
@@ -20,6 +20,7 @@ over the files that `init.el` loads.
 | `cl-lib` | built-in | `floatframe/floatframe.el:16` | require |
 | `cl-lib` | built-in | `ghostel/ghostfire.el:17` | require |
 | `cl-lib` | built-in | `neoscroll.el:19` | require |
+| `cl-lib` | built-in | `oil-buffer/oil-buffer.el:16` | require |
 | `cl-lib` | built-in | `statuscolumn/statuscolumn.el:18` | require |
 | `cl-lib` | built-in | `texpreview/texpreview.el:26` | require |
 | `cl-lib` | built-in | `titlebar/titlebar.el:20` | require |
@@ -27,16 +28,19 @@ over the files that `init.el` loads.
 | `diff-hl` | plugin | `diff-hl.el:14` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
 | `embark-consult` | plugin | `completion.el:45` | use-package |
-| `floatframe` | plugin | `init.el:180` | use-package |
+| `floatframe` | plugin | `init.el:197` | use-package |
 | `ghostel` | plugin | `broot/broot.el:10` | require |
 | `ghostel` | plugin | `broot/broot.el:28` | require |
 | `ghostel` | plugin | `ghostel/ghostfire.el:97` | use-package |
 | `gpu` | plugin | `init.el:98` | require |
 | `gpu` | plugin | `theme/theme.el:37` | require |
 | `marginalia` | plugin | `completion.el:23` | use-package |
+| `oil-buffer` | plugin | `init.el:162` | use-package |
+| `oil-buffer-fs` | plugin | `oil-buffer/oil-buffer.el:19` | require |
+| `oil-buffer-model` | plugin | `oil-buffer/oil-buffer.el:18` | require |
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
-| `posframe` | plugin | `init.el:176` | use-package |
+| `posframe` | plugin | `init.el:193` | use-package |
 | `rx` | built-in | `ghostel/ghostfire.el:743` | require |
 | `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
 | `seq` | built-in | `floatframe/floatframe.el:17` | require |
@@ -44,12 +48,13 @@ over the files that `init.el` loads.
 | `statuscolumn` | plugin | `init.el:127` | use-package |
 | `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
 | `subr-x` | built-in | `fireline/fireline.el:17` | require |
+| `subr-x` | built-in | `oil-buffer/oil-buffer.el:17` | require |
 | `subr-x` | built-in | `statuscolumn/statuscolumn.el:19` | require |
 | `subr-x` | built-in | `texpreview/texpreview.el:27` | require |
 | `subr-x` | built-in | `titlebar/titlebar.el:21` | require |
 | `texmathp` | plugin | `texpreview/texpreview.el:65` | require |
-| `texpreview` | plugin | `init.el:190` | use-package |
-| `titlebar` | plugin | `init.el:198` | use-package |
+| `texpreview` | plugin | `init.el:207` | use-package |
+| `titlebar` | plugin | `init.el:215` | use-package |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:39` | require |
 | `vai` | plugin | `init.el:119` | use-package |
@@ -120,3 +125,10 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c C-p` | `my/texpreview-map` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
 | `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
 | `C-c o` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:201` | free | - |
+| `C-c C-c` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:418` | free | - |
+| `C-c C-q` | `oil-buffer-quit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:418` | free | - |
+| `C-c C-r` | `oil-buffer-refresh` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:418` | free | - |
+| `C-c C-s` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:418` | free | - |
+| `C-c .` | `oil-buffer-toggle-hidden` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:418` | free | - |
+| `C-c ^` | `oil-buffer-up-directory` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:418` | overrides-prefix | - |
+| `RET` | `oil-buffer-visit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:418` | overrides | newline |

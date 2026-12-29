@@ -1,0 +1,3 @@
+[submodule "oil-buffer"]
+	path = oil-buffer
+	url = https://github.com/navicore/oil-buffer.git

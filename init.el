@@ -155,6 +155,23 @@
 (my/load-module "smartwindow/smartwindow.el")
 ;; broot: file manager in a ghostel terminal (bound to C-c C-i in keybinds.el).
 (my/load-module "broot/broot.el")
+;; oil-buffer: oil.nvim-style writable directory buffer, a git submodule in
+;; oil-buffer/ (see .gitmodules).  Edit the listing, then save (C-c C-s,
+;; C-c C-c or :w) to confirm and apply the staged plan.  No keybinding yet:
+;; run M-x oil-buffer-open.  Needs Emacs 31.1+; no runtime dependencies.
+(use-package oil-buffer
+  :ensure nil
+  :load-path (lambda () (expand-file-name "oil-buffer" my/init-dir))
+  :demand t
+  :custom
+  ;; Include dotfiles when a listing opens (as grease was configured).
+  (oil-buffer-show-hidden t)
+  ;; Reuse the existing buffer for a directory instead of piling up
+  ;; `*oil-buffer: DIR*<N>*' buffers when revisiting, and kill the clean oil
+  ;; buffer you navigate away from, so at most one clean oil buffer exists
+  ;; (both are dev-branch features).
+  (oil-buffer-reuse-buffers t)
+  (oil-buffer-kill-previous-buffer t))
 ;; diff-hl: uncommitted-change markers in the left margin (Nerd Font glyphs),
 ;; via diff-hl-margin-mode.  Loaded after statuscolumn (which reserves the
 ;; same left margin).
