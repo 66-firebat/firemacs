@@ -33,6 +33,12 @@
 
 (setq use-package-always-ensure t)
 
+;; Custom writes here instead of the user init file.  Needed because the
+;; firemacs launcher starts Emacs with -q, which leaves no init file for
+;; Custom to write to.
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(load custom-file 'noerror 'nomessage)
+
 ;; ---------------------------------------------------------------------------
 ;;  2.  Plain Emacs defaults
 ;; ---------------------------------------------------------------------------
