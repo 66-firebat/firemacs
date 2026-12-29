@@ -124,11 +124,12 @@ filter)."
   (advice-add 'ghostel--rebuild-semi-char-keymap :after #'my/ghostel--bind-m-y-clipboard)
   (advice-add 'ghostel--rebuild-semi-char-keymap :after #'my/ghostel--bind-ctrl-i-tab))
 
-;; C-c C-i: oil-buffer (oil-buffer/, the oil.nvim-style editable directory
-;; buffer).  Not a passthrough key, so it works inside a terminal too.  With no
-;; prefix it opens the current file's directory, else `default-directory';
-;; C-u prompts for a directory.
-(global-set-key (kbd "C-c C-i") #'oil-buffer-open)
+;; C-c C-i: toggle the oil buffer (oil-buffer/oil-buffer.el).  Inside an oil
+;; buffer it quits it (confirming when edits are staged); anywhere else it
+;; opens one for the current file's directory, else `default-directory'.
+;; C-u prompts for a directory.  Not a passthrough key, so it works inside a
+;; terminal too.
+(global-set-key (kbd "C-c C-i") #'oil-buffer-toggle)
 
 ;; ── Bookmarks ──────────────────────────────────────────────────
 ;; C-c m: set a bookmark (bookmark-set; the old C-x r m).

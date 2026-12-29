@@ -158,8 +158,9 @@
 (my/load-module "broot/broot.el")
 ;; oil-buffer: oil.nvim-style writable directory buffer, a git submodule in
 ;; oil-buffer/ (see .gitmodules).  Edit the listing, then save (C-c C-s,
-;; C-c C-c or :w) to confirm and apply the staged plan.  Bound to C-c C-i in
-;; keybinds.el.  Needs Emacs 31.1+; no runtime dependencies.
+;; C-c C-c or :w) to confirm and apply the staged plan.  C-c C-i is bound to
+;; `oil-buffer-toggle' in keybinds.el (open, or quit when already inside an oil
+;; buffer).  Needs Emacs 31.1+; no runtime dependencies.
 (use-package oil-buffer
   :ensure nil
   :load-path (lambda () (expand-file-name "oil-buffer" my/init-dir))

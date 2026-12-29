@@ -63,15 +63,15 @@
 ;; ── Key C-c C-i (oil-buffer, not broot) ────────────────────────
 
 (ert-deftest keymap/c-c-c-i-resolves-to-oil-buffer ()
-  "C-c C-i opens an oil buffer from an ordinary buffer."
+  "C-c C-i toggles the oil buffer from an ordinary buffer."
   (with-temp-buffer
-    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-open))))
+    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-toggle))))
 
 (ert-deftest keymap/c-c-c-i-resolves-inside-terminal ()
   "C-c C-i works inside a ghostel terminal (not sent to the shell)."
   (with-temp-buffer
     (ghostel-mode)
-    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-open))))
+    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-toggle))))
 
 (ert-deftest keymap/c-c-c-i-is-not-a-passthrough ()
   "C-c C-i must not be in the ghostel passthrough list, so the terminal can run it.
@@ -274,11 +274,11 @@ source is wl-clipboard (gui-selection-value -> wl-paste on Wayland)."
     (should (eq (key-binding (kbd "M-y")) 'my/yank-clipboard))))
 
 (ert-deftest keymap/chord-resolves-after-ctrl-i-fix ()
-  "The C-c C-i chord still resolves to oil-buffer in a terminal after the C-i fix."
+  "The C-c C-i chord still resolves to the oil-buffer toggle in a terminal after the C-i fix."
   (require 'ghostel nil t)
   (with-temp-buffer
     (ghostel-mode)
-    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-open))))
+    (should (eq (key-binding (kbd "C-c C-i")) 'oil-buffer-toggle))))
 
 (provide 'broot-test)
 ;;; broot-test.el ends here
