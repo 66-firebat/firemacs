@@ -213,6 +213,41 @@
   :load-path (lambda () (expand-file-name "texpreview" my/init-dir))
   :after floatframe
   :demand t)
+;; xenops: automatic LaTeX math/table/TikZ previews as SVG images, in LaTeX
+;; buffers (it replaces AUCTeX's preview-latex).  A git submodule in xenops/
+;; (see .gitmodules); the Lisp lives in xenops/lisp/.  Needs a real LaTeX run
+;; (latex + dvisvgm, both on PATH) and a GUI frame to show the images.  Turned
+;; on in every LaTeX buffer by the hook below.  Keys come from xenops' own
+;; `xenops-mode-map' (C-c ! render/toggle at point, C-c , prefix for the rest,
+;; C-c / xen-mode); nothing is bound in keybinds.el.
+;;
+;; Dependencies: auctex, avy, dash, f and s are already installed from MELPA.
+;; aio is VENDORED under site-lisp/aio (a submodule, like posframe) rather than
+;; `:ensure t', because of the MELPA 404 problem described at posframe above.
+(use-package aio
+  :ensure nil
+  :load-path (lambda () (expand-file-name "site-lisp/aio" my/init-dir))
+  :defer t)
+(use-package xenops
+  :ensure nil
+  :load-path (lambda () (expand-file-name "xenops/lisp" my/init-dir))
+  :commands xenops-mode
+  :hook (LaTeX-mode . xenops-mode))
+;; DPI fallback for LaTeX previews.  xenops (and org's own LaTeX preview) size
+;; images with `org--get-display-dpi', which divides pixels by the monitor's
+;; physical size in mm.  This monitor (Kamvas 16 under pgtk) reports 0 mm, so
+;; the division overflows and EVERY xenops render fails silently with
+;; `overflow-error' (no image, no message).  When the display reports no
+;; physical size, use `my/display-dpi-fallback' instead.
+(defvar my/display-dpi-fallback 188
+  "DPI to assume when the display reports a physical size of 0 mm.
+188 is the Kamvas 16 panel (15.6\", 2560x1440).")
+(defun my/org-display-dpi-fallback (orig &rest args)
+  "Call ORIG with ARGS unless the display has no physical size."
+  (if (and (display-graphic-p) (> (display-mm-height) 0))
+      (apply orig args)
+    my/display-dpi-fallback))
+(advice-add 'org--get-display-dpi :around #'my/org-display-dpi-fallback)
 ;; titlebar: sets the terminal window title ("BUFFER : DEFAULT-DIRECTORY") via
 ;; OSC 2.  Emacs never sends a title escape for TTY frames, so without this the
 ;; terminal (Ghostty) keeps its own default title.  Loaded before keybinds.

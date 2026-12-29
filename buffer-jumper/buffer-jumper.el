@@ -204,8 +204,14 @@ deleted row occupied so repeated deletes do not jump back to the top."
     (when item
       (buffer-jumper--picker-delete item)
       (run-at-time 0 nil (lambda () (buffer-jumper-pick index))))
+    ;; Close the current picker read so the timer above can reopen it cleaned at
+    ;; the deleted row.  Guarded: `abort-recursive-edit' signals "No recursive
+    ;; edit is in progress" if the read already ended (e.g. C-g arrived first or
+    ;; a timer raced the exit), which surfaced as a spurious error in *Messages*.
     (when (minibufferp)
-      (abort-recursive-edit))))
+      (condition-case nil
+          (abort-recursive-edit)
+        (error nil)))))
 
 (defun buffer-jumper--picker-category ()
   "Return the picker's completion category symbol.

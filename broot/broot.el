@@ -72,7 +72,7 @@ focused panel.  Return nil silently when BUFFER is not a broot session."
 (defun my/broot-sync-default-directory (&optional buffer)
   "Set BUFFER's `default-directory' from the live broot process; return it, or nil."
   (let ((buf (or buffer (current-buffer))))
-    (when-let ((dir (my/broot-current-directory buf)))
+    (when-let* ((dir (my/broot-current-directory buf)))
       (with-current-buffer buf (setq-local default-directory dir))
       dir)))
 

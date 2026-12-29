@@ -3,6 +3,8 @@
 ;; Reads each file with the Emacs reader and reports every binding form:
 ;;   (define-key MAP KEY CMD)  (keymap-set MAP KEY CMD)  (global-set-key KEY CMD)
 ;;   (local-set-key KEY CMD)   (bind-key KEY CMD)
+;;   (keymap-global-set KEY CMD)  (keymap-local-set KEY CMD)
+;;   (evil-define-key[*] STATE MAP KEY CMD [KEY CMD]...)
 ;;   (use-package ... :bind (KEY . CMD) | ((KEY . CMD) ...))
 ;;   (defvar-keymap ... KEY CMD ...)
 ;; Output: TSV  KEY  COMMAND  MAP  FILE  LINE
@@ -57,9 +59,22 @@ reported as \"(anonymous keymap)\" rather than the misleading variable name."
         (keybinds--add (keybinds--literal (nth 2 form)) (keybinds--cmd (nth 3 form))
                        (keybinds--map-label (nth 1 form)) file line))
        ;; (global-set-key KEY CMD) / (local-set-key KEY CMD)
-       ((and (memq head '(global-set-key local-set-key)) (>= (length form) 3))
+       ;; (keymap-global-set KEY CMD) / (keymap-local-set KEY CMD)
+       ((and (memq head '(global-set-key local-set-key
+                          keymap-global-set keymap-local-set))
+             (>= (length form) 3))
         (keybinds--add (keybinds--literal (nth 1 form)) (keybinds--cmd (nth 2 form))
-                       (if (eq head 'global-set-key) "global" "local") file line))
+                       (if (memq head '(global-set-key keymap-global-set))
+                           "global" "local")
+                       file line))
+       ;; (evil-define-key STATE MAP KEY CMD [KEY CMD]...), also evil-define-key*
+       ((and (memq head '(evil-define-key evil-define-key*)) (>= (length form) 5))
+        (let ((map (keybinds--map-label (nth 2 form)))
+              (pairs (nthcdr 3 form)))
+          (while (cdr pairs)
+            (keybinds--add (keybinds--literal (car pairs)) (keybinds--cmd (cadr pairs))
+                           map file line)
+            (setq pairs (cddr pairs)))))
        ;; (dolist (K '("KEY" ...)) ... (add-to-list 'ghostel-keymap-exceptions K))
        ;; The keys are a quoted literal list; the add-to-list target is a variable,
        ;; so the list is read directly when the body adds to the exceptions var.

@@ -817,7 +817,7 @@ Return the label read (even when it did not change), or nil when no
 process name could be read yet."
   (when (and buffer (buffer-live-p buffer)
              (my/ghostel--managed-buffer-p buffer))
-    (when-let ((name (my/ghostel--fg-name buffer)))
+    (when-let* ((name (my/ghostel--fg-name buffer)))
       (my/ghostel--apply-name buffer name)
       name)))
 

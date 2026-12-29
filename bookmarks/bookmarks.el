@@ -51,7 +51,7 @@ resolved live so line positions stay correct as the text is edited.")
 (defun bookmarks--same-file-p (record buffer)
   "Non-nil when RECORD is a file bookmark for BUFFER's file.
 Compared canonically (file-truename) because the config visits truenames."
-  (when-let ((buf-file (buffer-file-name buffer))
+  (when-let* ((buf-file (buffer-file-name buffer))
              (bm-file (bookmark-get-filename record)))
     (equal (file-truename buf-file) (file-truename bm-file))))
 

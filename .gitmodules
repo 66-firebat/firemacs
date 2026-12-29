@@ -1,3 +1,9 @@
 [submodule "oil-buffer"]
 	path = oil-buffer
 	url = https://github.com/navicore/oil-buffer.git
+[submodule "xenops"]
+	path = xenops
+	url = https://github.com/dandavison/xenops.git
+[submodule "site-lisp/aio"]
+	path = site-lisp/aio
+	url = https://github.com/skeeto/emacs-aio.git

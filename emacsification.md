@@ -11,10 +11,11 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `avy` | plugin | `init.el:223` | use-package |
+| `aio` | plugin | `init.el:227` | use-package |
+| `avy` | plugin | `init.el:260` | use-package |
 | `bookmark` | plugin | `bookmarks/bookmarks.el:33` | require |
-| `bookmarks` | plugin | `init.el:136` | use-package |
-| `buffer-jumper` | plugin | `init.el:144` | use-package |
+| `bookmarks` | plugin | `init.el:138` | use-package |
+| `buffer-jumper` | plugin | `init.el:146` | use-package |
 | `cl-lib` | built-in | `bookmarks/bookmarks.el:34` | require |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `floatframe/floatframe.el:16` | require |
@@ -28,24 +29,24 @@ over the files that `init.el` loads.
 | `diff-hl` | plugin | `diff-hl.el:14` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
 | `embark-consult` | plugin | `completion.el:45` | use-package |
-| `floatframe` | plugin | `init.el:199` | use-package |
+| `floatframe` | plugin | `init.el:201` | use-package |
 | `ghostel` | plugin | `broot/broot.el:10` | require |
 | `ghostel` | plugin | `broot/broot.el:28` | require |
 | `ghostel` | plugin | `ghostel/ghostfire.el:97` | use-package |
-| `gpu` | plugin | `init.el:98` | require |
+| `gpu` | plugin | `init.el:100` | require |
 | `gpu` | plugin | `theme/theme.el:37` | require |
 | `marginalia` | plugin | `completion.el:23` | use-package |
-| `oil-buffer` | plugin | `init.el:164` | use-package |
+| `oil-buffer` | plugin | `init.el:166` | use-package |
 | `oil-buffer-fs` | plugin | `oil-buffer/oil-buffer.el:19` | require |
 | `oil-buffer-model` | plugin | `oil-buffer/oil-buffer.el:18` | require |
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
-| `posframe` | plugin | `init.el:195` | use-package |
+| `posframe` | plugin | `init.el:197` | use-package |
 | `rx` | built-in | `ghostel/ghostfire.el:743` | require |
 | `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
 | `seq` | built-in | `floatframe/floatframe.el:17` | require |
 | `seq` | built-in | `fonts/fonts.el:34` | require |
-| `statuscolumn` | plugin | `init.el:127` | use-package |
+| `statuscolumn` | plugin | `init.el:129` | use-package |
 | `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
 | `subr-x` | built-in | `fireline/fireline.el:17` | require |
 | `subr-x` | built-in | `oil-buffer/oil-buffer.el:17` | require |
@@ -53,13 +54,14 @@ over the files that `init.el` loads.
 | `subr-x` | built-in | `texpreview/texpreview.el:27` | require |
 | `subr-x` | built-in | `titlebar/titlebar.el:21` | require |
 | `texmathp` | plugin | `texpreview/texpreview.el:65` | require |
-| `texpreview` | plugin | `init.el:209` | use-package |
-| `titlebar` | plugin | `init.el:217` | use-package |
+| `texpreview` | plugin | `init.el:211` | use-package |
+| `titlebar` | plugin | `init.el:254` | use-package |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:39` | require |
-| `vai` | plugin | `init.el:119` | use-package |
+| `vai` | plugin | `init.el:121` | use-package |
 | `vai` | plugin | `statuscolumn/statuscolumn.el:20` | require |
 | `vertico` | plugin | `completion.el:17` | use-package |
+| `xenops` | plugin | `init.el:231` | use-package |
 
 ## Keybindings
 
@@ -103,32 +105,36 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `M-y` | `my/yank-clipboard` | `ghostel-semi-char-mode-map` | `keybinds.el:110` | overrides | yank-pop |
 | `?` | `my/ghostel-send-tab` | `ghostel-semi-char-mode-map` | `keybinds.el:115` | overrides | self-insert-command |
 | `C-c C-i` | `oil-buffer-toggle` | `global` | `keybinds.el:132` | free | - |
-| `C-c m` | `bookmark-set` | `global` | `keybinds.el:140` | free | - |
-| `C-c C-m` | `consult-bookmark` | `global` | `keybinds.el:141` | free | - |
-| `C-c C-n` | `consult-recent-file` | `global` | `keybinds.el:148` | free | - |
-| `C-c C-n` | `nil` | `ghostel-mode-map` | `keybinds.el:153` | free | - |
-| `C-c C-n` | `nil` | `ghostel-semi-char-mode-map` | `keybinds.el:153` | free | - |
-| `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:163` | free | - |
-| `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:166` | free | - |
-| `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:166` | free | - |
-| `C-c C-p` | `my/texpreview-map` | `global` | `keybinds.el:178` | free | - |
-| `m` | `texpreview-hover-mode` | `my/texpreview-map` | `keybinds.el:179` | overrides | self-insert-command |
-| `C-c j` | `sc-avy-goto-line` | `global` | `keybinds.el:184` | free | - |
-| `C-c j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:185` | free | - |
-| `C-c C-a` | `embark-act-all` | `buffer-jumper-picker-map` | `keybinds.el:192` | free | - |
-| `C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:192` | overrides | delete-char |
-| `C-SPC` | `embark-select` | `buffer-jumper-picker-map` | `keybinds.el:192` | overrides | set-mark-command |
-| `C-c C-k` | `kill-buffer` | `(anonymous keymap)` | `keybinds.el:204` | free | - |
-| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:204` | free | - |
-| `C-c C-o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:204` | free | - |
-| `C-c C-p m` | `texpreview-hover-mode` | `(anonymous keymap)` | `keybinds.el:204` | free | - |
-| `C-c C-p` | `my/texpreview-map` | `(anonymous keymap)` | `keybinds.el:204` | free | - |
-| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:204` | free | - |
-| `C-c o` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:204` | free | - |
-| `C-c C-c` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:430` | free | - |
-| `C-c C-q` | `oil-buffer-quit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:430` | free | - |
-| `C-c C-r` | `oil-buffer-refresh` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:430` | free | - |
-| `C-c C-s` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:430` | free | - |
-| `C-c .` | `oil-buffer-toggle-hidden` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:430` | free | - |
-| `C-c ^` | `oil-buffer-up-directory` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:430` | overrides-prefix | - |
-| `RET` | `oil-buffer-visit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:430` | overrides | newline |
+| `C-<return>` | `oil-buffer-open-external` | `oil-buffer-mode-map` | `keybinds.el:138` | free | - |
+| `C-<return>` | `oil-buffer-open-external` | `oil-buffer-mode-map` | `keybinds.el:138` | free | - |
+| `C-c m` | `bookmark-set` | `global` | `keybinds.el:150` | free | - |
+| `C-c C-m` | `consult-bookmark` | `global` | `keybinds.el:151` | free | - |
+| `C-c C-n` | `consult-recent-file` | `global` | `keybinds.el:158` | free | - |
+| `C-c C-n` | `nil` | `ghostel-mode-map` | `keybinds.el:163` | free | - |
+| `C-c C-n` | `nil` | `ghostel-semi-char-mode-map` | `keybinds.el:163` | free | - |
+| `C-c C-j` | `avy-goto-char-timer` | `global` | `keybinds.el:173` | free | - |
+| `C-c C-j` | `avy-goto-char-timer` | `ghostel-semi-char-mode-map` | `keybinds.el:176` | free | - |
+| `C-c C-j` | `nil` | `ghostel-mode-map` | `keybinds.el:176` | free | - |
+| `C-c C-p` | `my/texpreview-map` | `global` | `keybinds.el:188` | free | - |
+| `m` | `texpreview-hover-mode` | `my/texpreview-map` | `keybinds.el:189` | overrides | self-insert-command |
+| `C-c j` | `sc-avy-goto-line` | `global` | `keybinds.el:194` | free | - |
+| `C-c j` | `sc-avy-goto-line` | `ghostel-semi-char-mode-map` | `keybinds.el:195` | free | - |
+| `C-c C-a` | `embark-act-all` | `buffer-jumper-picker-map` | `keybinds.el:202` | free | - |
+| `C-d` | `buffer-jumper-picker-delete-highlighted` | `buffer-jumper-picker-map` | `keybinds.el:202` | overrides | delete-char |
+| `C-SPC` | `embark-select` | `buffer-jumper-picker-map` | `keybinds.el:202` | overrides | set-mark-command |
+| `C-c C-k` | `kill-buffer` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
+| `C-c C-l` | `buffer-jumper-pick` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
+| `C-c C-o` | `smart-other-window` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
+| `C-c C-p m` | `texpreview-hover-mode` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
+| `C-c C-p` | `my/texpreview-map` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
+| `C-c C-t` | `my/ghostel-new` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
+| `C-c o` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:214` | free | - |
+| `RET` | `newline` | `oil-buffer-mode-map` | `oil-buffer/oil-buffer.el:266` | same | newline |
+| `RET` | `oil-buffer-visit` | `oil-buffer-mode-map` | `oil-buffer/oil-buffer.el:266` | overrides | newline |
+| `C-c C-c` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
+| `C-c C-q` | `oil-buffer-quit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
+| `C-c C-r` | `oil-buffer-refresh` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
+| `C-c C-s` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
+| `C-c .` | `oil-buffer-toggle-hidden` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
+| `C-c ^` | `oil-buffer-up-directory` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | overrides-prefix | - |
+| `RET` | `oil-buffer-visit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | overrides | newline |

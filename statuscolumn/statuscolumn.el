@@ -438,7 +438,7 @@ previous position is pushed on the mark ring."
       (progn
         (setq-local display-line-numbers nil)
         (setq-local left-margin-width 2)
-        (when-let ((win (get-buffer-window (current-buffer))))
+        (when-let* ((win (get-buffer-window (current-buffer))))
           (set-window-margins win 2 (cdr (window-margins win)))
           (sc--init))
         (add-hook 'post-command-hook #'sc--on-post-command nil 'local)
@@ -452,7 +452,7 @@ previous position is pushed on the mark ring."
     (kill-local-variable 'wrap-prefix)
     (kill-local-variable 'display-line-numbers)
     (kill-local-variable 'left-margin-width)
-    (when-let ((win (get-buffer-window (current-buffer))))
+    (when-let* ((win (get-buffer-window (current-buffer))))
       (set-window-margins win 0 (cdr (window-margins win))))))
 
 ;; ═════════════════════════════════════════════════════════════════════════════

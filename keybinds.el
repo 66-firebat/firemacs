@@ -131,6 +131,16 @@ filter)."
 ;; terminal too.
 (global-set-key (kbd "C-c C-i") #'oil-buffer-toggle)
 
+;; C-RET in an oil buffer: open the entry under point with xdg-open
+;; (`oil-buffer-open-external', oil-buffer/oil-buffer.el), e.g. .blend files in
+;; Blender instead of as raw bytes.  GUI frames only: most terminals send C-RET
+;; as plain RET.  Evil normal/motion state gets the same key.
+(with-eval-after-load 'oil-buffer
+  (define-key oil-buffer-mode-map (kbd "C-<return>") #'oil-buffer-open-external)
+  (with-eval-after-load 'evil
+    (evil-define-key* '(normal motion) oil-buffer-mode-map
+                      (kbd "C-<return>") #'oil-buffer-open-external)))
+
 ;; ── Bookmarks ──────────────────────────────────────────────────
 ;; C-c m: set a bookmark (bookmark-set; the old C-x r m).
 ;; C-c C-m: jump to a bookmark (consult-bookmark).  Both are chords

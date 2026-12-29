@@ -53,6 +53,15 @@ touched; the rest inherit from `default'."
   ;; consistent if the fringe is ever re-enabled.
   (set-face-attribute 'fringe nil :background my/theme-bg :foreground "#8c8c8c")
 
+  ;; Window divider: the line between side-by-side windows.  Without
+  ;; `window-divider-mode' Emacs draws it with the FOREGROUND of
+  ;; `vertical-border'; with the mode on it uses the three `window-divider*'
+  ;; faces.  All are set to the background colour, so the divider blends in.
+  (set-face-attribute 'vertical-border nil :foreground my/theme-bg)
+  (dolist (face '(window-divider window-divider-first-pixel
+                  window-divider-last-pixel))
+    (set-face-attribute face nil :foreground my/theme-bg))
+
   ;; emacs-dmacs draws a GPU border around the SELECTED window (2px by default,
   ;; light blue) — that is the "border around the active panel" that does not
   ;; extend over the echo area.  Disable it: it is a `gpu' backend feature, not
