@@ -1,0 +1,1 @@
+- Jumpring. C-o seems to be useless, and C-i has an unkown effect, seems to be registered as "TAB"
