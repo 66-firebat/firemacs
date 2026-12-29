@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=Emacs
-Comment=Emacs text editor with ghostel terminal
-Exec=ghostty -e bash -lc '"$HOME/nixos-dotfiles/git_repositories/ghostty/emacs" --restart --eval "(my/ghostel-new)"'
-Icon=emacs
-Terminal=false
-Type=Application
-Categories=Development;TextEditor;
-StartupNotify=true
