@@ -140,6 +140,12 @@
   :load-path (lambda () (expand-file-name "bookmarks" my/init-dir))
   :demand t)
 (my/load-module "neoscroll.el")      ;; smooth animated scrolling
+;; subscript-names: unique buffer names as "bash₂" instead of Emacs' "bash<2>".
+;; ghostfire (terminal names) requires it, so it is loaded early.
+(use-package subscript-names
+  :ensure nil
+  :load-path (lambda () (expand-file-name "subscript-names" my/init-dir))
+  :demand t)
 ;; buffer-jumper: buffer picker + tab bar.  Options are set explicitly here.
 ;; :after vai orders the load; buffer-jumper also checks for vai at runtime
 ;; and warns if it is missing.
@@ -248,9 +254,10 @@
       (apply orig args)
     my/display-dpi-fallback))
 (advice-add 'org--get-display-dpi :around #'my/org-display-dpi-fallback)
-;; titlebar: sets the terminal window title ("BUFFER : DEFAULT-DIRECTORY") via
-;; OSC 2.  Emacs never sends a title escape for TTY frames, so without this the
-;; terminal (Ghostty) keeps its own default title.  Loaded before keybinds.
+;; titlebar: window title "BUFFER : DEFAULT-DIRECTORY" on every frame.  GUI
+;; frames get it through `frame-title-format'; terminal frames through OSC 2,
+;; since by default Emacs sends no title escape to a TTY and the terminal
+;; (Ghostty) would keep its own default title.  Loaded before keybinds.
 (use-package titlebar
   :ensure nil
   :load-path (lambda () (expand-file-name "titlebar" my/init-dir))

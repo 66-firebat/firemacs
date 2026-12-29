@@ -15,6 +15,7 @@
 ;; =============================================================================
 
 (require 'cl-lib)
+(require 'subscript-names)   ; "bash₂" instead of "bash<2>" on name clashes
 
 ;; Cross-module function referenced at run time by `my/ghostel-cd-from-broot'
 ;; (broot.el loads after this file in init.el; the handler guards with
@@ -211,7 +212,7 @@ If DIR is nil or does not exist, `default-directory' is used silently."
     ;; never shown.  The retrying relabel swaps the placeholder for the
     ;; actual process name as soon as it becomes readable.
     (setq-local my/ghostel--index index)
-    (rename-buffer (my/ghostel--name index my/ghostel-name-syncing-label) t)
+    (subscript-names-rename-buffer (my/ghostel--name index my/ghostel-name-syncing-label))
     ;; Then relabel "<index><sep>syncing..." to "<index><sep><process>";
     ;; retried so the very first spawn (fresh daemon, native module cold
     ;; start) works.
@@ -344,7 +345,7 @@ terminal spawns."
 Used by consult-buffer.el to spawn terminals from numeric input."
   (ghostel t)
   (setq-local my/ghostel--index index)
-  (rename-buffer (my/ghostel--name index my/ghostel-name-syncing-label) t)
+  (subscript-names-rename-buffer (my/ghostel--name index my/ghostel-name-syncing-label))
   ;; Relabel the fresh terminal (see `my/ghostel--schedule-relabel').
   (my/ghostel--schedule-relabel (current-buffer))
   (current-buffer))
@@ -808,8 +809,12 @@ A leading '-' (login-shell comm) is stripped."
   (when (and buffer (buffer-live-p buffer)
              (my/ghostel--managed-buffer-p buffer))
     (let ((want (my/ghostel--name (my/ghostel--buffer-index buffer) name)))
+      ;; A clash with another terminal running the same program is resolved
+      ;; with a subscript ("bash₂") rather than Emacs' "<2>"; see
+      ;; subscript-names.el.  The buffer keeps a subscripted name it already
+      ;; holds, so the frequent relabels do not shift its number.
       (unless (equal want (buffer-name buffer))
-        (rename-buffer want t)))))
+        (subscript-names-rename-buffer want buffer)))))
 
 (defun my/ghostel--refresh-name (buffer)
   "Refresh BUFFER's label from its current foreground process.
@@ -826,6 +831,42 @@ process name could be read yet."
   (interactive)
   (dolist (buf (my/ghostel-buffer-list))
     (my/ghostel--refresh-name buf)))
+
+;; ── Subscript names for ghostel's own naming ───────────────────────────
+;; Every ghostel buffer whose name clashes with another uses a subscript
+;; ("*ghostel*₂", "htop₂"), not Emacs' "<2>".  ghostfire's own renames above go
+;; through `subscript-names-rename-buffer'; ghostel itself still produces
+;; "NAME<N>" in two places, converted here right after it does:
+;;
+;;   `ghostel--create'          - every new terminal (generate-new-buffer, plus
+;;                                the "%s<%d>" names from `ghostel--start' /
+;;                                `ghostel-create'; also bookmark and desktop
+;;                                restore).  `ghostel-create' records
+;;                                (buffer-name) as the managed name only AFTER
+;;                                this returns, so it records the subscript form.
+;;   `ghostel--rename-managed'  - title-driven renames (rename-buffer ... t).
+;;                                The managed name is updated too, otherwise
+;;                                ghostel would think the user renamed the
+;;                                buffer by hand and stop tracking the title.
+
+(defun my/ghostel--subscript-created (buffer)
+  "Give the new ghostel BUFFER a subscript name instead of \"<N>\".
+Advice (:filter-return) for `ghostel--create'; returns BUFFER."
+  (when (buffer-live-p buffer)
+    (subscript-names-normalize-buffer buffer))
+  buffer)
+
+(defun my/ghostel--subscript-managed-rename (&rest _)
+  "After a ghostel title rename, turn a \"<N>\" suffix into a subscript.
+Advice (:after) for `ghostel--rename-managed', which runs in the terminal."
+  (let ((before (buffer-name)))
+    (unless (equal before (subscript-names-normalize-buffer))
+      (when (boundp 'ghostel--managed-buffer-name)
+        (setq ghostel--managed-buffer-name (buffer-name))))))
+
+(with-eval-after-load 'ghostel
+  (advice-add 'ghostel--create :filter-return #'my/ghostel--subscript-created)
+  (advice-add 'ghostel--rename-managed :after #'my/ghostel--subscript-managed-rename))
 
 ;; ── Hooks ──────────────────────────────────────────────────────────────
 

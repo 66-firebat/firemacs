@@ -62,3 +62,50 @@
 
 (provide 'ghostfire-test)
 ;;; ghostfire-test.el ends here
+
+(ert-deftest ghostfire/name-clash-uses-subscript ()
+  "Two terminals running the same program are \"bash\" and \"bash₂\", not
+\"bash<2>\", and relabeling to the same program does not shift the number."
+  (ghostfire-test--load)
+  (let ((a (ghostfire-test--fake-terminal "t1" 1))
+        (b (ghostfire-test--fake-terminal "t2" 2)))
+    (unwind-protect
+        (progn
+          (my/ghostel--apply-name a "bash")
+          (my/ghostel--apply-name b "bash")
+          (should (equal (buffer-name a) "bash"))
+          (should (equal (buffer-name b) "bash₂"))
+          (my/ghostel--apply-name b "bash")
+          (should (equal (buffer-name b) "bash₂")))
+      (kill-buffer a)
+      (kill-buffer b))))
+
+(ert-deftest ghostfire/ghostel-created-buffer-gets-subscript ()
+  "A buffer ghostel creates as NAME<N> is renamed to NAME with subscript N."
+  (ghostfire-test--load)
+  (let ((a (get-buffer-create "*gf-term*"))
+        (b (generate-new-buffer "*gf-term*")))
+    (unwind-protect
+        (progn
+          (should (eq (my/ghostel--subscript-created b) b))
+          (should (equal (buffer-name b) "*gf-term*₂")))
+      (kill-buffer a)
+      (kill-buffer b))))
+
+(ert-deftest ghostfire/ghostel-title-rename-gets-subscript ()
+  "After ghostel's title rename produces NAME<2>, the buffer becomes NAME₂
+and ghostel's managed name follows, so title tracking keeps working."
+  (ghostfire-test--load)
+  (let ((a (get-buffer-create "gf-title"))
+        (b (generate-new-buffer "tmp")))
+    (unwind-protect
+        (with-current-buffer b
+          (defvar ghostel--managed-buffer-name)
+          (setq-local ghostel--managed-buffer-name nil)
+          (rename-buffer "gf-title" t)            ; what ghostel does
+          (setq ghostel--managed-buffer-name (buffer-name))
+          (my/ghostel--subscript-managed-rename "gf-title")
+          (should (equal (buffer-name) "gf-title₂"))
+          (should (equal ghostel--managed-buffer-name "gf-title₂")))
+      (kill-buffer a)
+      (kill-buffer b))))

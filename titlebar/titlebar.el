@@ -1,16 +1,19 @@
-;;; titlebar.el --- window title for terminal frames (OSC 2) -*- lexical-binding: t; -*-
+;;; titlebar.el --- window title for GUI and terminal frames -*- lexical-binding: t; -*-
 ;;
-;; Emacs sets window titles from `frame-title-format' only for GUI frames; for
-;; TTY frames it never emits a title escape sequence, so a terminal emulator
-;; (Ghostty) keeps its own default title ("Ghostty").  That is why the title got
-;; poorer once Emacs was run as a server and attached with `emacsclient -nw'.
+;; The title is "BUFFER-NAME : DEFAULT-DIRECTORY" on every kind of frame.
 ;;
-;; This plugin makes the title real for terminal frames by writing the standard
+;; GUI frames: Emacs titles them from `frame-title-format' (and
+;; `icon-title-format' when iconified).  The default is
+;; "BUFFER - GNU Emacs at HOST", so `titlebar-mode' sets both formats to the
+;; same "BUFFER : DIRECTORY" layout, and restores the old values when turned off.
+;;
+;; Terminal frames: by default Emacs sends no title escape sequence to a TTY
+;; (the built-in `xterm-set-window-title' option, Emacs 27+, is off and only
+;; covers xterm-type terminals), so a terminal emulator (Ghostty) keeps its own
+;; default title ("Ghostty").  For those frames this plugin writes the standard
 ;; OSC 2 sequence directly to the terminal:
 ;;
 ;;     ESC ] 2 ; TITLE BEL
-;;
-;; The title is "BUFFER-NAME : DEFAULT-DIRECTORY".
 ;;
 ;; Ghostty honours OSC 2 unless its `title' option is set (it is not), so this
 ;; is all that is needed.  No key bindings live here; bindings go in keybinds.el.
@@ -21,7 +24,7 @@
 (require 'subr-x)
 
 (defgroup titlebar nil
-  "Window title for terminal Emacs frames."
+  "Window title for GUI and terminal Emacs frames."
   :group 'frames)
 
 (defcustom titlebar-separator " : "
@@ -46,12 +49,22 @@ The title is the buffer name, `titlebar-separator', and `default-directory'."
 Form is ESC ] 2 ; TITLE BEL, as documented by Ghostty."
   (concat "\e]2;" (titlebar--format) "\a"))
 
+(defvar titlebar-frame-title-format
+  '("%b" titlebar-separator default-directory)
+  "Mode-line construct used as the GUI frame title while `titlebar-mode' is on.
+\"%b\" is the buffer name.  The two symbols are shown as their values, so a
+\"%\" in the directory name is printed literally, not treated as a format.")
+
+(defvar titlebar--saved-title-formats nil
+  "The (FRAME-TITLE-FORMAT . ICON-TITLE-FORMAT) in effect before the mode was on.")
+
 (defvar titlebar--last-title nil
   "Last title sent, so unchanged titles are not re-emitted on every command.")
 
 (defun titlebar-update (&optional force)
   "Push the current buffer's title to the terminal.
-Does nothing on GUI frames, where `frame-title-format' already works.
+Does nothing on GUI frames, which are titled by `frame-title-format'
+\(see `titlebar-mode').
 Unless FORCE is non-nil, the sequence is only sent when the title changed,
 since this runs from `post-command-hook' on every command."
   (unless (display-graphic-p)
@@ -69,17 +82,27 @@ Accepts arguments because `window-buffer-change-functions' and
 
 ;;;###autoload
 (define-minor-mode titlebar-mode
-  "Keep the terminal window title in sync with the current buffer.
-Sets \"BUFFER : DEFAULT-DIRECTORY\" via OSC 2 on terminal frames."
+  "Keep the window title in sync with the current buffer.
+Shows \"BUFFER : DEFAULT-DIRECTORY\": via `frame-title-format' on GUI
+frames, and via OSC 2 on terminal frames."
   :global t
   :lighter ""
   (if titlebar-mode
       (progn
+        (unless titlebar--saved-title-formats
+          (setq titlebar--saved-title-formats
+                (cons frame-title-format icon-title-format)))
+        (setq frame-title-format titlebar-frame-title-format
+              icon-title-format titlebar-frame-title-format)
         (add-hook 'window-buffer-change-functions #'titlebar--on-buffer-change)
         (add-hook 'window-selection-change-functions #'titlebar--on-buffer-change)
         (add-hook 'post-command-hook #'titlebar--on-buffer-change)
         (add-hook 'server-after-make-frame-hook #'titlebar-update)
         (titlebar-update))
+    (when titlebar--saved-title-formats
+      (setq frame-title-format (car titlebar--saved-title-formats)
+            icon-title-format (cdr titlebar--saved-title-formats)
+            titlebar--saved-title-formats nil))
     (remove-hook 'window-buffer-change-functions #'titlebar--on-buffer-change)
     (remove-hook 'window-selection-change-functions #'titlebar--on-buffer-change)
     (remove-hook 'post-command-hook #'titlebar--on-buffer-change)

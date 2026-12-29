@@ -11,11 +11,11 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `aio` | plugin | `init.el:227` | use-package |
-| `avy` | plugin | `init.el:260` | use-package |
+| `aio` | plugin | `init.el:233` | use-package |
+| `avy` | plugin | `init.el:267` | use-package |
 | `bookmark` | plugin | `bookmarks/bookmarks.el:33` | require |
 | `bookmarks` | plugin | `init.el:138` | use-package |
-| `buffer-jumper` | plugin | `init.el:146` | use-package |
+| `buffer-jumper` | plugin | `init.el:152` | use-package |
 | `cl-lib` | built-in | `bookmarks/bookmarks.el:34` | require |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `floatframe/floatframe.el:16` | require |
@@ -24,25 +24,25 @@ over the files that `init.el` loads.
 | `cl-lib` | built-in | `oil-buffer/oil-buffer.el:16` | require |
 | `cl-lib` | built-in | `statuscolumn/statuscolumn.el:18` | require |
 | `cl-lib` | built-in | `texpreview/texpreview.el:26` | require |
-| `cl-lib` | built-in | `titlebar/titlebar.el:20` | require |
+| `cl-lib` | built-in | `titlebar/titlebar.el:23` | require |
 | `consult` | plugin | `completion.el:33` | use-package |
 | `diff-hl` | plugin | `diff-hl.el:14` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
 | `embark-consult` | plugin | `completion.el:45` | use-package |
-| `floatframe` | plugin | `init.el:201` | use-package |
+| `floatframe` | plugin | `init.el:207` | use-package |
 | `ghostel` | plugin | `broot/broot.el:10` | require |
 | `ghostel` | plugin | `broot/broot.el:28` | require |
-| `ghostel` | plugin | `ghostel/ghostfire.el:97` | use-package |
+| `ghostel` | plugin | `ghostel/ghostfire.el:98` | use-package |
 | `gpu` | plugin | `init.el:100` | require |
 | `gpu` | plugin | `theme/theme.el:37` | require |
 | `marginalia` | plugin | `completion.el:23` | use-package |
-| `oil-buffer` | plugin | `init.el:166` | use-package |
+| `oil-buffer` | plugin | `init.el:172` | use-package |
 | `oil-buffer-fs` | plugin | `oil-buffer/oil-buffer.el:19` | require |
 | `oil-buffer-model` | plugin | `oil-buffer/oil-buffer.el:18` | require |
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
-| `posframe` | plugin | `init.el:197` | use-package |
-| `rx` | built-in | `ghostel/ghostfire.el:743` | require |
+| `posframe` | plugin | `init.el:203` | use-package |
+| `rx` | built-in | `ghostel/ghostfire.el:744` | require |
 | `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
 | `seq` | built-in | `floatframe/floatframe.el:17` | require |
 | `seq` | built-in | `fonts/fonts.el:34` | require |
@@ -52,16 +52,18 @@ over the files that `init.el` loads.
 | `subr-x` | built-in | `oil-buffer/oil-buffer.el:17` | require |
 | `subr-x` | built-in | `statuscolumn/statuscolumn.el:19` | require |
 | `subr-x` | built-in | `texpreview/texpreview.el:27` | require |
-| `subr-x` | built-in | `titlebar/titlebar.el:21` | require |
+| `subr-x` | built-in | `titlebar/titlebar.el:24` | require |
+| `subscript-names` | plugin | `ghostel/ghostfire.el:18` | require |
+| `subscript-names` | plugin | `init.el:145` | use-package |
 | `texmathp` | plugin | `texpreview/texpreview.el:65` | require |
-| `texpreview` | plugin | `init.el:211` | use-package |
-| `titlebar` | plugin | `init.el:254` | use-package |
+| `texpreview` | plugin | `init.el:217` | use-package |
+| `titlebar` | plugin | `init.el:261` | use-package |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:39` | require |
 | `vai` | plugin | `init.el:121` | use-package |
 | `vai` | plugin | `statuscolumn/statuscolumn.el:20` | require |
 | `vertico` | plugin | `completion.el:17` | use-package |
-| `xenops` | plugin | `init.el:231` | use-package |
+| `xenops` | plugin | `init.el:237` | use-package |
 
 ## Keybindings
 
