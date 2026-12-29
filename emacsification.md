@@ -11,11 +11,11 @@ over the files that `init.el` loads.
 
 | plugin | kind | file:line | how imported |
 |---|---|---|---|
-| `aio` | plugin | `init.el:233` | use-package |
-| `avy` | plugin | `init.el:267` | use-package |
+| `aio` | plugin | `init.el:239` | use-package |
+| `avy` | plugin | `init.el:273` | use-package |
 | `bookmark` | plugin | `bookmarks/bookmarks.el:33` | require |
-| `bookmarks` | plugin | `init.el:138` | use-package |
-| `buffer-jumper` | plugin | `init.el:152` | use-package |
+| `bookmarks` | plugin | `init.el:144` | use-package |
+| `buffer-jumper` | plugin | `init.el:158` | use-package |
 | `cl-lib` | built-in | `bookmarks/bookmarks.el:34` | require |
 | `cl-lib` | built-in | `buffer-jumper/buffer-jumper.el:10` | require |
 | `cl-lib` | built-in | `floatframe/floatframe.el:16` | require |
@@ -29,24 +29,24 @@ over the files that `init.el` loads.
 | `diff-hl` | plugin | `diff-hl.el:14` | use-package |
 | `embark` | plugin | `completion.el:39` | use-package |
 | `embark-consult` | plugin | `completion.el:45` | use-package |
-| `floatframe` | plugin | `init.el:207` | use-package |
+| `floatframe` | plugin | `init.el:213` | use-package |
 | `ghostel` | plugin | `broot/broot.el:10` | require |
 | `ghostel` | plugin | `broot/broot.el:28` | require |
 | `ghostel` | plugin | `ghostel/ghostfire.el:98` | use-package |
-| `gpu` | plugin | `init.el:100` | require |
+| `gpu` | plugin | `init.el:106` | require |
 | `gpu` | plugin | `theme/theme.el:37` | require |
 | `marginalia` | plugin | `completion.el:23` | use-package |
-| `oil-buffer` | plugin | `init.el:172` | use-package |
+| `oil-buffer` | plugin | `init.el:178` | use-package |
 | `oil-buffer-fs` | plugin | `oil-buffer/oil-buffer.el:19` | require |
 | `oil-buffer-model` | plugin | `oil-buffer/oil-buffer.el:18` | require |
 | `orderless` | plugin | `completion.el:28` | use-package |
 | `package` | built-in | `init.el:19` | require |
-| `posframe` | plugin | `init.el:203` | use-package |
+| `posframe` | plugin | `init.el:209` | use-package |
 | `rx` | built-in | `ghostel/ghostfire.el:744` | require |
 | `seq` | built-in | `buffer-jumper/buffer-jumper.el:12` | require |
 | `seq` | built-in | `floatframe/floatframe.el:17` | require |
 | `seq` | built-in | `fonts/fonts.el:34` | require |
-| `statuscolumn` | plugin | `init.el:129` | use-package |
+| `statuscolumn` | plugin | `init.el:135` | use-package |
 | `subr-x` | built-in | `buffer-jumper/buffer-jumper.el:11` | require |
 | `subr-x` | built-in | `fireline/fireline.el:17` | require |
 | `subr-x` | built-in | `oil-buffer/oil-buffer.el:17` | require |
@@ -54,16 +54,16 @@ over the files that `init.el` loads.
 | `subr-x` | built-in | `texpreview/texpreview.el:27` | require |
 | `subr-x` | built-in | `titlebar/titlebar.el:24` | require |
 | `subscript-names` | plugin | `ghostel/ghostfire.el:18` | require |
-| `subscript-names` | plugin | `init.el:145` | use-package |
+| `subscript-names` | plugin | `init.el:151` | use-package |
 | `texmathp` | plugin | `texpreview/texpreview.el:65` | require |
-| `texpreview` | plugin | `init.el:217` | use-package |
-| `titlebar` | plugin | `init.el:261` | use-package |
+| `texpreview` | plugin | `init.el:223` | use-package |
+| `titlebar` | plugin | `init.el:267` | use-package |
 | `use-package` | built-in | `init.el:31` | require |
 | `vai` | plugin | `buffer-jumper/buffer-jumper.el:39` | require |
-| `vai` | plugin | `init.el:121` | use-package |
+| `vai` | plugin | `init.el:127` | use-package |
 | `vai` | plugin | `statuscolumn/statuscolumn.el:20` | require |
 | `vertico` | plugin | `completion.el:17` | use-package |
-| `xenops` | plugin | `init.el:237` | use-package |
+| `xenops` | plugin | `init.el:243` | use-package |
 
 ## Keybindings
 
@@ -131,10 +131,10 @@ Every key the loaded modules bind, extracted with the Emacs reader
 | `C-c o` | `smart-close-window` | `(anonymous keymap)` | `keybinds.el:200` | free | - |
 | `RET` | `newline` | `oil-buffer-mode-map` | `oil-buffer/oil-buffer.el:266` | same | newline |
 | `RET` | `oil-buffer-visit` | `oil-buffer-mode-map` | `oil-buffer/oil-buffer.el:266` | overrides | newline |
-| `C-c C-c` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
-| `C-c C-q` | `oil-buffer-quit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
-| `C-c C-r` | `oil-buffer-refresh` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
-| `C-c C-s` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
-| `C-c .` | `oil-buffer-toggle-hidden` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | free | - |
-| `C-c ^` | `oil-buffer-up-directory` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | overrides-prefix | - |
-| `RET` | `oil-buffer-visit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:455` | overrides | newline |
+| `C-c C-c` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:491` | free | - |
+| `C-c C-q` | `oil-buffer-quit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:491` | free | - |
+| `C-c C-r` | `oil-buffer-refresh` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:491` | free | - |
+| `C-c C-s` | `oil-buffer-save` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:491` | free | - |
+| `C-c .` | `oil-buffer-toggle-hidden` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:491` | free | - |
+| `C-c ^` | `oil-buffer-up-directory` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:491` | overrides-prefix | - |
+| `RET` | `oil-buffer-visit` | `(anonymous keymap)` | `oil-buffer/oil-buffer.el:491` | overrides | newline |
