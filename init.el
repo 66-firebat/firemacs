@@ -95,12 +95,14 @@
 ;; costs nothing while the cursor is idle.
 ;;
 ;; NOTE: compiling a shader needs the programs `glslang' and `spirv-cross'.
-(require 'gpu)
-(setopt gpu-cursor-shader (expand-file-name "shaders/cursor_blaze.glsl" my/init-dir)
-        gpu-cursor-animation 'shader
-        ;; Keep running the cursor effect while typing, not only when the
-        ;; cursor moves on its own.
-        gpu-cursor-effects-while-typing t)
+;; Guard the require: plain GUI/terminal Emacs builds (no `gpu' feature, as with
+;; emacs-dmacs not installed) must not hard-fail startup.
+(when (require 'gpu nil t)
+  (setopt gpu-cursor-shader (expand-file-name "shaders/cursor_blaze.glsl" my/init-dir)
+          gpu-cursor-animation 'shader
+          ;; Keep running the cursor effect while typing, not only when the
+          ;; cursor moves on its own.
+          gpu-cursor-effects-while-typing t))
 
 ;; theme: sets the default background to #2b2b2b.  Loaded FIRST so every later
 ;; module inherits it; modules that want a different background set it
